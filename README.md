@@ -22,7 +22,7 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 | Structure: clauses, headings, dates | Built (see [Structure](#structure)) |
 | Test set and retrieval evals: 120 questions, labels checked against the documents, a BM25 baseline | Built (see [Test set and retrieval evals](#test-set-and-retrieval-evals)); 3 items wait for OCR; not yet reviewed by a person |
 | Chunking: by clause and fixed windows, two sizes, compared on the test set | Built (see [Chunking](#chunking)) |
-| Search: keyword, vector, hybrid; indexes in Postgres | Next |
+| Search: keyword, vector, hybrid; indexes in Postgres | Built (see [Search](#search)); the embedder bake-off waits on a second embedding model |
 | Reranking, answers, answer evals, amendments, chat page, production | To do |
 
 ## How it fits together
@@ -445,13 +445,68 @@ Known limits:
 - 6 questions have outdated places; "outdated in top 8" moves between 33% and 83% from chunker to
   chunker, which is noise at that size.
 
+## Search
+
+`regrag index build --chunker NAME [--no-prefix]` chunks every document, embeds each chunk
+(document title + heading + chunk, as BM25 searches it) through the gateway and stores the
+chunks with their vectors in Postgres. `regrag eval --index NAME --search bm25|vector|hybrid`
+scores one way of searching it; `regrag index activate NAME` picks the index the API will
+answer from (one transaction, so there's never zero or two active).
+
+| Choice | Why |
+|---|---|
+| Keyword: `bm25s` in memory, built from the index's own chunks when it loads | One BM25 per index; the round trip through Postgres scores exactly like Topic 6's in-memory run (clause-300: same 71%, same ranks) |
+| Vector: exact cosine search in pgvector, no HNSW | 2,775 chunks: 21 ms per search. An approximate index can only lose recall; it's a partial index per `index_id` when the corpus grows |
+| Hybrid: reciprocal rank fusion (k = 60) of the top 60 from each | BM25 scores and cosine similarities aren't on one scale, so fuse ranks. RRF has nothing to tune: tuning a weight on 97 questions would fit the test set |
+| nomic's task prefixes (`search_document:` / `search_query:`) on | +5 points recall@8 and MRR 0.39 vs 0.34 without them (+4 / -9 questions, p = 0.27): the model card's way, and the data leans the same way |
+| Embedding batches of 16 | The gateway's provider timeout is 60 s and CPU ollama embeds ~3,500 characters a second: batches of 64 table-heavy chunks timed out. An index takes ~22 min to build |
+
+### Results
+
+| | clause-300 BM25 | clause-300 vector | clause-300 vector, no prefix | **clause-300 hybrid** | clause-600 vector | clause-600 hybrid |
+|---|---|---|---|---|---|---|
+| recall@1 | 35% | 26% | 23% | **42%** | 27% | 42% |
+| recall@8 | 71% | 62% | 57% | **72%** | 59% | 72% |
+| recall@20 | 77% | 70% | 66% | **80%** | 71% | 80% |
+| recall@60 (what a reranker can reach) | 87% | 80% | | **88%** | | |
+| recall@2400 words | 76% | 66% | 64% | **74%** | 61% | 71% |
+| MRR | 0.49 | 0.39 | 0.34 | **0.53** | 0.39 | 0.53 |
+| Hinglish recall@8 | 50% | 30% | 30% | **55%** | 25% | 55% |
+| words in top 8 | 1,458 | 1,408 | 1,252 | **1,493** | 1,975 | 2,274 |
+| ms per search, p50 / p95 | 0.3 / 0.5 | 117 / 163 | | **118 / 157** | | 102 / 159 |
+
+Latency is with ollama idle: embedding the question is 95 ms of it, the vector search 21 ms,
+BM25 under 1 ms.
+
+- **Vectors alone lose to BM25** on this corpus: 62% vs 71% recall@8 (+7 / -16 questions,
+  p = 0.09; at the word budget +5 / -15, p = 0.04). BM25 wins on exact numbers, table cells and
+  Hinglish; the 7 questions only vectors find are paraphrases ("restaurant calories", "short
+  shelf life"). Regulations are written in the words people search with, and nomic is
+  English-only (Hinglish 30%).
+- **Hybrid breaks even at 8 and wins at the top and the depth**: recall@8 72% (+6 / -5 vs BM25),
+  but recall@1 42% vs 35%, MRR 0.53 vs 0.49 and recall@20 80% vs 77%. The answer prompt reads
+  the top few and a reranker (Topic 9) reads the top 20-60, so those are the numbers that
+  matter next. **Default: clause-300 hybrid**, the active index. The gap to the 90% target
+  is still 18 points: query rewriting (Topic 8) and reranking (Topic 9) are next.
+- **clause-300 stays**: with vectors, 600 words doesn't help either (vector 59% vs 62%; hybrid
+  the same 72% with 52% more words in the top 8, and 71% vs 74% at the word budget).
+- **Refusal can't lean on cosine scores**: the top vector similarity's median is 0.74 for
+  answerable questions and 0.68 for unanswerable ones. Topic 10 needs another signal.
+- Text that an amendment replaced is in the top 8 for 5 of 6 such questions (Topic 12).
+
+Not done yet: **the embedder bake-off**. The gateway's catalog has one embedding model
+(nomic-embed-text). A multilingual one (bge-m3 on ollama) is the obvious candidate for the
+Hinglish gap; it needs a 1.2 GB pull and a catalog entry. Also open: a BM25 tokenizer that
+keeps clause numbers like `2.4.33` whole, and collapsing duplicate passages (original +
+compendium) in the top 8.
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `cli.py` the `regrag` command |
-| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `cli.py` the `regrag` command |
+| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway |
 | `evals/` | `testset.yaml` the 120 questions; `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages) |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
 
@@ -472,6 +527,9 @@ uv run regrag eval --misses 5                # baseline scores, saved to evals/r
 uv run regrag chunks                         # the chunkers compared; `chunks DOC` prints a document's
 uv run regrag eval --chunker clause-300      # one chunker's scores, saved as clause-300-bm25
 uv run regrag compare pages-bm25 clause-300-bm25   # saved runs side by side, as Markdown
+uv run regrag index build --chunker clause-300     # embed through the gateway, ~15 min on CPU ollama
+uv run regrag eval --index clause-300-nomic --search hybrid   # also bm25 / vector
+uv run regrag index activate clause-300-nomic       # the index the API answers from
 uv run pytest
 ```
 

@@ -19,8 +19,10 @@ Feature = Literal["embed-index", "embed-query", "rewrite", "answer", "judge", "c
 # off: evals, so latency and cost are measured, not served from the cache.
 Cache = Literal["auto", "refresh", "off"]
 
-# Inputs per request. The gateway takes up to 2048; smaller batches keep each request short.
-EMBED_BATCH = 64
+# Inputs per request. The gateway takes up to 2048, but its provider timeout is 60 s, and local
+# nomic on CPU embeds ~3,500 characters a second: 64 table-heavy chunks timed out (Topic 7).
+# 16 take 5-10 s.
+EMBED_BATCH = 16
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,19 +55,24 @@ def make_client(settings: Settings, *, max_retries: int) -> AsyncOpenAI:
 
 
 async def embed_documents(
-    client: AsyncOpenAI, texts: Sequence[str], *, model: str, user_id: str
+    client: AsyncOpenAI, texts: Sequence[str], *, model: str, user_id: str, prefix: bool = True
 ) -> list[list[float]]:
+    """PREFIX False leaves the model's task prefix off: only for the experiment that measures
+    it. An index records which way it was built, and its questions are embedded the same way."""
     embedder = EMBEDDERS[model]
+    head = embedder.document_prefix if prefix else ""
     vectors: list[list[float]] = []
     for start in range(0, len(texts), EMBED_BATCH):
-        batch = [embedder.document_prefix + t for t in texts[start : start + EMBED_BATCH]]
+        batch = [head + t for t in texts[start : start + EMBED_BATCH]]
         vectors += await _embed(client, batch, model, embedder.dims, user_id, "embed-index")
     return vectors
 
 
-async def embed_query(client: AsyncOpenAI, text: str, *, model: str, user_id: str) -> list[float]:
+async def embed_query(
+    client: AsyncOpenAI, text: str, *, model: str, user_id: str, prefix: bool = True
+) -> list[float]:
     embedder = EMBEDDERS[model]
-    inputs = [embedder.query_prefix + text]
+    inputs = [(embedder.query_prefix if prefix else "") + text]
     [vector] = await _embed(client, inputs, model, embedder.dims, user_id, "embed-query")
     return vector
 

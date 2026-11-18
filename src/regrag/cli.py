@@ -7,6 +7,7 @@ regrag page      print one parsed page
 regrag structure build clauses, headings and dates again from the parsed pages, print a report
 regrag outline   print a document's dates and its elements with their clauses and headings
 regrag chunks    compare the chunkers (sizes, evidence kept whole), or print a document's chunks
+regrag index     build a search index (chunk + embed into Postgres), list them, pick the active one
 regrag testset   check the test set against the parsed documents, print its make-up
 regrag eval      run the test set through a retriever, print and save the scores
 regrag compare   print saved eval runs side by side (Markdown, for the README)
@@ -22,7 +23,7 @@ from collections import Counter
 import openai
 import psycopg
 
-from regrag import chunk, db, evals, gateway, ingest, structure, testset
+from regrag import chunk, db, evals, gateway, index, ingest, structure, testset
 from regrag.config import Settings, get_settings
 
 # A passage that answers QUESTION, and one that doesn't: with the right model and prefixes the
@@ -61,6 +62,18 @@ def main() -> None:
     chunks.add_argument("--chunker", choices=sorted(chunk.CHUNKERS), default="clause-300")
     chunks.add_argument("--page", type=int, help="only chunks on this page")
     chunks.add_argument("--text", action="store_true", help="each chunk's whole text")
+    idx = commands.add_parser("index", help="build, list or activate search indexes")
+    actions = idx.add_subparsers(dest="action", required=True)
+    build_index = actions.add_parser("build", help="chunk, embed and store an index")
+    build_index.add_argument("--chunker", choices=sorted(chunk.CHUNKERS), default="clause-300")
+    build_index.add_argument("--model", choices=sorted(gateway.EMBEDDERS), default=None)
+    build_index.add_argument(
+        "--no-prefix", action="store_true", help="embed without the model's task prefixes"
+    )
+    build_index.add_argument("--name", help="default: CHUNKER-MODEL, e.g. clause-300-nomic")
+    actions.add_parser("list", help="list the indexes")
+    activate = actions.add_parser("activate", help="make an index the one the API answers from")
+    activate.add_argument("name")
     check = commands.add_parser("testset", help="check the test set against the documents")
     check.add_argument("--warnings", action="store_true", help="list every warning")
     evaluate = commands.add_parser("eval", help="run the test set through a retriever")
@@ -70,6 +83,10 @@ def main() -> None:
         default="pages",
         help="the passages: whole pages (the baseline) or a chunker's chunks",
     )
+    evaluate.add_argument(
+        "--index", metavar="NAME", help="search a built index instead (`regrag index list`)"
+    )
+    evaluate.add_argument("--search", choices=["bm25", "vector", "hybrid"], default="hybrid")
     evaluate.add_argument(
         "--bare",
         action="store_true",
@@ -95,6 +112,7 @@ def main() -> None:
         "structure": _structure,
         "outline": _outline,
         "chunks": _chunks,
+        "index": _index,
         "testset": _testset,
         "eval": _eval,
         "compare": _compare,
@@ -359,6 +377,29 @@ async def _chunks(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
+async def _index(settings: Settings, args: argparse.Namespace) -> int:
+    async with await db.connect(settings.database_url) as conn:
+        if args.action == "build":
+            chunker = chunk.CHUNKERS[args.chunker]
+            model = args.model or settings.embed_model
+            name = args.name or index.default_name(chunker, model, not args.no_prefix)
+            client = gateway.make_client(settings, max_retries=3)
+            start = time.perf_counter()
+            info = await index.build(
+                conn, client, name=name, chunker=chunker, model=model, prefix=not args.no_prefix
+            )
+            print(f"built {info.name}: {info.chunks} chunks in {time.perf_counter() - start:.0f} s")
+        elif args.action == "activate":
+            await index.activate(conn, args.name)
+        print("| index | chunks | model | prefix | status | active |\n|---|---|---|---|---|---|")
+        for i in await index.list_all(conn):
+            print(
+                f"| {i.name} | {i.chunks} | {i.embed_model} | {i.prefix} | {i.status}"
+                f" | {'yes' if i.active else ''} |"
+            )
+    return 0
+
+
 async def _testset(settings: Settings, args: argparse.Namespace) -> int:
     items = testset.load()
     async with await db.connect(settings.database_url) as conn:
@@ -398,20 +439,27 @@ async def _eval(settings: Settings, args: argparse.Namespace) -> int:
             print(f"the test set has {len(errors)} errors: run `regrag testset`")
             return 1
         pending = testset.pending_items(items, problems)
-        if args.chunker == "pages":
+        if args.index:
+            client = gateway.make_client(settings, max_retries=3)
+            retriever = await index.load(conn, client, args.index, args.search)
+        elif args.chunker == "pages":
             retriever = await evals.page_bm25(conn)
         else:
             retriever = await evals.chunk_bm25(conn, chunk.CHUNKERS[args.chunker], not args.bare)
         cur = await conn.execute("SELECT doc_id, regulation FROM documents")
         regulations = dict(await cur.fetchall())
-    ready = [i for i in items if i.id not in pending]
-    scored, unanswerable = await evals.run(retriever, ready, regulations)
+        ready = [i for i in items if i.id not in pending]
+        scored, unanswerable = await evals.run(retriever, ready, regulations)
     name = args.name or retriever.name
     path = evals.save(name, retriever, scored, unanswerable, sorted(pending), items)
     print(evals.compare([evals.load_run(str(path))]))
     if pending:
         print(f"\nleft out, waiting for a page to be parsed: {', '.join(sorted(pending))}")
     print(f"\nsaved {path}")
+    if isinstance(retriever, index.Searcher) and retriever.timings["embed"]:
+        for step, seconds in retriever.timings.items():
+            ms = sorted(s * 1000 for s in seconds)
+            print(f"{step}: p50 {ms[len(ms) // 2]:.1f} ms, p95 {ms[int(len(ms) * 0.95)]:.1f} ms")
     by_id = {i.id: i for i in items}
     misses = [r for r in scored if r.rank is None or r.rank > 8][: args.misses]
     for r in misses:

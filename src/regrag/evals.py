@@ -59,6 +59,7 @@ class Passage:
     content: str
     score: float
     clause: str | None = None
+    chunk_id: int | None = None  # a stored chunk's id: hybrid search fuses on it
 
 
 class Retriever(Protocol):
