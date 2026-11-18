@@ -24,7 +24,7 @@ from collections import Counter
 import openai
 import psycopg
 
-from regrag import chunk, db, evals, gateway, index, ingest, rewrite, structure, testset
+from regrag import chunk, db, evals, gateway, index, ingest, rerank, rewrite, structure, testset
 from regrag.config import Settings, get_settings
 
 # A passage that answers QUESTION, and one that doesn't: with the right model and prefixes the
@@ -97,6 +97,14 @@ def main() -> None:
         "--rewrite",
         choices=rewrite.MODES,
         help="rewrite queries first (needs --index): none, concat, llm or fuse; see rewrite.py",
+    )
+    evaluate.add_argument(
+        "--rerank",
+        choices=sorted(rerank.MODELS),
+        help="rescore the top candidates with a cross-encoder (needs --index); see rerank.py",
+    )
+    evaluate.add_argument(
+        "--candidates", type=int, default=rerank.CANDIDATES, help="passages the reranker rescores"
     )
     evaluate.add_argument("--name", help="the run's name (default: the retriever's)")
     evaluate.add_argument(
@@ -451,15 +459,19 @@ async def _eval(settings: Settings, args: argparse.Namespace) -> int:
             print(f"the test set has {len(errors)} errors: run `regrag testset`")
             return 1
         pending = testset.pending_items(items, problems)
-        if args.rewrite and not args.index:
-            print("--rewrite needs --index")
+        if (args.rewrite or args.rerank) and not args.index:
+            print("--rewrite and --rerank need --index")
             return 1
         if args.index:
             client = gateway.make_client(settings, max_retries=3)
-            retriever = await index.load(conn, client, args.index, args.search)
+            retriever = searcher = await index.load(conn, client, args.index, args.search)
             if args.rewrite:
                 retriever = rewrite.Rewriting(
                     retriever, _rewriter(settings, client, "eval", "off"), args.rewrite
+                )
+            if args.rerank:
+                retriever = rerank.Reranking(
+                    retriever, rerank.CrossEncoder(args.rerank), searcher.texts, args.candidates
                 )
         elif args.chunker == "pages":
             retriever = await evals.page_bm25(conn)

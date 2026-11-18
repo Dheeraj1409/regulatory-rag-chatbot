@@ -164,6 +164,8 @@ class Searcher:
     ):
         self.conn, self.client, self.info, self.mode = conn, client, info, search
         self.by_id = {p.chunk_id: p for p in passages}
+        # what each chunk was searched as; rerankers read it too
+        self.texts = {p.chunk_id: t for p, t in zip(passages, texts, strict=True)}
         self.bm25 = BM25("bm25", {}, passages, texts)
         self.name = f"{info.name}-{search}"
         self.config = {

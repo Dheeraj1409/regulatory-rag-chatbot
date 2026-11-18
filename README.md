@@ -24,7 +24,8 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 | Chunking: by clause and fixed windows, two sizes, compared on the test set | Built (see [Chunking](#chunking)) |
 | Search: keyword, vector, hybrid; indexes in Postgres | Built (see [Search](#search)); the embedder bake-off waits on a second embedding model |
 | Query rewriting: follow-ups and Hinglish, 20 follow-up questions added | Built (see [Query rewriting](#query-rewriting)) |
-| Reranking, answers, answer evals, amendments, chat page, production | To do |
+| Reranking: a cross-encoder over the top 30, two models compared | Built (see [Reranking](#reranking)); too slow on CPU for the online path |
+| Answers, answer evals, amendments, chat page, production | To do |
 
 ## How it fits together
 
@@ -564,12 +565,61 @@ Not done: multi-query expansion and HyDE (one rewrite already costs 2 s here; ea
 query is another LLM call and another search), and storing conversations (the API's job,
 Topic 13: the last 3 user questions per session, in Postgres).
 
+## Reranking
+
+Hybrid search scores the question and a chunk separately: two embeddings, or words in common.
+A cross-encoder reads the two together, so it can tell the chunk that gives "the limit for X"
+from one that only names X. It is too slow for the whole index, so `rerank.py` rescores the
+first search's top 30 and leaves the rest in their order. It scores the rewrite when there is
+one (the standalone English question), and reads what the index searched: title, heading and
+content. The gateway has no rerank endpoint, so the model runs in-process on CPU through ONNX
+(fastembed, no torch). `regrag eval --index NAME --rewrite llm --rerank minilm|bge|jina
+[--candidates N]` scores one.
+
+### Results (clause-300 hybrid + llm rewrite, 117 scored questions)
+
+| | no rerank | MiniLM-L6 (22M) | **bge-reranker-base (278M)** |
+|---|---|---|---|
+| recall@1 | 44% | 51% | **54%** |
+| recall@3 | 64% | 72% | **73%** |
+| recall@5 | 68% | 74% | **77%** |
+| recall@8 | 75% | 77% | **83%** |
+| recall@20 | 84% | 85% | **86%** |
+| recall@2400 words | 78% | 80% | **85%** |
+| MRR | 0.55 | 0.62 | **0.64** |
+| precision@3 (label-only lower bound) | 29% | 35% | **37%** |
+| follow-up / Hinglish recall@8 (20 each) | 80% / 65% | 80% / 65% | **90% / 70%** |
+| claims / licensing recall@8 (18 / 13) | 56% / 38% | 56% / 54% | **78% / 62%** |
+| vs no rerank, questions gained / lost at 8 | | +6 / -4 (p = 0.75) | **+11 / -2 (p = 0.02)** |
+| vs no rerank, at 2400 words | | +4 / -1 (p = 0.38) | **+9 / -0 (p = 0.004)** |
+| rerank time for 30 candidates, alone on this CPU | | 3.2 s | 15.6 s (8.0 s for 15) |
+
+- **Reranking moves the answer up the list more than it finds new ones.** recall@20 barely
+  moves (84% to 86%), because the reranker can only reorder what search already found. recall@1
+  and recall@3 gain 8–10 points, and that is what matters when the answer prompt gets 3–5
+  passages (Topic 10).
+- **MiniLM helps the top only.** It's trained on web search (MS MARCO). It lifts recall@3 by 8
+  points, but at 8 the gain is +6 / -4, which is noise (it loses one packaging and one
+  labelling question that search had right).
+- **BGE wins at 8 too: +11 / -2, p = 0.02.** The biggest gain is in claims (56% to 78%), where
+  many chunks share the same words ("claim", "nutrient", "health"), so word overlap and
+  embeddings can't tell them apart.
+- **Latency rules both out on this CPU.** Rewriting already costs 2 s of the 4 s budget, and
+  BGE adds 15 s. That's a deployment problem, not a quality one: the same model on a GPU, or a
+  hosted reranker API (Cohere, Jina, Voyage; their latency is not measured here) should fit. The clean way is a
+  `/v1/rerank` route in the gateway, so cost, caching and limits stay in one place. Until then,
+  answer evals (Topics 10–11) run with BGE and 30 candidates, and the online default is off.
+
+Not done: the candidate count (15 vs 30 vs 60 needs one 15-minute eval run each at BGE's
+speed), the multilingual jina model, an LLM as the reranker (on CPU llama3.2 it would be even
+slower), and judged precision@3 (it needs the LLM judge, so it moves to Topic 11).
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `cli.py` the `regrag` command |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `rerank.py` a cross-encoder that rescores search's top candidates, `cli.py` the `regrag` command |
 | `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model |
 | `evals/` | `testset.yaml` the 140 questions (120 + 20 follow-ups); `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages) |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
@@ -596,6 +646,7 @@ uv run regrag eval --index clause-300-nomic --search hybrid   # also bm25 / vect
 uv run regrag index activate clause-300-nomic       # the index the API answers from
 uv run regrag rewrite "And for DON?" --after "What is the ochratoxin A limit for wheat?"
 uv run regrag eval --index clause-300-nomic --search hybrid --rewrite fuse   # or none/concat/llm
+uv run regrag eval --index clause-300-nomic --rewrite llm --rerank bge     # or minilm/jina
 uv run pytest
 ```
 
