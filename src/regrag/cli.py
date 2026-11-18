@@ -6,6 +6,7 @@ regrag parse     parse the corpus PDFs into pages (skips unchanged files), print
 regrag page      print one parsed page
 regrag structure build clauses, headings and dates again from the parsed pages, print a report
 regrag outline   print a document's dates and its elements with their clauses and headings
+regrag chunks    compare the chunkers (sizes, evidence kept whole), or print a document's chunks
 regrag testset   check the test set against the parsed documents, print its make-up
 regrag eval      run the test set through a retriever, print and save the scores
 regrag compare   print saved eval runs side by side (Markdown, for the README)
@@ -21,7 +22,7 @@ from collections import Counter
 import openai
 import psycopg
 
-from regrag import db, evals, gateway, ingest, structure, testset
+from regrag import chunk, db, evals, gateway, ingest, structure, testset
 from regrag.config import Settings, get_settings
 
 # A passage that answers QUESTION, and one that doesn't: with the right model and prefixes the
@@ -55,10 +56,25 @@ def main() -> None:
         action="store_true",
         help="only the lines that start like a label but don't continue the numbering",
     )
+    chunks = commands.add_parser("chunks", help="compare the chunkers, or print a document's")
+    chunks.add_argument("doc_id", nargs="?", help="print this document's chunks")
+    chunks.add_argument("--chunker", choices=sorted(chunk.CHUNKERS), default="clause-300")
+    chunks.add_argument("--page", type=int, help="only chunks on this page")
+    chunks.add_argument("--text", action="store_true", help="each chunk's whole text")
     check = commands.add_parser("testset", help="check the test set against the documents")
     check.add_argument("--warnings", action="store_true", help="list every warning")
     evaluate = commands.add_parser("eval", help="run the test set through a retriever")
-    evaluate.add_argument("--retriever", choices=sorted(RETRIEVERS), default="pages-bm25")
+    evaluate.add_argument(
+        "--chunker",
+        choices=["pages", *sorted(chunk.CHUNKERS)],
+        default="pages",
+        help="the passages: whole pages (the baseline) or a chunker's chunks",
+    )
+    evaluate.add_argument(
+        "--bare",
+        action="store_true",
+        help="search chunks without their document title and heading in front",
+    )
     evaluate.add_argument("--name", help="the run's name (default: the retriever's)")
     evaluate.add_argument(
         "--misses",
@@ -78,6 +94,7 @@ def main() -> None:
         "page": _page,
         "structure": _structure,
         "outline": _outline,
+        "chunks": _chunks,
         "testset": _testset,
         "eval": _eval,
         "compare": _compare,
@@ -295,6 +312,53 @@ async def _outline(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
+async def _chunks(settings: Settings, args: argparse.Namespace) -> int:
+    async with await db.connect(settings.database_url) as conn:
+        elements = await chunk.load_elements(conn, [args.doc_id] if args.doc_id else [])
+        if not args.doc_id:
+            items = testset.load()
+            pending = testset.pending_items(items, await testset.check(conn, items))
+    if args.doc_id:
+        if not elements:
+            print(f"no elements for {args.doc_id} (run `regrag parse` first?)")
+            return 1
+        found = chunk.CHUNKERS[args.chunker].chunk(args.doc_id, elements[args.doc_id])
+        for c in found:
+            if args.page is not None and not c.page_start <= args.page <= c.page_end:
+                continue
+            pages = f"p{c.page_start}" + (f"-{c.page_end}" if c.page_end > c.page_start else "")
+            print(f"--- {c.seq} {pages} {c.clause or '-'} ({c.words} words) # {c.heading or ''}")
+            print(c.content if args.text else " ".join(c.content.split())[:300])
+        return 0
+    ready = [i for i in items if i.id not in pending]
+    print(
+        "| chunker | chunks | words: p10 / p50 / p90 / max | over size | under 20 words"
+        " | no clause | answerable questions with all their evidence whole in a chunk | seconds |"
+    )
+    print("|---|---|---|---|---|---|---|---|")
+    misses = {}
+    for name, chunker in chunk.CHUNKERS.items():
+        start = time.perf_counter()
+        found = chunk.chunk_all(chunker, elements)
+        seconds = time.perf_counter() - start
+        words = sorted(c.words for c in found)
+        q = [words[round(f * (len(words) - 1))] for f in (0.1, 0.5, 0.9)]
+        passages = [
+            evals.Passage(c.doc_id, c.page_start, c.page_end, c.content, 0.0) for c in found
+        ]
+        whole, n, misses[name] = evals.held(passages, ready)
+        print(
+            f"| {name} | {len(found):,} | {' / '.join(map(str, q))} / {words[-1]}"
+            f" | {sum(w > chunker.size for w in words)} | {sum(w < 20 for w in words)}"
+            f" | {sum(c.clause is None for c in found)} | {whole} of {n}"
+            f" | {seconds:.2f} |"
+        )
+    for name, ids in misses.items():
+        if ids:
+            print(f"{name}: evidence split: {', '.join(ids)}")
+    return 0
+
+
 async def _testset(settings: Settings, args: argparse.Namespace) -> int:
     items = testset.load()
     async with await db.connect(settings.database_url) as conn:
@@ -326,9 +390,6 @@ async def _testset(settings: Settings, args: argparse.Namespace) -> int:
     return 1 if levels["error"] else 0
 
 
-RETRIEVERS = {"pages-bm25": evals.PageBM25.load}
-
-
 async def _eval(settings: Settings, args: argparse.Namespace) -> int:
     items = testset.load()
     async with await db.connect(settings.database_url) as conn:
@@ -337,7 +398,10 @@ async def _eval(settings: Settings, args: argparse.Namespace) -> int:
             print(f"the test set has {len(errors)} errors: run `regrag testset`")
             return 1
         pending = testset.pending_items(items, problems)
-        retriever = await RETRIEVERS[args.retriever](conn)
+        if args.chunker == "pages":
+            retriever = await evals.page_bm25(conn)
+        else:
+            retriever = await evals.chunk_bm25(conn, chunk.CHUNKERS[args.chunker], not args.bare)
         cur = await conn.execute("SELECT doc_id, regulation FROM documents")
         regulations = dict(await cur.fetchall())
     ready = [i for i in items if i.id not in pending]

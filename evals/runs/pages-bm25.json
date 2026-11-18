@@ -6,8 +6,8 @@
   "search": "bm25",
   "stemming": false
  },
- "created_at": "2026-11-18T10:25:29+00:00",
- "commit": "88e1345+dirty",
+ "created_at": "2026-11-18T10:50:38+00:00",
+ "commit": "556c0e0+dirty",
  "testset_sha256": "dec7036354fe0106d6cacf5345afcdbd7ec2d632de6e08ff452fcf2d445c79e1",
  "scored": 97,
  "pending": [
@@ -22,8 +22,10 @@
   "recall@8": 0.6597938144329897,
   "recall@12": 0.711340206185567,
   "recall@20": 0.8041237113402062,
+  "recall@2400 words": 0.6185567010309279,
   "evidence recall@8": 0.6542056074766355,
   "mrr": 0.47044534262385596,
+  "words in top 8": 2899.3917525773195,
   "precision@3": 0.24398625429553264,
   "outdated in top 8": 0.6666666666666666
  },
@@ -36,8 +38,10 @@
    "recall@8": 0.7272727272727273,
    "recall@12": 0.7792207792207793,
    "recall@20": 0.8701298701298701,
+   "recall@2400 words": 0.6753246753246753,
    "evidence recall@8": 0.7294117647058823,
    "mrr": 0.5007120158265066,
+   "words in top 8": 3011.4025974025976,
    "precision@3": 0.2597402597402597,
    "outdated in top 8": 0.8
   },
@@ -49,8 +53,10 @@
    "recall@8": 0.7,
    "recall@12": 0.7,
    "recall@20": 0.75,
+   "recall@2400 words": 0.65,
    "evidence recall@8": 0.7272727272727273,
    "mrr": 0.5077380952380952,
+   "words in top 8": 2976.35,
    "precision@3": 0.25,
    "outdated in top 8": 0.0
   },
@@ -62,8 +68,10 @@
    "recall@8": 0.4,
    "recall@12": 0.45,
    "recall@20": 0.55,
+   "recall@2400 words": 0.4,
    "evidence recall@8": 0.36363636363636365,
    "mrr": 0.3539186507936508,
+   "words in top 8": 2468.15,
    "precision@3": 0.18333333333333332,
    "outdated in top 8": 0.0
   },
@@ -75,8 +83,10 @@
    "recall@8": 0.75,
    "recall@12": 0.875,
    "recall@20": 1.0,
+   "recall@2400 words": 0.75,
    "evidence recall@8": 0.75,
    "mrr": 0.5441761363636364,
+   "words in top 8": 2935.375,
    "precision@3": 0.20833333333333334
   },
   "regulation: claims": {
@@ -87,8 +97,10 @@
    "recall@8": 0.5625,
    "recall@12": 0.625,
    "recall@20": 0.75,
+   "recall@2400 words": 0.4375,
    "evidence recall@8": 0.5555555555555556,
    "mrr": 0.27316693722943725,
+   "words in top 8": 3274.125,
    "precision@3": 0.16666666666666666
   },
   "regulation: contaminants": {
@@ -99,8 +111,10 @@
    "recall@8": 0.8,
    "recall@12": 0.8,
    "recall@20": 0.8,
+   "recall@2400 words": 0.8,
    "evidence recall@8": 0.7142857142857143,
    "mrr": 0.7,
+   "words in top 8": 2347.0,
    "precision@3": 0.26666666666666666,
    "outdated in top 8": 1.0
   },
@@ -112,8 +126,10 @@
    "recall@8": 1.0,
    "recall@12": 1.0,
    "recall@20": 1.0,
+   "recall@2400 words": 1.0,
    "evidence recall@8": 1.0,
    "mrr": 1.0,
+   "words in top 8": 2423.5,
    "precision@3": 0.6666666666666666
   },
   "regulation: fpsfa": {
@@ -124,8 +140,10 @@
    "recall@8": 0.7333333333333333,
    "recall@12": 0.8,
    "recall@20": 0.8,
+   "recall@2400 words": 0.7333333333333333,
    "evidence recall@8": 0.75,
    "mrr": 0.5828571428571429,
+   "words in top 8": 2651.3333333333335,
    "precision@3": 0.2222222222222222,
    "outdated in top 8": 1.0
   },
@@ -137,8 +155,10 @@
    "recall@8": 0.68,
    "recall@12": 0.72,
    "recall@20": 0.84,
+   "recall@2400 words": 0.6,
    "evidence recall@8": 0.7142857142857143,
    "mrr": 0.4332932973459289,
+   "words in top 8": 3006.52,
    "precision@3": 0.29333333333333333
   },
   "regulation: licensing": {
@@ -149,8 +169,10 @@
    "recall@8": 0.3,
    "recall@12": 0.3,
    "recall@20": 0.5,
+   "recall@2400 words": 0.3,
    "evidence recall@8": 0.2727272727272727,
    "mrr": 0.2618055555555555,
+   "words in top 8": 3113.8,
    "precision@3": 0.13333333333333333,
    "outdated in top 8": 0.3333333333333333
   },
@@ -162,8 +184,10 @@
    "recall@8": 0.75,
    "recall@12": 1.0,
    "recall@20": 1.0,
+   "recall@2400 words": 0.75,
    "evidence recall@8": 0.75,
    "mrr": 0.6111111111111112,
+   "words in top 8": 3481.25,
    "precision@3": 0.3333333333333333
   },
   "regulation: organic": {
@@ -174,8 +198,10 @@
    "recall@8": 1.0,
    "recall@12": 1.0,
    "recall@20": 1.0,
+   "recall@2400 words": 1.0,
    "evidence recall@8": 1.0,
    "mrr": 0.5,
+   "words in top 8": 2077.0,
    "precision@3": 0.3333333333333333
   },
   "regulation: packaging": {
@@ -186,8 +212,10 @@
    "recall@8": 0.5714285714285714,
    "recall@12": 0.5714285714285714,
    "recall@20": 0.7142857142857143,
+   "recall@2400 words": 0.5714285714285714,
    "evidence recall@8": 0.5,
    "mrr": 0.39591836734693875,
+   "words in top 8": 2538.1428571428573,
    "precision@3": 0.23809523809523808,
    "outdated in top 8": 1.0
   },
@@ -199,8 +227,10 @@
    "recall@8": 1.0,
    "recall@12": 1.0,
    "recall@20": 1.0,
+   "recall@2400 words": 1.0,
    "evidence recall@8": 1.0,
    "mrr": 1.0,
+   "words in top 8": 2121.0,
    "precision@3": 0.3333333333333333
   },
   "regulation: vegan": {
@@ -211,8 +241,10 @@
    "recall@8": 1.0,
    "recall@12": 1.0,
    "recall@20": 1.0,
+   "recall@2400 words": 1.0,
    "evidence recall@8": 1.0,
    "mrr": 0.75,
+   "words in top 8": 2354.0,
    "precision@3": 0.3333333333333333
   },
   "tag: amendment": {
@@ -223,8 +255,10 @@
    "recall@8": 0.6,
    "recall@12": 0.6,
    "recall@20": 0.75,
+   "recall@2400 words": 0.6,
    "evidence recall@8": 0.6,
    "mrr": 0.46689178876678883,
+   "words in top 8": 2661.8,
    "precision@3": 0.25,
    "outdated in top 8": 0.6
   },
@@ -236,8 +270,10 @@
    "recall@8": 0.6,
    "recall@12": 0.8,
    "recall@20": 1.0,
+   "recall@2400 words": 0.6,
    "evidence recall@8": 0.6,
    "mrr": 0.2972795625427204,
+   "words in top 8": 3191.4,
    "precision@3": 0.06666666666666667
   },
   "tag: definition": {
@@ -248,8 +284,10 @@
    "recall@8": 0.3333333333333333,
    "recall@12": 0.6666666666666666,
    "recall@20": 0.7777777777777778,
+   "recall@2400 words": 0.3333333333333333,
    "evidence recall@8": 0.36363636363636365,
    "mrr": 0.23494668911335578,
+   "words in top 8": 2648.6666666666665,
    "precision@3": 0.1111111111111111,
    "outdated in top 8": 1.0
   },
@@ -261,8 +299,10 @@
    "recall@8": 1.0,
    "recall@12": 1.0,
    "recall@20": 1.0,
+   "recall@2400 words": 1.0,
    "evidence recall@8": 1.0,
    "mrr": 1.0,
+   "words in top 8": 3309.0,
    "precision@3": 0.3333333333333333
   },
   "tag: multi": {
@@ -273,8 +313,10 @@
    "recall@8": 0.2,
    "recall@12": 0.3,
    "recall@20": 0.5,
+   "recall@2400 words": 0.1,
    "evidence recall@8": 0.4,
    "mrr": 0.14060897435897438,
+   "words in top 8": 2732.2,
    "precision@3": 0.16666666666666666,
    "outdated in top 8": 1.0
   },
@@ -286,8 +328,10 @@
    "recall@8": 0.7090909090909091,
    "recall@12": 0.7272727272727273,
    "recall@20": 0.8363636363636363,
+   "recall@2400 words": 0.6727272727272727,
    "evidence recall@8": 0.6885245901639344,
    "mrr": 0.522933849775955,
+   "words in top 8": 2870.090909090909,
    "precision@3": 0.2727272727272727,
    "outdated in top 8": 1.0
   },
@@ -299,8 +343,10 @@
    "recall@8": 0.6666666666666666,
    "recall@12": 0.6666666666666666,
    "recall@20": 0.6666666666666666,
+   "recall@2400 words": 0.6666666666666666,
    "evidence recall@8": 0.6666666666666666,
    "mrr": 0.5,
+   "words in top 8": 3067.0,
    "precision@3": 0.4444444444444444,
    "outdated in top 8": 0.0
   },
@@ -312,15 +358,17 @@
    "recall@8": 0.68,
    "recall@12": 0.76,
    "recall@20": 0.84,
+   "recall@2400 words": 0.64,
    "evidence recall@8": 0.6666666666666666,
    "mrr": 0.5124935064935064,
+   "words in top 8": 2804.84,
    "precision@3": 0.29333333333333333,
    "outdated in top 8": 1.0
   }
  },
  "seconds": {
-  "p50": 0.0001255429997399915,
-  "p95": 0.00020184800087008625
+  "p50": 0.00028396500056260265,
+  "p95": 0.000411157998314593
  },
  "top_score_median": {
   "answerable": 9.049,
@@ -341,7 +389,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00039356599882012233,
+   "fits": 9,
+   "words_top8": 2009,
+   "seconds": 0.0006151399975351524,
    "top": [
     {
      "doc": "licensing-2011",
@@ -439,7 +489,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.0002505270022084005,
+   "fits": 6,
+   "words_top8": 2952,
+   "seconds": 0.0005923570024606306,
    "top": [
     {
      "doc": "faq-labelling",
@@ -539,7 +591,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.000233161001233384,
+   "fits": 6,
+   "words_top8": 3162,
+   "seconds": 0.00037359699854278006,
    "top": [
     {
      "doc": "faq-labelling",
@@ -638,7 +692,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00014640499648521654,
+   "fits": 5,
+   "words_top8": 3886,
+   "seconds": 0.00037241400059429,
    "top": [
     {
      "doc": "labelling-compendium",
@@ -741,7 +797,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00016877099915291183,
+   "fits": 6,
+   "words_top8": 3012,
+   "seconds": 0.00035778700112132356,
    "top": [
     {
      "doc": "faq-labelling",
@@ -843,7 +901,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010175499846809544,
+   "fits": 6,
+   "words_top8": 2673,
+   "seconds": 0.00035461999868857674,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -944,7 +1004,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00013617500007967465,
+   "fits": 4,
+   "words_top8": 4307,
+   "seconds": 0.0003669139987323433,
    "top": [
     {
      "doc": "claims-amd-3",
@@ -1045,7 +1107,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00016789000073913485,
+   "fits": 6,
+   "words_top8": 2893,
+   "seconds": 0.0003997769999841694,
    "top": [
     {
      "doc": "labelling-compendium",
@@ -1149,7 +1213,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00013075500100967474,
+   "fits": 7,
+   "words_top8": 2469,
+   "seconds": 0.0003846380022878293,
    "top": [
     {
      "doc": "labelling-2020",
@@ -1249,7 +1315,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00011630500011960976,
+   "fits": 6,
+   "words_top8": 3147,
+   "seconds": 0.0004128010004933458,
    "top": [
     {
      "doc": "labelling-2020",
@@ -1351,7 +1419,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00013477299944497645,
+   "fits": 5,
+   "words_top8": 3412,
+   "seconds": 0.00038855599996168166,
    "top": [
     {
      "doc": "faq-labelling",
@@ -1451,7 +1521,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00013824000052409247,
+   "fits": 5,
+   "words_top8": 3689,
+   "seconds": 0.0003776140001718886,
    "top": [
     {
      "doc": "labelling-compendium",
@@ -1553,7 +1625,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00014784800077904947,
+   "fits": 6,
+   "words_top8": 2901,
+   "seconds": 0.0003736969993042294,
    "top": [
     {
      "doc": "labelling-compendium",
@@ -1647,13 +1721,15 @@
    ],
    "regulation": "labelling",
    "found": [
-    null
+    38
    ],
-   "rank": null,
+   "rank": 38,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00011822899978142232,
+   "fits": 6,
+   "words_top8": 3068,
+   "seconds": 0.0003076700013480149,
    "top": [
     {
      "doc": "packaging-compendium",
@@ -1753,7 +1829,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00012197600153740495,
+   "fits": 6,
+   "words_top8": 3389,
+   "seconds": 0.00038093100010883063,
    "top": [
     {
      "doc": "faq-labelling",
@@ -1859,7 +1937,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.0001504440006101504,
+   "fits": 6,
+   "words_top8": 2773,
+   "seconds": 0.00043621599979815073,
    "top": [
     {
      "doc": "labelling-compendium",
@@ -1961,7 +2041,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.0001357850014755968,
+   "fits": 7,
+   "words_top8": 2565,
+   "seconds": 0.0003523759987729136,
    "top": [
     {
      "doc": "labelling-amd-3",
@@ -2063,7 +2145,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00020184800087008625,
+   "fits": 5,
+   "words_top8": 3762,
+   "seconds": 0.00026977800007443875,
    "top": [
     {
      "doc": "faq-labelling",
@@ -2163,7 +2247,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00011614499817369506,
+   "fits": 6,
+   "words_top8": 2856,
+   "seconds": 0.00027246299941907637,
    "top": [
     {
      "doc": "faq-labelling",
@@ -2259,14 +2345,16 @@
    ],
    "regulation": "claims",
    "found": [
-    null,
+    22,
     6
    ],
-   "rank": null,
+   "rank": 22,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.0001296419977734331,
+   "fits": 7,
+   "words_top8": 2634,
+   "seconds": 0.0003422459994908422,
    "top": [
     {
      "doc": "faq-labelling",
@@ -2367,7 +2455,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00014724799984833226,
+   "fits": 5,
+   "words_top8": 3719,
+   "seconds": 0.0003006769984494895,
    "top": [
     {
      "doc": "labelling-2020",
@@ -2470,7 +2560,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00014604499665438198,
+   "fits": 5,
+   "words_top8": 3853,
+   "seconds": 0.0005173019999347162,
    "top": [
     {
      "doc": "claims-amd-3",
@@ -2573,7 +2665,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012341999899945222,
+   "fits": 5,
+   "words_top8": 4019,
+   "seconds": 0.0003007769992109388,
    "top": [
     {
      "doc": "nutra-compendium",
@@ -2671,7 +2765,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00021005400049034506,
+   "fits": 7,
+   "words_top8": 2410,
+   "seconds": 0.00028982600269955583,
    "top": [
     {
      "doc": "labelling-2020",
@@ -2771,7 +2867,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00011173600069014356,
+   "fits": 4,
+   "words_top8": 4127,
+   "seconds": 0.0002621630010253284,
    "top": [
     {
      "doc": "nutra-2016",
@@ -2871,7 +2969,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.000167579000844853,
+   "fits": 4,
+   "words_top8": 3974,
+   "seconds": 0.0002993640009663068,
    "top": [
     {
      "doc": "claims-2018",
@@ -2971,7 +3071,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00014687700240756385,
+   "fits": 4,
+   "words_top8": 3604,
+   "seconds": 0.00030714999957126565,
    "top": [
     {
      "doc": "claims-compendium",
@@ -3065,13 +3167,15 @@
    "tags": [],
    "regulation": "claims",
    "found": [
-    null
+    30
    ],
-   "rank": null,
+   "rank": 30,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00024408399985986762,
+   "fits": 7,
+   "words_top8": 2569,
+   "seconds": 0.0002948660003312398,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -3169,7 +3273,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00024221999774454162,
+   "fits": 4,
+   "words_top8": 3901,
+   "seconds": 0.00033205699946847744,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -3269,7 +3375,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.0001263350022782106,
+   "fits": 6,
+   "words_top8": 2988,
+   "seconds": 0.0003036029993381817,
    "top": [
     {
      "doc": "faq-labelling",
@@ -3369,7 +3477,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.000159112001711037,
+   "fits": 7,
+   "words_top8": 2587,
+   "seconds": 0.00028521700005512685,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -3470,7 +3580,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.0001281889999518171,
+   "fits": 8,
+   "words_top8": 2323,
+   "seconds": 0.0002569329990365077,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -3571,7 +3683,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00011141600043629296,
+   "fits": 7,
+   "words_top8": 2652,
+   "seconds": 0.00025933700089808553,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -3672,7 +3786,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.000143749999551801,
+   "fits": 7,
+   "words_top8": 2431,
+   "seconds": 0.0002561719993536826,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -3775,7 +3891,9 @@
    "outdated": 8,
    "has_outdated": true,
    "relevant_top3": 1,
-   "seconds": 0.00010747700071078725,
+   "fits": 6,
+   "words_top8": 3235,
+   "seconds": 0.0002719109979807399,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -3867,13 +3985,15 @@
    "tags": [],
    "regulation": "fpsfa",
    "found": [
-    null
+    52
    ],
-   "rank": null,
+   "rank": 52,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.0001189600006910041,
+   "fits": 6,
+   "words_top8": 3020,
+   "seconds": 0.00025267499950132333,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-12",
@@ -3971,7 +4091,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00013240799671621062,
+   "fits": 6,
+   "words_top8": 3250,
+   "seconds": 0.00027428600151324645,
    "top": [
     {
      "doc": "fpsfa-comp-app-a",
@@ -4069,7 +4191,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00011899099990841933,
+   "fits": 6,
+   "words_top8": 2895,
+   "seconds": 0.00026424699899507686,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-12",
@@ -4167,7 +4291,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00011020200327038765,
+   "fits": 5,
+   "words_top8": 3519,
+   "seconds": 0.0002373650022491347,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-12",
@@ -4269,7 +4395,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.0001136089995270595,
+   "fits": 7,
+   "words_top8": 2426,
+   "seconds": 0.00027445600062492304,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -4370,7 +4498,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.0001523179998912383,
+   "fits": 7,
+   "words_top8": 2578,
+   "seconds": 0.00027208199753658846,
    "top": [
     {
      "doc": "fpsfa-comp-app-b",
@@ -4472,7 +4602,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00014552399807143956,
+   "fits": 8,
+   "words_top8": 2392,
+   "seconds": 0.00027439599944045767,
    "top": [
     {
      "doc": "fpsfa-amd-83",
@@ -4570,7 +4702,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00014921099864295684,
+   "fits": 4,
+   "words_top8": 4041,
+   "seconds": 0.0003179599989380222,
    "top": [
     {
      "doc": "licensing-2011",
@@ -4668,7 +4802,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00012914100079797208,
+   "fits": 8,
+   "words_top8": 2356,
+   "seconds": 0.00029355299921007827,
    "top": [
     {
      "doc": "packaging-compendium",
@@ -4768,7 +4904,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012640499699045904,
+   "fits": 8,
+   "words_top8": 2289,
+   "seconds": 0.00024619200121378526,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -4870,7 +5008,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010906000170507468,
+   "fits": 7,
+   "words_top8": 2473,
+   "seconds": 0.0002723419966059737,
    "top": [
     {
      "doc": "fpsfa-comp-app-a",
@@ -4968,7 +5108,9 @@
    "outdated": 1,
    "has_outdated": true,
    "relevant_top3": 1,
-   "seconds": 9.315799979958683e-05,
+   "fits": 8,
+   "words_top8": 2280,
+   "seconds": 0.00022167499992065132,
    "top": [
     {
      "doc": "packaging-2018",
@@ -5071,7 +5213,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00011703600102919154,
+   "fits": 7,
+   "words_top8": 2424,
+   "seconds": 0.00023490000239689834,
    "top": [
     {
      "doc": "packaging-amd-4",
@@ -5170,10 +5314,12 @@
     null
    ],
    "rank": null,
-   "outdated": null,
+   "outdated": 29,
    "has_outdated": true,
    "relevant_top3": 0,
-   "seconds": 0.0001033689986797981,
+   "fits": 7,
+   "words_top8": 2519,
+   "seconds": 0.00023259600129676983,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -5272,7 +5418,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00019226899894420058,
+   "fits": 9,
+   "words_top8": 2111,
+   "seconds": 0.0002548989978095051,
    "top": [
     {
      "doc": "faq-labelling",
@@ -5374,7 +5522,9 @@
    "outdated": 5,
    "has_outdated": true,
    "relevant_top3": 0,
-   "seconds": 0.00018072499733534642,
+   "fits": 6,
+   "words_top8": 2657,
+   "seconds": 0.0002879720013879705,
    "top": [
     {
      "doc": "licensing-2011",
@@ -5472,7 +5622,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00012861999857705086,
+   "fits": 4,
+   "words_top8": 4723,
+   "seconds": 0.00027864400180988014,
    "top": [
     {
      "doc": "licensing-2011",
@@ -5568,13 +5720,15 @@
    ],
    "regulation": "licensing",
    "found": [
-    null
+    23
    ],
-   "rank": null,
+   "rank": 23,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012340999819571152,
+   "fits": 5,
+   "words_top8": 2681,
+   "seconds": 0.0002741860007517971,
    "top": [
     {
      "doc": "act-2006",
@@ -5672,7 +5826,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00013065399980405346,
+   "fits": 4,
+   "words_top8": 3502,
+   "seconds": 0.00032941099925665185,
    "top": [
     {
      "doc": "act-2006",
@@ -5770,7 +5926,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00011873999756062403,
+   "fits": 5,
+   "words_top8": 3809,
+   "seconds": 0.0002809289981087204,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -5870,7 +6028,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00012664600217249244,
+   "fits": 5,
+   "words_top8": 3387,
+   "seconds": 0.00035568200109992176,
    "top": [
     {
      "doc": "licensing-amd-4",
@@ -5971,7 +6131,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012730700109386817,
+   "fits": 6,
+   "words_top8": 2840,
+   "seconds": 0.00026762400011648424,
    "top": [
     {
      "doc": "faq-labelling",
@@ -6070,7 +6232,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012449099813238718,
+   "fits": 5,
+   "words_top8": 3803,
+   "seconds": 0.0002578249986981973,
    "top": [
     {
      "doc": "faq-labelling",
@@ -6170,7 +6334,9 @@
    "outdated": 2,
    "has_outdated": true,
    "relevant_top3": 1,
-   "seconds": 0.00014077399828238413,
+   "fits": 7,
+   "words_top8": 2586,
+   "seconds": 0.00027720200159819797,
    "top": [
     {
      "doc": "contaminants-amd-16",
@@ -6272,7 +6438,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.0001284300014958717,
+   "fits": 8,
+   "words_top8": 2354,
+   "seconds": 0.0002721519995247945,
    "top": [
     {
      "doc": "contaminants-amd-16",
@@ -6375,7 +6543,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00013342999955057167,
+   "fits": 7,
+   "words_top8": 2525,
+   "seconds": 0.00028950599880772643,
    "top": [
     {
      "doc": "contaminants-amd-17",
@@ -6477,7 +6647,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.0001255429997399915,
+   "fits": 8,
+   "words_top8": 2163,
+   "seconds": 0.00024715399922570214,
    "top": [
     {
      "doc": "contaminants-amd-16",
@@ -6578,7 +6750,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00010914100130321458,
+   "fits": 6,
+   "words_top8": 3122,
+   "seconds": 0.0003481379972072318,
    "top": [
     {
      "doc": "act-2006",
@@ -6678,7 +6852,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00012879000132670626,
+   "fits": 5,
+   "words_top8": 3119,
+   "seconds": 0.0002365040018048603,
    "top": [
     {
      "doc": "act-2006",
@@ -6778,7 +6954,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00011497200102894567,
+   "fits": 6,
+   "words_top8": 2926,
+   "seconds": 0.00028845300039392896,
    "top": [
     {
      "doc": "act-2006",
@@ -6878,7 +7056,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012459199933800846,
+   "fits": 5,
+   "words_top8": 3800,
+   "seconds": 0.00030870199771015905,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -6978,7 +7158,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00011383000310161151,
+   "fits": 6,
+   "words_top8": 3275,
+   "seconds": 0.0003438400017330423,
    "top": [
     {
      "doc": "act-2006",
@@ -7078,7 +7260,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00011687699952744879,
+   "fits": 6,
+   "words_top8": 3099,
+   "seconds": 0.00027572900216910057,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -7174,7 +7358,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.0001108940014091786,
+   "fits": 5,
+   "words_top8": 3019,
+   "seconds": 0.0002836639978340827,
    "top": [
     {
      "doc": "nutra-compendium",
@@ -7276,7 +7462,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012054299804731272,
+   "fits": 4,
+   "words_top8": 4405,
+   "seconds": 0.0002654189993336331,
    "top": [
     {
      "doc": "claims-2018",
@@ -7372,7 +7560,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.0001781999999366235,
+   "fits": 5,
+   "words_top8": 3668,
+   "seconds": 0.000336035001964774,
    "top": [
     {
      "doc": "nutra-2016",
@@ -7475,7 +7665,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00011454199920990504,
+   "fits": 7,
+   "words_top8": 2412,
+   "seconds": 0.0002523439979995601,
    "top": [
     {
      "doc": "fortification-2018",
@@ -7575,7 +7767,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00011420100054237992,
+   "fits": 7,
+   "words_top8": 2435,
+   "seconds": 0.00023847799820941873,
    "top": [
     {
      "doc": "faq-labelling",
@@ -7679,7 +7873,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00013696599853574298,
+   "fits": 9,
+   "words_top8": 2077,
+   "seconds": 0.00026793399956659414,
    "top": [
     {
      "doc": "organic-compendium",
@@ -7779,7 +7975,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.0001162350017693825,
+   "fits": 7,
+   "words_top8": 2418,
+   "seconds": 0.0002997449992108159,
    "top": [
     {
      "doc": "fpsfa-comp-ch3",
@@ -7880,7 +8078,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00010714700329117477,
+   "fits": 8,
+   "words_top8": 2290,
+   "seconds": 0.00023780600167810917,
    "top": [
     {
      "doc": "vegan-amd-1",
@@ -7978,7 +8178,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.0001238410004589241,
+   "fits": 8,
+   "words_top8": 2259,
+   "seconds": 0.00030353299734997563,
    "top": [
     {
      "doc": "prohibition-compendium",
@@ -8075,13 +8277,15 @@
    "regulation": "claims",
    "found": [
     13,
-    null
+    39
    ],
-   "rank": null,
+   "rank": 39,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00015120500029297546,
+   "fits": 11,
+   "words_top8": 1643,
+   "seconds": 0.00028997600020375103,
    "top": [
     {
      "doc": "packaging-2018",
@@ -8179,7 +8383,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00015077500211191364,
+   "fits": 8,
+   "words_top8": 2161,
+   "seconds": 0.00031439300073543563,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -8278,7 +8484,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00012657600018428639,
+   "fits": 8,
+   "words_top8": 2072,
+   "seconds": 0.00024931799998739734,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -8379,7 +8587,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00014893100160406902,
+   "fits": 9,
+   "words_top8": 1968,
+   "seconds": 0.00026488799994695,
    "top": [
     {
      "doc": "fpsfa-comp-ch3",
@@ -8481,7 +8691,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00012285800039535388,
+   "fits": 6,
+   "words_top8": 3072,
+   "seconds": 0.00027481700089992955,
    "top": [
     {
      "doc": "faq-labelling",
@@ -8584,7 +8796,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00012364900248940103,
+   "fits": 5,
+   "words_top8": 3195,
+   "seconds": 0.0002492680032446515,
    "top": [
     {
      "doc": "labelling-compendium",
@@ -8678,13 +8892,15 @@
    "tags": [],
    "regulation": "labelling",
    "found": [
-    null
+    51
    ],
-   "rank": null,
+   "rank": 51,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010856900189537555,
+   "fits": 9,
+   "words_top8": 2067,
+   "seconds": 0.00028635999842663296,
    "top": [
     {
      "doc": "labelling-compendium",
@@ -8782,7 +8998,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00011295799777144566,
+   "fits": 6,
+   "words_top8": 2903,
+   "seconds": 0.0002572329976828769,
    "top": [
     {
      "doc": "fpsfa-2011",
@@ -8881,7 +9099,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.0001248320004378911,
+   "fits": 6,
+   "words_top8": 2863,
+   "seconds": 0.00027553800100577064,
    "top": [
     {
      "doc": "fpsfa-2011",
@@ -8971,13 +9191,15 @@
    "tags": [],
    "regulation": "claims",
    "found": [
-    null
+    38
    ],
-   "rank": null,
+   "rank": 38,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 9.404000229551457e-05,
+   "fits": 7,
+   "words_top8": 2795,
+   "seconds": 0.0002457410009810701,
    "top": [
     {
      "doc": "nutra-compendium",
@@ -9075,7 +9297,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 2,
-   "seconds": 0.00013239699910627678,
+   "fits": 4,
+   "words_top8": 3484,
+   "seconds": 0.0003155859994876664,
    "top": [
     {
      "doc": "claims-compendium",
@@ -9177,7 +9401,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012250800136826,
+   "fits": 7,
+   "words_top8": 2422,
+   "seconds": 0.00028396500056260265,
    "top": [
     {
      "doc": "fpsfa-comp-app-a",
@@ -9273,7 +9499,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00011959199764532968,
+   "fits": 8,
+   "words_top8": 1904,
+   "seconds": 0.0001898139998957049,
    "top": [
     {
      "doc": "nutra-compendium",
@@ -9372,7 +9600,9 @@
    "outdated": null,
    "has_outdated": true,
    "relevant_top3": 0,
-   "seconds": 0.0001370069985568989,
+   "fits": 7,
+   "words_top8": 2934,
+   "seconds": 0.0002450900028634351,
    "top": [
     {
      "doc": "faq-labelling",
@@ -9464,13 +9694,15 @@
    ],
    "regulation": "licensing",
    "found": [
-    null
+    30
    ],
-   "rank": null,
+   "rank": 30,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00011660500240395777,
+   "fits": 6,
+   "words_top8": 2815,
+   "seconds": 0.00025389700022060424,
    "top": [
     {
      "doc": "act-2006",
@@ -9568,7 +9800,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.0001254029994015582,
+   "fits": 9,
+   "words_top8": 1894,
+   "seconds": 0.00024421900161542,
    "top": [
     {
      "doc": "nutra-compendium",
@@ -9666,7 +9900,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00013236800077720545,
+   "fits": 8,
+   "words_top8": 2248,
+   "seconds": 0.000182641000719741,
    "top": [
     {
      "doc": "act-2006",
@@ -9762,14 +9998,16 @@
    ],
    "regulation": "contaminants",
    "found": [
-    null,
-    null
+    28,
+    28
    ],
-   "rank": null,
+   "rank": 28,
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00015955299750203267,
+   "fits": 8,
+   "words_top8": 2107,
+   "seconds": 0.0002675830000953283,
    "top": [
     {
      "doc": "prohibition-compendium",
@@ -9865,7 +10103,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00011108499893452972,
+   "fits": 10,
+   "words_top8": 1983,
+   "seconds": 0.00026468799842405133,
    "top": [
     {
      "doc": "prohibition-compendium",
@@ -9963,7 +10203,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 1,
-   "seconds": 0.00014240800010156818,
+   "fits": 7,
+   "words_top8": 2833,
+   "seconds": 0.00028182100140838884,
    "top": [
     {
      "doc": "nutra-compendium",
@@ -10063,7 +10305,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.0001209740003105253,
+   "fits": 8,
+   "words_top8": 1983,
+   "seconds": 0.0002739949995884672,
    "top": [
     {
      "doc": "fpsfa-comp-ch2-4",
@@ -10159,7 +10403,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012667600094573572,
+   "fits": 7,
+   "words_top8": 2706,
+   "seconds": 0.000411157998314593,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -10255,7 +10501,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010638499952619895,
+   "fits": 7,
+   "words_top8": 2529,
+   "seconds": 0.00035770600152318366,
    "top": [
     {
      "doc": "faq-labelling",
@@ -10351,7 +10599,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010164500054088421,
+   "fits": 8,
+   "words_top8": 2181,
+   "seconds": 0.00041185000009136274,
    "top": [
     {
      "doc": "faq-labelling",
@@ -10447,7 +10697,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012479199722292833,
+   "fits": 6,
+   "words_top8": 3115,
+   "seconds": 0.00034420999872963876,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -10543,7 +10795,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010286800170433708,
+   "fits": 6,
+   "words_top8": 2703,
+   "seconds": 0.000340383001457667,
    "top": [
     {
      "doc": "labelling-compendium",
@@ -10639,7 +10893,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.000100433000625344,
+   "fits": 6,
+   "words_top8": 2933,
+   "seconds": 0.000236214000324253,
    "top": [
     {
      "doc": "faq-labelling",
@@ -10735,7 +10991,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00011569299749680795,
+   "fits": 7,
+   "words_top8": 2657,
+   "seconds": 0.000346595003065886,
    "top": [
     {
      "doc": "faq-labelling",
@@ -10831,7 +11089,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 9.892000161926262e-05,
+   "fits": 9,
+   "words_top8": 2029,
+   "seconds": 0.00023157399846240878,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -10927,7 +11187,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.0001357139990432188,
+   "fits": 8,
+   "words_top8": 2375,
+   "seconds": 0.0003741879991139285,
    "top": [
     {
      "doc": "organic-compendium",
@@ -11023,7 +11285,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010221699994872324,
+   "fits": 4,
+   "words_top8": 3653,
+   "seconds": 0.000374739000108093,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -11119,7 +11383,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00013650599794345908,
+   "fits": 6,
+   "words_top8": 2948,
+   "seconds": 0.0003314560017315671,
    "top": [
     {
      "doc": "packaging-2018",
@@ -11215,7 +11481,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010561299859546125,
+   "fits": 6,
+   "words_top8": 2901,
+   "seconds": 0.0003710409982886631,
    "top": [
     {
      "doc": "claims-2018",
@@ -11311,7 +11579,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00011677600195980631,
+   "fits": 4,
+   "words_top8": 3818,
+   "seconds": 0.0002745970014075283,
    "top": [
     {
      "doc": "licensing-compendium",
@@ -11407,7 +11677,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010590400052024052,
+   "fits": 7,
+   "words_top8": 2592,
+   "seconds": 0.00025806499979807995,
    "top": [
     {
      "doc": "faq-labelling",
@@ -11503,7 +11775,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010819800081662834,
+   "fits": 6,
+   "words_top8": 2721,
+   "seconds": 0.00031973400109563954,
    "top": [
     {
      "doc": "fpsfa-2011",
@@ -11599,7 +11873,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00014430200099013746,
+   "fits": 4,
+   "words_top8": 3877,
+   "seconds": 0.00035340800241101533,
    "top": [
     {
      "doc": "nutra-compendium",
@@ -11695,7 +11971,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00012386099842842668,
+   "fits": 5,
+   "words_top8": 3638,
+   "seconds": 0.0002799770009005442,
    "top": [
     {
      "doc": "faq-labelling",
@@ -11791,7 +12069,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00013394000052358024,
+   "fits": 5,
+   "words_top8": 3028,
+   "seconds": 0.0003031619999092072,
    "top": [
     {
      "doc": "faq-labelling",
@@ -11887,7 +12167,9 @@
    "outdated": null,
    "has_outdated": false,
    "relevant_top3": 0,
-   "seconds": 0.00010880000263568945,
+   "fits": 6,
+   "words_top8": 2767,
+   "seconds": 0.0002481660012563225,
    "top": [
     {
      "doc": "labelling-2020",

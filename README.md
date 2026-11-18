@@ -21,8 +21,9 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 | Parsing: text and scanned pages, tables, OCR quality, failed pages | Built (see [Parsing](#parsing)); the 24 scanned pages wait for Tesseract |
 | Structure: clauses, headings, dates | Built (see [Structure](#structure)) |
 | Test set and retrieval evals: 120 questions, labels checked against the documents, a BM25 baseline | Built (see [Test set and retrieval evals](#test-set-and-retrieval-evals)); 3 items wait for OCR; not yet reviewed by a person |
-| Chunking | Next |
-| Search, reranking, answers, answer evals, amendments, chat page, production | To do |
+| Chunking: by clause and fixed windows, two sizes, compared on the test set | Built (see [Chunking](#chunking)) |
+| Search: keyword, vector, hybrid; indexes in Postgres | Next |
+| Reranking, answers, answer evals, amendments, chat page, production | To do |
 
 ## How it fits together
 
@@ -274,6 +275,8 @@ real questions from feedback (F7) should replace some of these.
 | Metric | What it measures |
 |---|---|
 | recall@k (k = 1, 3, 5, 8, 12, 20) | Share of questions with all their evidence in the top k. The spec's target: recall@8 ≥ 90% |
+| recall@2400 words | recall@k with k set by length: the top passages that fit in 2,400 words (8 small chunks, about 3,000 tokens of an answer prompt). recall@k favours long passages, so passage sizes compare on this one (Chunking) |
+| words in top 8 | What 8 passages would cost an answer prompt |
 | evidence recall@8 | Share of pieces of evidence in the top 8 |
 | MRR | 1 / the rank at which a question's last piece is found (0 if not in the top 20) |
 | precision@3 | Share of the top 3 that hold labelled evidence. A lower bound: a relevant passage that isn't a labelled place counts as wrong, and a question with one labelled place can't score above 33%. The spec's ≥ 70% needs relevance judgements of the other passages too, which come with reranking (Topic 9) |
@@ -281,7 +284,9 @@ real questions from feedback (F7) should replace some of these.
 | ms per search, p50 / p95 | Retrieval alone; the answer's 4-second budget is Topic 14's |
 
 Each is reported overall and by group: kind (and the Hinglish questions' English originals), tag
-and regulation. A run also saves the median top score of answerable and unanswerable questions:
+and regulation. `regrag compare` also counts, against the first run, the questions each other
+run finds that it doesn't and the other way round, with a sign test: with 97 scored questions a
+point is a question, and "71% vs 69%" says nothing until it's known how many moved each way. A run also saves the median top score of answerable and unanswerable questions:
 a refusal threshold (Topic 10) starts there.
 
 ### Baseline: BM25 over whole pages
@@ -294,11 +299,13 @@ lowercase words, English stopwords, no stemming).
 | recall@1 / @3 / @5 | 35% / 55% / 59% |
 | **recall@8** (target 90%) | **66%** |
 | recall@12 / @20 | 71% / 80% |
+| recall@2400 words | 62% |
 | evidence recall@8 | 65% |
 | MRR | 0.47 |
+| words in top 8 | 2,899 |
 | precision@3 (labels only) | 24% |
 | outdated in top 8 | 4 of 6 questions |
-| ms per search, p50 / p95 | 0.1 / 0.2 |
+| ms per search, p50 / p95 | 0.3 / 0.4 (60 passages fetched; 0.1 / 0.2 for 20) |
 
 | recall@8 by group (n) | pages-bm25 |
 |---|---|
@@ -329,13 +336,122 @@ Known limits:
   question) counts only if someone listed it.
 - 3 items wait for OCR; contaminants has 4 questions for the reason above.
 
+## Chunking
+
+`regrag chunks` compares the chunkers on the whole corpus; `regrag chunks DOC [--chunker NAME]
+[--page N] [--text]` prints one document's chunks; `regrag eval --chunker NAME` scores a chunker
+on the test set.
+
+```
+$ uv run regrag chunks labelling-compendium --page 5
+--- 10 p5 5 (135 words) # Chapter 2: LABELLING OF PREPACKAGED FOODS > Labelling Requirements
+5. Labelling Requirements. -In addition to general requirements specified in Regulation 4, ...
+--- 11 p5 5(2) (120 words) # Chapter 2: LABELLING OF PREPACKAGED FOODS > Labelling Requirements
+(2) List of Ingredients: Except for single ingredient foods, a list of ingredients shall be ...
+--- 12 p5-7 5(2)(d) (298 words) # Chapter 2: LABELLING OF PREPACKAGED FOODS > Labelling Requirements
+(d) A specific name shall be used for ingredients ... | Sl. No. | Name of the classes | ...
+```
+
+A chunk is a passage with everything a citation needs: document, pages, clause and heading. The
+document's dates (F2 asks for a date) are on its `documents` row. Chunking reads the elements
+(Topic 4) and takes under half a second for the corpus, so chunks aren't stored on their own: an
+index stores them with their embeddings (Topic 7).
+
+### Two chunkers, two sizes
+
+The spec's experiment is small chunks (~300 words), medium (~600) and chunks by heading or
+clause. Run as two chunkers at two sizes each, so the size and the boundaries are measured apart:
+
+- **fixed**: windows of 300 or 600 words over a document's text, each sharing a sixth with the one
+  before, cut wherever the count lands, mid-sentence or mid-row. What a generic text splitter
+  does. F2 forbids cutting a row; it's here to show what that costs.
+- **clause**: chunks follow the clause tree, at most 300 or 600 words.
+
+| Problem (measured on this corpus) | What the clause chunker does |
+|---|---|
+| A regulation is too long for one chunk: labelling's regulation 5 runs over 15 pages | A clause that fits, with everything under it, is one chunk; one that doesn't is split into its sub-clauses, and so on down. Small whole sibling clauses are packed together up to the size |
+| Packing by size alone puts the end of 5(1)(c) and the start of 5(2) in one chunk | A chunk never holds part of one clause with part of another, and never two regulations, sections or schedules |
+| Which clause a chunk of several cites | The deepest one holding all of it: "5(1)" for 5(1)(a) to (c) together. 78 chunks have none: titles and preambles |
+| A table runs over pages without its header row (claims p9; Appendix A's 361 pages) | Cut between rows, never inside one (F2), and every piece starts with the table's header row. Rows flow over a page break as one table: a first version packed each page's rows apart, which made 95 more chunks |
+| A clause with no sub-clauses is longer than the size | Cut between sentences (and at "; (b)"), not after "No." or "S."; a row longer than the size stays whole (none are) |
+| A heading ("CHAPTER 3") is an element of its own | It goes with the text below it |
+| Small sections: Appendix A's food-category notes, "Omitted" items, document titles (129 chunks under 20 words) | Kept as they are: packing them into a neighbour would mix food categories |
+| A table row doesn't say what it's about ("\| 11. \| Protein \| Rich / High \| 20 per cent. \|") | Searched with its document's title and its heading in front; `content` (what a citation shows) is the passage alone |
+
+| chunker | chunks | words: p10 / p50 / p90 / max | under 20 words | questions with all their evidence whole in one chunk |
+|---|---|---|---|---|
+| fixed-300 | 1,916 | 300 / 300 / 300 / 300 | 0 | 77 of 77 |
+| fixed-600 | 966 | 600 / 600 / 600 / 600 | 0 | 77 of 77 |
+| clause-300 | 2,775 | 33 / 187 / 296 / 300 | 129 | 77 of 77 |
+| clause-600 | 1,956 | 29 / 177 / 589 / 600 | 112 | 77 of 77 |
+
+The last column is the most any search over the chunks can find: no chunker cuts a labelled
+quote. The fixed windows keep them because their overlap (50 words) is longer than any quote.
+
+### Results, with BM25
+
+Each chunker searched with the baseline's BM25, so the chunks are the only change. Vectors and
+hybrid search are Topic 7.
+
+| | pages | fixed-300 | fixed-600 | clause-300 | clause-600 |
+|---|---|---|---|---|---|
+| recall@5 | 59% | 58% | 60% | 67% | 68% |
+| recall@8 | 66% | 67% | 69% | 71% | 71% |
+| recall@20 | 80% | 81% | 82% | 77% | 79% |
+| **recall@2400 words** | 62% | 67% | 57% | **76%** | 70% |
+| MRR | 0.47 | 0.48 | 0.50 | 0.49 | 0.50 |
+| words in top 8 | 2,899 | 2,375 | 4,651 | **1,458** | 2,350 |
+| recall@8, tables (25) | 68% | 68% | 68% | 80% | 80% |
+| recall@8, two or more facts (10) | 20% | 20% | 40% | 20% | 30% |
+| recall@8, Hinglish (20) | 40% | 40% | 50% | 50% | 55% |
+
+| Questions gained / lost, at recall@2400 words | |
+|---|---|
+| clause-300 vs pages | +17 / −3 (p = 0.003) |
+| clause-300 vs fixed-300 | +13 / −4 (p = 0.05) |
+| clause-600 vs fixed-600 | +17 / −4 (p = 0.007) |
+| clause-600 vs clause-300 | +2 / −8 (p = 0.11) |
+| clause-300 with title and heading vs without (recall@8) | +2 / −0 (p = 0.50) |
+
+What it says:
+- **Boundaries matter more than size.** For the same words of context, clause chunks beat fixed
+  windows at both sizes, and whole pages. At recall@8 every chunker is within noise of every
+  other (p ≥ 0.23): eight 600-word windows are three times the text of eight clause chunks, so a
+  count of passages hides the difference.
+- Tables gain 12 points: a row comes with its header and without other tables' rows.
+- 300 words vs 600: the same recall@8 (3 questions each way), better at the budget, and 38%
+  fewer words in the top 8. **clause-300 is the default**; Topic 7 checks the size again with
+  vectors before an index is kept.
+- A title and heading in front of the search text: no measurable effect on BM25. Kept, since it
+  costs nothing and embeddings may need it more (Topic 7 measures it).
+- What clause chunks lose:
+  - Two facts in neighbouring clauses. A window over the boundary holds both: an amendment's
+    start date in 1(2) and its logo table in 2 (two-fact questions: 20% vs 40% for fixed-600).
+    The fix is at retrieval (bring a hit's neighbouring chunks, Topics 9 and 10), not bigger chunks.
+  - Depth: recall@20 is 77% vs 81% for fixed-300. Overlapping windows give each sentence two
+    chances.
+  - Definitions packed together: the Act's "food business" shares a chunk with nine other
+    definitions and drops to rank 38.
+- **Duplicates.** 12% of clause-300's top-8 places repeat the text of a passage ranked above
+  them: an original and its compendium print the same clause. Collapsing identical passages to
+  the current one (Topics 7 and 12) frees that space.
+- Hinglish gains 10 points but is still 15 under the same questions in English: question
+  rewriting (Topic 8).
+
+Known limits:
+- BM25 picked the boundaries. Embeddings may prefer another size, so Topic 7 compares clause-300
+  and clause-600 again.
+- Clause paths inherit the structure step's errors (88% right in full, Topic 4).
+- 6 questions have outdated places; "outdated in top 8" moves between 33% and 83% from chunker to
+  chunker, which is noise at that size.
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables and the page BM25 baseline, `cli.py` the `regrag` command |
-| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `cli.py` the `regrag` command |
+| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium |
 | `evals/` | `testset.yaml` the 120 questions; `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages) |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
 
@@ -353,7 +469,9 @@ uv run regrag structure                      # rebuild elements only (5 s); prin
 uv run regrag outline labelling-2020 --page 30
 uv run regrag testset                        # check the test set against the documents
 uv run regrag eval --misses 5                # baseline scores, saved to evals/runs/pages-bm25.json
-uv run regrag compare pages-bm25             # saved runs side by side, as Markdown
+uv run regrag chunks                         # the chunkers compared; `chunks DOC` prints a document's
+uv run regrag eval --chunker clause-300      # one chunker's scores, saved as clause-300-bm25
+uv run regrag compare pages-bm25 clause-300-bm25   # saved runs side by side, as Markdown
 uv run pytest
 ```
 
