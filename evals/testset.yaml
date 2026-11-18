@@ -1,0 +1,1469 @@
+# The test set: what retrieval and answers are measured on (src/regrag/testset.py has the rules).
+#
+# Each item is a question a founder, an operations person or a consultant would ask, the
+# reference answer, and the evidence: where the documents say it (document, PDF page, clause) and
+# a quote, a few words copied from that page. A passage holds the evidence when it's from that
+# document, covers that page and contains the quote, so labels survive re-chunking. A piece of
+# evidence printed in more than one document (a regulation and its compendium) lists the other
+# places under `also`; any one of them counts. Outdated text (a clause an amendment replaced) is
+# never an `also`: it goes under `outdated`.
+#
+#   answerable    80: question, answer, evidence (every piece must be found)
+#   hinglish      20: a Hinglish version of an answerable item (`of`); takes its answer and evidence
+#   unanswerable  20: the documents don't answer it; `answer` says why (the reference refusal)
+#
+# Drafted on 2026-11-18 from the parsed documents, with every quote checked by `regrag testset`.
+# `reviewed: true` marks an item a person has read against the PDF: question, answer and
+# evidence. Dates in answers are as of 2026-11-18.
+
+items:
+
+# --- Labelling and Display Regulations, 2020 --------------------------------------------------
+
+- id: lab-allergen-barley
+  kind: answerable
+  question: My sattu is made from roasted barley and chana. Do I have to declare barley as an allergen on the pack?
+  answer: >
+    Yes. Cereals containing gluten (wheat, rye, barley, oats, spelt and their products) are
+    allergens that must be declared separately, as "Contains ..." with the name of the cereal, so
+    the pack must declare barley. Chickpea (chana) is not on the list of allergens.
+  tags: [definition]
+  evidence:
+    - doc: labelling-compendium
+      page: 18
+      clause: 5(14)(i)
+      quote: "Cereals containing gluten; i.e., wheat, rye, barley, oats, spelt"
+      also:
+        - {doc: labelling-2020, page: 36}
+
+- id: lab-may-contain
+  kind: answerable
+  question: How do I label an allergen that isn't an ingredient but could get in through cross contamination on a shared line?
+  answer: >
+    Allergens that may be present because of cross contamination may be declared separately as
+    "May Contain ..." followed by the name of the allergen. This isn't needed for oils and
+    distilled alcoholic beverages made from these ingredients, or where the product itself is the
+    allergen.
+  tags: []
+  evidence:
+    - doc: labelling-compendium
+      page: 19
+      clause: 5(14)
+      quote: "may be declared separately as May Contains"
+      also:
+        - {doc: labelling-2020, page: 37}
+
+- id: lab-rda-basis
+  kind: answerable
+  question: What daily intake values is the per-serve %RDA on the nutrition table calculated against?
+  answer: >
+    The per-serve percentage contribution to the Recommended Dietary Allowance is calculated on
+    2000 kcal energy, 67 g total fat, 22 g saturated fat, 2 g trans fat, 50 g added sugar and
+    2000 mg sodium (5 g salt) per day for an average adult.
+  tags: [number]
+  evidence:
+    - doc: labelling-compendium
+      page: 10
+      clause: 5(3)(b)
+      quote: "2000kcal energy, 67 g total fat, 22 g saturated fat, 2 g trans fat"
+      also:
+        - {doc: labelling-2020, page: 32}
+
+- id: lab-nutrients-list
+  kind: answerable
+  question: Which nutrients have to be listed in the nutrition information on a packaged food?
+  answer: >
+    Per 100 g or 100 ml (or per single consumption pack) and per serve: energy (kcal), protein
+    (g), carbohydrate (g), total sugars (g), added sugars (g), total fat (g), saturated fat (g),
+    trans fat (g), cholesterol (mg) and sodium (mg).
+  tags: [multi]
+  evidence:
+    - doc: labelling-compendium
+      page: 10
+      clause: 5(3)(b)(ii)(B)
+      quote: "Carbohydrate (g) and Total Sugars (g), added sugars (g)"
+      also:
+        - {doc: labelling-2020, page: 32}
+    - doc: labelling-compendium
+      page: 11
+      clause: 5(3)(b)(ii)(D)
+      quote: "(D) Sodium (mg);"
+      also:
+        - {doc: labelling-2020, page: 32}
+
+- id: lab-nutrient-tolerance
+  kind: answerable
+  question: How much lower than the declared value can a nutrient test during the product's shelf life?
+  answer: >
+    The declared quantity of a nutrient has a tolerance of at most minus 10 per cent of the value
+    on the label, at any point within the declared shelf life.
+  tags: [number]
+  evidence:
+    - doc: labelling-compendium
+      page: 12
+      clause: 5(3)(d)
+      quote: "tolerance of maximum minus 10 percent of the value for that nutrient"
+      also:
+        - {doc: labelling-2020, page: 33}
+
+- id: lab-protein-factor
+  kind: answerable
+  question: How should protein be calculated for the nutrition label?
+  answer: >
+    Protein = Total Kjeldahl Nitrogen x 6.25, unless a different, scientifically justified factor
+    is used; for protein in milk the factor is 6.38.
+  tags: [number]
+  evidence:
+    - doc: labelling-compendium
+      page: 13
+      clause: 5(3)(e)(ii)
+      quote: "Protein = Total Kjeldahl Nitrogen x 6.25"
+      also:
+        - {doc: labelling-2020, page: 34}
+
+- id: lab-energy-factors
+  kind: answerable
+  question: What energy conversion factors (kcal per gram) apply to protein, fat and dietary fibre?
+  answer: >
+    Protein 4 kcal/g, fat 9 kcal/g and dietary fibre 2 kcal/g (carbohydrates are also 4 kcal/g,
+    polyols other than erythritol 2 kcal/g, erythritol 0, alcohol 7 and organic acids 3).
+  tags: [table, number]
+  evidence:
+    - doc: labelling-compendium
+      page: 13
+      clause: 5(3)(e)(i)
+      quote: "| (E) Fat | 9 kcal/g |"
+      also:
+        - {doc: labelling-2020, page: 34}
+
+- id: lab-veg-logo-size
+  kind: answerable
+  question: My pack's principal display panel is about 300 square cm. How big does the green veg symbol have to be?
+  answer: >
+    For a principal display panel above 100 and up to 500 cm2, the circle's diameter must be at
+    least 4 mm and each side of the square at least 8 mm.
+  tags: [table, number]
+  evidence:
+    - doc: labelling-compendium
+      page: 14
+      clause: 5(4)(c)
+      quote: "| Above 100 to 500 | 4 | 3.5 | 8 |"
+      also:
+        - {doc: labelling-2020, page: 34}
+
+- id: lab-letter-height
+  kind: answerable
+  question: What is the minimum height of letters and numerals on a principal display panel of 150 square cm?
+  answer: >
+    1 mm in the normal case and 2 mm when blown, formed, moulded or perforated on the container
+    (Table I for panels up to 200 cm2, as substituted by the 2022 amendment; the 2020 text had a
+    band up to 100 cm2). Net quantity, retail price, dates and consumer care details follow the
+    Legal Metrology rules instead.
+  tags: [table, number, amendment]
+  evidence:
+    - doc: labelling-compendium
+      page: 20
+      clause: 6(3)
+      quote: "| Upto 200 cm2 | 1 | 2 |"
+      also:
+        - {doc: labelling-amd-2, page: 5, clause: 2(2)(i)}
+
+- id: lab-brand-owner-licence
+  kind: answerable
+  question: A contract manufacturer makes my product. Whose FSSAI licence number goes on the label?
+  answer: >
+    The FSSAI logo and licence number of the brand owner must be on the label, and the licence
+    number of the manufacturer (or marketer, packer or bottler) too, if different from the brand
+    owner.
+  tags: []
+  evidence:
+    - doc: labelling-compendium
+      page: 16
+      clause: 5(7)(b)
+      quote: "The FSSAI logo and license number of the brand owner shall be displayed on the label"
+      also:
+        - {doc: labelling-2020, page: 35}
+
+- id: lab-date-format
+  kind: answerable
+  question: In what format do I print the manufacturing and expiry dates on a product with a two-month shelf life?
+  answer: >
+    For a short shelf life of up to 3 months, the day, month and year in DD/MM/YY format. Products
+    with a longer shelf life may give the month and year (month in capitals, at least its first
+    three letters) or DD/MM/YY.
+  tags: [number]
+  evidence:
+    - doc: labelling-compendium
+      page: 17
+      clause: 5(10)(b)(i)
+      quote: "DD/MM/YY format for products with a short shelf life of up to 3 months"
+      also:
+        - {doc: labelling-2020, page: 36}
+
+- id: lab-ecommerce
+  kind: answerable
+  question: If I sell on an e-commerce site, which label details must the product listing show before sale?
+  answer: >
+    All the mandatory label requirements must be given to the consumer before sale, except the
+    batch or lot number, best before, use by or expiry date, and date of manufacture or packing.
+  tags: []
+  evidence:
+    - doc: labelling-compendium
+      page: 4
+      clause: 4(2)
+      quote: "When a food product is sold through e-commerce or any other direct selling means"
+      also:
+        - {doc: labelling-2020, page: 29}
+
+- id: lab-small-pack
+  kind: answerable
+  question: My sachet has a surface area of about 80 square cm. Which label details can I leave off it?
+  answer: >
+    A package of not more than 100 cm2 is exempt from the list of ingredients, lot or batch
+    number, nutritional information, irradiation labelling, declaration of food additives, licence
+    number and logo, the importer's name and address and instructions for use, but these must be
+    given on the multi-unit package. Below 30 cm2 the date of manufacture and expiry may also be
+    left off, again given on the multi-unit package.
+  tags: [number]
+  evidence:
+    - doc: labelling-compendium
+      page: 21
+      clause: 8(1)
+      quote: "not more than 100 square centimetres, the label of such package shall be exempted"
+      also:
+        - {doc: labelling-2020, page: 38}
+
+- id: lab-short-shelf-life
+  kind: answerable
+  question: Do I need a manufacturing date on a packaged product that lasts only five days?
+  answer: >
+    No. For food with a shelf life of not more than seven days the date of manufacture may be left
+    off, but the expiry or use-by date must be on the label.
+  tags: [number]
+  evidence:
+    - doc: labelling-compendium
+      page: 22
+      clause: 8(3)
+      quote: "In case of food with shelf-life of not more than seven days"
+      also:
+        - {doc: labelling-2020, page: 38}
+
+- id: lab-nutrition-exempt-single
+  kind: answerable
+  question: Is a single-ingredient product exempt from the nutrition information table?
+  answer: >
+    Today, unprocessed products that comprise a single ingredient are exempt. The First Amendment
+    Regulations, 2026 (in force on 1 July 2027) replace this with "raw agricultural minimally
+    processed products such as wheat, rice, cereals, pulses, fruits and vegetables and/or products
+    that comprise a single ingredient", where minimal processing includes cleaning, grinding,
+    refrigeration, pasteurisation, fermentation, freezing and vacuum packing.
+  tags: [amendment, multi]
+  evidence:
+    - doc: labelling-compendium
+      page: 11
+      clause: 5(3)(c)(i)
+      quote: "(i) Unprocessed products that comprise a single ingredient;"
+      also:
+        - {doc: labelling-2020, page: 33}
+    - doc: labelling-amd-5
+      page: 5
+      clause: 2(a)(ii)(A)
+      quote: "Raw agricultural minimally processed products such as wheat, rice, cereals, pulses"
+
+- id: lab-milk-logo
+  kind: answerable
+  question: Milk products will need a new logo on the label. When does that start, and how big must the logo be on a pack with a panel under 100 square cm?
+  answer: >
+    The Second Amendment Regulations, 2026 (notified 6 November 2026) require all milk and milk
+    products to carry the specified logo from 1 July 2028. For a principal display panel up to
+    100 cm2 the square's side must be at least 6 mm, the drop at least 4.56 mm high and 3 mm
+    wide.
+  tags: [amendment, table, number, multi]
+  evidence:
+    - doc: labelling-amd-6
+      page: 3
+      clause: 1(2)
+      quote: "They shall come into force on 1st July 2028"
+    - doc: labelling-amd-6
+      page: 4
+      clause: "2"
+      quote: "| Upto 100 | 6 | 4.56 | 3 |"
+
+- id: lab-multigrain-bread
+  kind: answerable
+  question: How much grain other than wheat must a bread contain to be sold as multigrain bread?
+  answer: >
+    At least 20% of the flour must be grains other than wheat (calculated on 100 g flour); in the
+    first year of enforcement the minimum was 10%. This was added to Schedule II by the 2022
+    amendment, in force from 1 May 2023.
+  tags: [table, number, amendment]
+  evidence:
+    - doc: labelling-amd-3
+      page: 4
+      clause: 2(ii)
+      quote: "Minimum 20% should be grains other than wheat"
+      also:
+        - {doc: labelling-compendium, page: 38, clause: "Schedule II, 2.6", quote: "Multigrain Bread | Food grains permitted"}
+
+- id: faq-lab-qr-code
+  kind: answerable
+  question: Can I put the nutrition information in a QR code instead of printing everything on the pack?
+  answer: >
+    Nutritional information may additionally be given through a barcode or GTIN, and "barcode"
+    includes QR codes. The brand owner's address and the licence number of a manufacturer other
+    than the brand owner are exempt from the label when given in a barcode or GTIN.
+  tags: [faq]
+  evidence:
+    - doc: faq-labelling
+      page: 7
+      quote: "includes all types of barcodes, including QR Codes"
+
+- id: faq-lab-iodised-salt
+  kind: answerable
+  question: Does iodised salt need to carry the +F fortified logo?
+  answer: >
+    No. Iodisation of common salt has been mandatory since 2005, so iodised salt (fortified with
+    iodine only) doesn't need the +F logo. Other fortified foods must carry it.
+  tags: [faq]
+  evidence:
+    - doc: faq-labelling
+      page: 6
+      quote: "Iodized Salt (fortified with Iodine only) shall not be applicable"
+
+# --- Advertising and Claims Regulations, 2018 -------------------------------------------------
+
+- id: claims-high-protein
+  kind: answerable
+  question: Can I write "high protein" on my sattu pack? What is needed for it?
+  answer: >
+    Yes, if the product meets the Schedule I condition for a "rich" or "high" protein claim: at
+    least 20% of the Recommended Dietary Allowance per 100 g for solids (or 20% of the RDA per
+    serving, or 10% per 100 kcal). A "source of protein" claim needs half that (10% of the RDA
+    per 100 g). The protein content must also be declared in the nutrition information on the
+    label, in grams.
+  tags: [table, number, multi]
+  evidence:
+    - doc: claims-compendium
+      page: 9
+      clause: Schedule I
+      quote: "Protein | Rich / High | 20 per cent. of"
+      also:
+        - {doc: claims-amd-3, page: 12, clause: "6"}
+    - doc: labelling-compendium
+      page: 10
+      clause: 5(3)(b)(ii)(A)
+      quote: "(A) Protein (g);"
+      also:
+        - {doc: labelling-2020, page: 32}
+
+- id: claims-source-fibre
+  kind: answerable
+  question: How much dietary fibre does a snack need to say "source of fibre" on the label?
+  answer: >
+    At least 3 g of fibre per 100 g for solids (1.5 g per 100 ml for liquids, or 1.5 g per
+    100 kcal). "High" or "rich in" fibre needs at least 6 g per 100 g for solids.
+  tags: [table, number]
+  evidence:
+    - doc: claims-compendium
+      page: 9
+      clause: Schedule I
+      quote: "3 g of fibre per 100 g for solids"
+      also:
+        - {doc: claims-amd-3, page: 13, clause: "6"}
+
+- id: claims-low-sugar-drink
+  kind: answerable
+  question: Our drink has 2 g of sugar per 100 ml. Can we call it "low sugar"?
+  answer: >
+    Yes. A "low" sugars claim needs not more than 5 g of sugars per 100 g for solids or 2.5 g per
+    100 ml for liquids, so 2 g per 100 ml qualifies. "Sugar free" would need not more than 0.5 g
+    per 100 ml.
+  tags: [table, number]
+  evidence:
+    - doc: claims-compendium
+      page: 9
+      clause: Schedule I
+      quote: "5 g of sugars per 100 g for solids, or 2.5 g of sugars per 100 ml for liquids"
+      also:
+        - {doc: claims-2018, page: 28}
+        - {doc: claims-amd-3, page: 12, clause: "6"}
+
+- id: claims-probiotic
+  kind: answerable
+  question: What count of live bacteria does a product need to claim it is a source of probiotics?
+  answer: >
+    At least 10^8 colony forming units (CFU) in the recommended serving size per day.
+  tags: [table, number]
+  evidence:
+    - doc: claims-compendium
+      page: 9
+      clause: Schedule I
+      quote: "Product contains ≥10^8 Colony Forming Unit in the recommended serving size per day"
+      also:
+        - {doc: claims-amd-3, page: 13, clause: "6"}
+
+- id: claims-gluten-free
+  kind: answerable
+  question: What is the maximum gluten content allowed for a product labelled gluten free?
+  answer: >
+    The gluten content must not exceed 20 mg/kg.
+  tags: [number]
+  evidence:
+    - doc: claims-compendium
+      page: 10
+      clause: Schedule I, 19
+      quote: "Gluten content in the product shall not exceed 20 mg/kg"
+      also:
+        - {doc: claims-amd-3, page: 13, clause: "6"}
+
+- id: claims-no-added-sugar
+  kind: answerable
+  question: When is a "no added sugar" claim allowed?
+  answer: >
+    Only if no sugars of any type have been added (sucrose, glucose, honey, molasses, jaggery and
+    so on); the food contains no ingredients that contain sugars (jams, jellies, sweetened fruit,
+    concentrated fruit juice); it contains no sugar-containing ingredients used as a substitute for
+    added sugars; and its sugar content hasn't been raised above what the ingredients contribute
+    (for example by enzymatic hydrolysis of starch).
+  tags: []
+  evidence:
+    - doc: claims-compendium
+      page: 4
+      clause: 6(1)(a)(i)
+      quote: "no sugars of any type have been added to the food"
+      also:
+        - {doc: claims-2018, page: 23}
+
+- id: claims-reduced-comparison
+  kind: answerable
+  question: To say our new version has "reduced fat" compared with our regular product, how big must the difference be?
+  answer: >
+    A nutrient comparative claim needs a relative difference of at least 30% in energy value or
+    macronutrient content between the two versions of the same food (at least 25% for sodium,
+    and at least 10% of the RDA for micronutrients). The foods compared and the amount of the
+    difference must be stated next to the claim.
+  tags: [number]
+  evidence:
+    - doc: claims-compendium
+      page: 4
+      clause: 5(4)(a)
+      quote: "at least thirty per cent. in the energy value or macronutrients content"
+      also:
+        - {doc: claims-amd-3, page: 10, clause: "3(b)"}
+
+- id: claims-natural-brand-name
+  kind: answerable
+  question: Our brand name has the word "Pure" in it. Do we need a disclaimer on the pack?
+  answer: >
+    If a trade mark, brand name or fancy name with words like "natural", "fresh", "pure",
+    "original", "traditional", "authentic", "genuine" or "real" is likely to mislead consumers
+    about the nature of the food, the front of pack must carry the disclaimer "*This is only a
+    brand name or trademark, or fancy name and does not represent its true nature". Its font must
+    be at least 1.5 mm for panels up to 100 cm2, 2 mm for 100-200 cm2 and 3 mm above 200 cm2.
+  tags: [number]
+  evidence:
+    - doc: claims-compendium
+      page: 3
+      clause: 4(7)
+      quote: "This is only a brand name or trademark, or fancy name and does not represent its true nature"
+      also:
+        - {doc: claims-amd-3, page: 10, clause: "2(b)"}
+
+- id: claims-doctor-recommended
+  kind: answerable
+  question: Can our label say the product is recommended by doctors or nutritionists?
+  answer: >
+    No. A label must not carry the words "recommended by the medical or nutrition or health
+    professionals" or any words implying the food is recommended, prescribed or approved by
+    medical practitioners or for medical purposes.
+  tags: []
+  evidence:
+    - doc: claims-compendium
+      page: 6
+      clause: 10(2)
+      quote: "recommended by the medical or nutrition or health professionals"
+      also:
+        - {doc: claims-2018, page: 25}
+
+- id: claims-approval-timeline
+  kind: answerable
+  question: After I apply for approval of a new claim, how long does FSSAI have to point out deficiencies, and how long do I have to reply?
+  answer: >
+    Deficiencies are to be communicated within ninety days of receipt of the application, and the
+    applicant must provide the information within thirty days of receiving that communication,
+    failing which the application is rejected.
+  tags: [number]
+  evidence:
+    - doc: claims-compendium
+      page: 7
+      clause: 12(3)
+      quote: "informed to applicant within ninety days from the date of receipt of"
+      also:
+        - {doc: claims-2018, page: 26}
+
+- id: claims-fssai-logo-promotion
+  kind: answerable
+  question: Can we use the FSSAI logo in our advertisements to show the product is approved?
+  answer: >
+    No. Apart from the mandatory display of the FSSAI logo and licence number on the label, no
+    claim or promotion of sale, supply, use or consumption of food may be made using the FSSAI
+    logo and licence number.
+  tags: []
+  evidence:
+    - doc: claims-compendium
+      page: 3
+      clause: 4(9)
+      quote: "shall be made using Food Safety and Standards Authority of India logo"
+      also:
+        - {doc: claims-2018, page: 22}
+
+# --- Food Products Standards and Food Additives Regulations, 2011 ------------------------------
+
+- id: fpsfa-sattu-definition
+  kind: answerable
+  question: How do the FSSAI standards define chana sattu?
+  answer: >
+    Roasted Bengal Gram Flour (Chana Sattu) is obtained from clean, washed, dried and sound grains
+    of gram (Cicer arietinum) by grinding them in roasted form. It must have a uniform colour and
+    its characteristic taste, smell and flavour, and be free from insects, mould, rodent
+    contamination, objectionable odours, extraneous matter, adulterants and fungal contamination.
+  tags: [definition]
+  evidence:
+    - doc: fpsfa-comp-ch2-4
+      page: 78
+      clause: 2.4.33(1)
+      quote: "Sattu shall be obtained from clean, washed, dried and sound grains of gram"
+
+- id: fpsfa-sattu-moisture
+  kind: answerable
+  question: What is the maximum moisture allowed in chana sattu?
+  answer: >
+    8.0 per cent by mass. The standard also caps acid insoluble ash at 0.5% (dry basis),
+    alcoholic acidity at 0.15% and crude fibre at 3.0% (dry basis).
+  tags: [table, number]
+  evidence:
+    - doc: fpsfa-comp-ch2-4
+      page: 78
+      clause: 2.4.33(4)
+      quote: "| (i) | Moisture, per cent. by mass, not more than | 8.0 |"
+
+- id: fpsfa-sattu-protein
+  kind: answerable
+  question: What minimum protein content does chana sattu have to meet?
+  answer: >
+    Crude protein (N x 6.25) of not less than 20.0 per cent by mass, on a dry basis.
+  tags: [table, number]
+  evidence:
+    - doc: fpsfa-comp-ch2-4
+      page: 78
+      clause: 2.4.33(4)
+      quote: "Crude protein (Nx6.25), per cent. by mass(on dry basis), not less than | 20.0"
+
+- id: fpsfa-sattu-particle-size
+  kind: answerable
+  question: What particle size must chana sattu meet, and does it apply to sattu sold in bulk to other manufacturers as an ingredient?
+  answer: >
+    100 per cent must pass through a 35 mesh sieve. The particle size parameter doesn't apply to
+    intermediate products that aren't meant for direct consumption. The standard also limits uric
+    acid to 100 mg/kg.
+  tags: [table, number]
+  evidence:
+    - doc: fpsfa-comp-ch2-4
+      page: 79
+      clause: 2.4.33(4)
+      quote: "| (vi) | Particle size* | 100 per cent. pass through 35 mesh sieve. |"
+
+- id: fpsfa-besan-vs-sattu
+  kind: answerable
+  question: What is the difference between besan and chana sattu in the FSSAI standards?
+  answer: >
+    Both come from Bengal gram (Cicer arietinum). Besan is obtained by grinding dehusked Bengal
+    gram, may have up to 12.0% moisture and must contain no added colouring matter. Chana sattu
+    is ground from roasted gram and may have at most 8.0% moisture. Both need at least 20.0%
+    protein on a dry basis.
+  tags: [definition, multi, table]
+  evidence:
+    - doc: fpsfa-comp-ch2-4
+      page: 6
+      clause: 2.4.4(1)
+      quote: "Besan means the product obtained by grinding dehusked"
+      outdated:
+        - {doc: fpsfa-2011, page: 72}  # the 2011 standard, before amendment 75 replaced it
+    - doc: fpsfa-comp-ch2-4
+      page: 78
+      clause: 2.4.33(1)
+      quote: "after grinding of roasted form"
+
+- id: fpsfa-sattu-food-category
+  kind: answerable
+  question: Which food category of the additives appendix does sattu fall under?
+  answer: >
+    Category 6.6, Batters: products of flaked or ground cereal or grain, including dry mixes of
+    the cereal or grain component; its examples include idli, vada or dosa mixes, pongal mix and
+    sattu. The additives permitted for that category in Appendix A apply.
+  tags: []
+  evidence:
+    - doc: fpsfa-comp-app-a
+      page: 39
+      clause: Appendix A, 6.6
+      quote: "dosa mixes, pongal mix, sattu, etc."
+
+- id: fpsfa-proprietary-definition
+  kind: answerable
+  question: My sattu drink mix with jaggery and spices has no FSSAI product standard. How is it classified?
+  answer: >
+    As a proprietary food: a food that hasn't been standardised under the regulations, other than
+    novel foods, foods for special dietary uses or medical purposes, functional foods,
+    nutraceuticals and health supplements. A standardised food that deviates from its standard's
+    quality parameters doesn't become a proprietary food.
+  tags: [definition]
+  evidence:
+    - doc: fpsfa-comp-ch2-12
+      page: 1
+      clause: 2.12.1(1)
+      quote: "Proprietary food means an article of food that has not been"
+      also:
+        - {doc: fpsfa-amd-20, page: 3, clause: "2"}
+
+- id: fpsfa-proprietary-vitamins
+  kind: answerable
+  question: Can a proprietary food have added vitamins and minerals, and is there a limit?
+  answer: >
+    Yes, in quantities not exceeding one Recommended Dietary Allowance of each micronutrient. Its
+    other ingredients must be standardised or permitted under the regulations, or listed in the
+    Indian Food Composition Tables (IFCT), 2017.
+  tags: [number]
+  evidence:
+    - doc: fpsfa-comp-ch2-12
+      page: 1
+      clause: 2.12.1(2)
+      quote: "quantities not exceeding one Recommended Dietary Allowance"
+
+- id: fpsfa-proprietary-health-claims
+  kind: answerable
+  question: Can I make health claims on a proprietary food product?
+  answer: >
+    Not unless the claim is substantiated by adequate scientific evidence. A proprietary food
+    must also comply with all the other regulations under the FSS Act, and the food business
+    operator is fully responsible for its safety.
+  tags: []
+  evidence:
+    - doc: fpsfa-comp-ch2-12
+      page: 2
+      clause: 2.12.1(5)
+      quote: "No health claims shall be made in respect of proprietary foods"
+      also:
+        - {doc: fpsfa-amd-20, page: 4, clause: "2"}
+
+- id: fpsfa-multigrain-atta
+  kind: answerable
+  question: How much whole wheat must multigrain atta contain?
+  answer: >
+    Between 50 and 90% of the flour must come from whole wheat; the remaining 10-50% comes from
+    other permitted ingredients, singly or in combination.
+  tags: [number]
+  evidence:
+    - doc: fpsfa-comp-ch2-4
+      page: 81
+      clause: 2.4.37(1)
+      quote: "whole wheat ranging from 50-90 %"
+
+- id: fpsfa-batter-microbiology
+  kind: answerable
+  question: What Staphylococcus aureus limits apply to ready-to-cook batters and doughs?
+  answer: >
+    Under the process hygiene criteria for food grain products (Appendix B, Table 9A): n = 5,
+    c = 2, m = 10^2 cfu/g and M = 10^3 cfu/g, and the same values for Enterobacteriaceae.
+  tags: [table, number]
+  evidence:
+    - doc: fpsfa-comp-app-b
+      page: 58
+      quote: "| 2. | Batters and doughs (Ready to Cook) | 5 | 2 | 10^2 |"
+
+- id: fpsfa-frk-in-force
+  kind: answerable
+  question: When did the standards for fortified rice kernels (clauses 24A to 24C of 2.4.6) come into force?
+  answer: >
+    On the date the amendment was published in the Official Gazette (notified 21 October 2024),
+    while the rest of that amendment came into force on 1 May 2025.
+  tags: [amendment, clause-ref, number]
+  evidence:
+    - doc: fpsfa-amd-83
+      page: 24
+      clause: 1(2)
+      quote: "except clause 24A, 24B and 24C of sub-regulation 2.4.6"
+
+# --- Packaging Regulations, 2018 --------------------------------------------------------------
+
+- id: pack-newspaper
+  kind: answerable
+  question: Can a shop wrap our namkeen in newspaper?
+  answer: >
+    No. Newspaper or any such material must not be used for storing or wrapping food. The printed
+    surface of any packaging material must not touch the food either.
+  tags: []
+  evidence:
+    - doc: packaging-compendium
+      page: 3
+      clause: 3(11)
+      quote: "Newspaper or any such material shall not be used for storing and wrapping of food"
+      also:
+        - {doc: packaging-2018, page: 13}
+
+- id: pack-overall-migration
+  kind: answerable
+  question: What overall migration limit must plastic food packaging pass?
+  answer: >
+    All packaging materials of plastic origin must pass an overall migration limit of 60 mg/kg or
+    10 mg/dm2 when tested as per IS 9845, with no visible colour migration.
+  tags: [number]
+  evidence:
+    - doc: packaging-compendium
+      page: 5
+      clause: 4(4)(b)
+      quote: "overall migration limit of 60mg/kg or 10mg/dm2"
+      also:
+        - {doc: packaging-2018, page: 14}
+
+- id: pack-conformity-certificate
+  kind: answerable
+  question: What certificate do I need from my pouch supplier to show the packaging is food grade?
+  answer: >
+    Every food business operator must obtain a certificate of conformity, issued by a NABL
+    accredited laboratory against the Packaging Regulations, for the packaging material (or the
+    layers) that comes in contact with the food.
+  tags: []
+  evidence:
+    - doc: packaging-compendium
+      page: 3
+      clause: 3(14)
+      quote: "certificate of conformity issued by NABL accredited laboratory"
+      also:
+        - {doc: packaging-2018, page: 13}
+
+- id: pack-cereal-materials
+  kind: answerable
+  question: What packaging materials are suggested for cereal products like flours?
+  answer: >
+    Schedule IV's suggestions for cereals and cereal products: tin containers, aluminium foil
+    laminated pouches in metal containers, wax-coated paper or three-layer laminated wrappers,
+    heat-sealed plastic-based multilayer laminated pouches, thermoform containers or trays with
+    plastic lids, lined cartons with a multilayer laminated liner, multilayer zipper pouches, glass
+    bottles with metal caps, PET or other rigid plastic containers with metal, PP or HDPE caps, and
+    plastic, co-extruded, PP or PE films. The list is suggestive, not mandatory.
+  tags: [table, multi]
+  evidence:
+    - doc: packaging-compendium
+      page: 11
+      clause: Schedule IV
+      quote: "Cereals and cereal products |  Tin container"
+      also:
+        - {doc: packaging-2018, page: 18}
+    - doc: packaging-compendium
+      page: 12
+      clause: Schedule IV
+      quote: "Plastic based multilayered laminated structured Zipper pouch"
+      also:
+        - {doc: packaging-2018, page: 19}
+
+- id: pack-recycled-pet
+  kind: answerable
+  question: Is recycled PET allowed for food packaging?
+  answer: >
+    Yes, since the 2025 amendment: products made of recycled PET may be used for packaging,
+    storing, carrying or dispensing food as and when standards and guidelines are notified by the
+    Food Authority, and must comply with the national standards for such materials. The 2018 text
+    prohibited packaging made of recycled plastics.
+  tags: [amendment]
+  evidence:
+    - doc: packaging-compendium
+      page: 5
+      clause: 4(4)(e)
+      quote: "Products made of recycled polyethylene terephthalate (PET) may be used for"
+      also:
+        - {doc: packaging-amd-3, page: 2, clause: "2"}
+      outdated:
+        - {doc: packaging-2018, page: 14, quote: "products made of recycled plastics including carry bags shall not be used"}
+
+- id: pack-pan-masala
+  kind: answerable
+  question: What packaging can pan masala be sold in after the 2026 packaging amendment?
+  answer: >
+    Paper, paper board, cellulose or other naturally derived materials free from any plastic
+    (polyethylene, polypropylene, polyester, PVC or any synthetic polymer, copolymer or laminate)
+    and from aluminium foil or metallised layers; or tin or glass containers. The Plastic Waste
+    Management Rules, 2016 also apply. The amendment came into force on publication in August
+    2026.
+  tags: [amendment, table]
+  evidence:
+    - doc: packaging-amd-4
+      page: 3
+      clause: "2(a)"
+      quote: "free from any plastic including but not limited to Polyethylene"
+      also:
+        - {doc: packaging-compendium, page: 14, clause: Schedule IV}
+
+# --- Licensing and Registration of Food Businesses Regulations, 2011 --------------------------
+
+- id: lic-validity
+  kind: answerable
+  question: How long is an FSSAI licence valid before it has to be renewed?
+  answer: >
+    Since the amendment of 10 March 2026 (in force on publication), a licence or registration
+    stays valid unless suspended, cancelled or surrendered; there is no fixed term to renew. If
+    the annual licence or registration fee isn't paid, or a return isn't filed on time, it is
+    deemed suspended until the fee or return is submitted with the penalty. The earlier rule (a
+    term of 1 to 5 years, renewed at least 30 days before expiry, with a late fee of Rs 100 a
+    day) no longer applies.
+  tags: [amendment]
+  evidence:
+    - doc: licensing-amd-4
+      page: 4
+      clause: 3(c)
+      quote: "shall be valid and subsisting, unless otherwise suspended, cancelled or surrendered"
+      outdated:
+        - {doc: licensing-compendium, page: 6, quote: "for a period of 1 to 5 years as chosen by the Food"}
+
+- id: lic-closure
+  kind: answerable
+  question: We are shutting down our food business. What do we have to do with the FSSAI licence?
+  answer: >
+    Within thirty days of closing, inform the Licensing (or Registering) Authority in writing and
+    surrender the licence or registration certificate. No fee paid is refunded on surrender.
+  tags: [amendment, number]
+  evidence:
+    - doc: licensing-amd-4
+      page: 4
+      clause: 3(c)
+      quote: "within thirty days from the date of such closure"
+
+- id: lic-petty-definition
+  kind: answerable
+  question: If we produce less than 100 kg a day, do we count as a petty food business that only needs registration?
+  answer: >
+    Not by capacity any more. The 2011 definition of a petty food manufacturer used a production
+    capacity of up to 100 kg or litres a day; the amendment of 10 March 2026 replaced it with a
+    "Petty Food Business Operator" defined by type of business (one who manufactures or sells food
+    himself, a petty retailer, street food vendor, hawker, itinerant vendor, temporary stall holder
+    or food truck), excluding caterers and small-scale, cottage or tiny food industries. The Food
+    Authority may now specify turnover thresholds or other criteria for registration.
+  tags: [amendment, number, multi, definition]
+  evidence:
+    - doc: licensing-amd-4
+      page: 4
+      clause: "2"
+      quote: "Petty Food Business Operator” means any food business operator"
+      outdated:
+        - {doc: licensing-compendium, page: 1, quote: "does not exceed 100 kg/ltr per day"}
+    - doc: licensing-amd-4
+      page: 4
+      clause: 3(a)(ii)
+      quote: "The Food Authority may specify turnover threshold or any other classification criteria"
+
+- id: lic-registration-days
+  kind: answerable
+  question: How many days does the registering authority have to decide on a petty food business registration?
+  answer: >
+    It must grant the registration, reject it with written reasons, or issue a notice for
+    inspection within 7 days of receiving the application. Since March 2026 the Food Authority may
+    also grant registration instantly on submission of the required documents.
+  tags: [number]
+  evidence:
+    - doc: licensing-compendium
+      page: 3
+      clause: 2.1.1(3)
+      quote: "within 7 days of receipt of an application for registration"
+      also:
+        - {doc: licensing-2011, page: 2}
+
+- id: lic-commence-60-days
+  kind: answerable
+  question: I applied for a licence two months ago and have heard nothing. Can I start my business?
+  answer: >
+    Yes. If no licence is issued within 60 days of the completed application, and you haven't been
+    told the application is incomplete or received an inspection report showing defects, the
+    licensing authority can't deny you starting the business.
+  tags: [number]
+  evidence:
+    - doc: licensing-compendium
+      page: 6
+      clause: 2.1.6
+      quote: "a license is not issued within 60 days"
+      also:
+        - {doc: licensing-2011, page: 4}
+
+- id: lic-daily-records
+  kind: answerable
+  question: As a trader who doesn't manufacture anything, do I have to keep daily production records as a licence condition?
+  answer: >
+    No. Since the amendment of 23 June 2026, the licence condition to maintain daily records of
+    production and raw material use doesn't apply to non-manufacturing food businesses.
+  tags: [amendment]
+  evidence:
+    - doc: licensing-amd-5
+      page: 3
+      clause: 2(a)
+      quote: "this condition shall not be applicable to non-manufacturing food businesses"
+
+- id: lic-fifo-retailers
+  kind: answerable
+  question: Do retailers have to follow first-in-first-out or first-expire-first-out for stock?
+  answer: >
+    No. Since the amendment of 23 June 2026, storage of raw materials, ingredients and products
+    must follow First In First Out and First Expire First Out, but that requirement doesn't apply
+    to retailers.
+  tags: [amendment]
+  evidence:
+    - doc: licensing-amd-5
+      page: 3
+      clause: 2(b)
+      quote: "First in First out, First Expire First Out, which shall not be applicable to retailers"
+
+- id: lic-street-vendors
+  kind: answerable
+  question: Does a street food vendor registered under the Street Vendors Act also need a separate FSSAI registration?
+  answer: >
+    No. Since March 2026, street food vendors, hawkers, food trucks and carts registered under the
+    Street Vendors (Protection of Livelihood and Regulation of Street Vending) Act, 2014 are deemed
+    registered under the FSS Act. They must still meet the hygiene and sanitary requirements of
+    Schedule 4.
+  tags: [amendment]
+  evidence:
+    - doc: licensing-amd-4
+      page: 4
+      clause: 3(a)(ii)
+      quote: "shall be deemed registered under the Food Safety and Standards Act"
+
+- id: lab-restaurant-calories
+  kind: answerable
+  question: What does regulation 9 of the labelling regulations require restaurant chains to display?
+  answer: >
+    Food service establishments with a Central licence or outlets at 10 or more locations must
+    show the calorific value (kcal per serving, and the serving size) against the food items on
+    their menu cards or boards, along with the other information that regulation lists.
+  tags: [clause-ref, number]
+  evidence:
+    - doc: labelling-compendium
+      page: 23
+      clause: 9(1)
+      quote: "Central license or outlets at 10 or more locations"
+      also:
+        - {doc: labelling-2020, page: 38}
+
+- id: claims-schedule-ii-synonyms
+  kind: answerable
+  question: What does Schedule II of the Advertising and Claims Regulations list, for example for "low"?
+  answer: >
+    Synonyms that may be used for the claims defined in the regulations. For "low": little, few
+    (for calories), contains a small amount of, low source of, lite, light. Others: "free" (zero,
+    no, without, negligible source), "reduced" (lower, lesser, fewer), "high" (rich), "increased"
+    (more, higher, enhanced) and "source" (provides, contains).
+  tags: [clause-ref, table]
+  evidence:
+    - doc: claims-compendium
+      page: 10
+      clause: Schedule II
+      quote: "Little, few (for calories), contains a small amount of, low source of, Lite, Light"
+      also:
+        - {doc: claims-amd-3, page: 13, clause: "6"}
+
+# --- Contaminants, Toxins and Residues Regulations, 2011 --------------------------------------
+# Only the 2011 original and amendments 16 and 17 are in the corpus, and the limits in the 2011
+# tables were changed by amendments we don't have; so questions here come from 16 and 17.
+
+- id: cont-ochratoxin-wheat
+  kind: answerable
+  question: What is the ochratoxin A limit for wheat and barley?
+  answer: >
+    5 µg/kg for wheat, wheat bran, rye, barley and coffee, under the amendment notified on
+    17 October 2024 and in force from 1 April 2025.
+  tags: [table, number, amendment]
+  evidence:
+    - doc: contaminants-amd-16
+      page: 17
+      clause: 2(a)(1)
+      quote: "Wheat, wheat bran, rye, barley, coffee | 5"
+      outdated:
+        - {doc: contaminants-2011, page: 5, quote: "Ochratoxin A Wheat, barley, rye 20"}
+
+- id: cont-don-wheat
+  kind: answerable
+  question: What is the deoxynivalenol (DON) limit for wheat?
+  answer: >
+    1000 µg/kg for wheat, wheat bran and barley, from 1 April 2025 (the amendment notified on
+    17 October 2024).
+  tags: [table, number, amendment]
+  evidence:
+    - doc: contaminants-amd-16
+      page: 17
+      clause: 2(a)(2)
+      quote: "Wheat, wheat bran, barley | 1000"
+
+- id: cont-pulse-flours
+  kind: answerable
+  question: Do the lead and cadmium limits for pulses also apply to pulse flours like besan or sattu?
+  answer: >
+    From 1 December 2026, yes: the amendment notified on 14 May 2026 changes the Lead entry from
+    "Pulses" to "Pulses and Pulse flours", and the Cadmium entry to "Pulses and Pulse flours,
+    excluding soybean dry". As of November 2026 it is notified but not yet in force.
+  tags: [amendment, multi, number]
+  evidence:
+    - doc: contaminants-amd-17
+      page: 4
+      clause: 2(a)(i)
+      quote: "the words “Pulses and Pulse flours” shall be substituted"
+    - doc: contaminants-amd-17
+      page: 4
+      clause: 1(2)
+      quote: "They shall come into force on 1st December , 2026"
+
+- id: cont-veterinary-drugs
+  kind: answerable
+  question: What residue limit applies to banned veterinary antibiotics like chloramphenicol in milk, meat and poultry?
+  answer: >
+    The listed antimicrobials and veterinary drugs aren't permitted at any stage of production of
+    meat, milk, poultry, eggs or aquaculture products, and an Extraneous Maximum Residue Limit of
+    0.001 mg/kg applies, except chloramphenicol, for which it is 0.0003 mg/kg (0.3 µg/kg).
+  tags: [number, amendment]
+  evidence:
+    - doc: contaminants-amd-16
+      page: 17
+      clause: 2(b)
+      quote: "except for Chloramphenicol for which it shall be 0.0003 mg/kg"
+
+# --- Food Safety and Standards Act, 2006 ------------------------------------------------------
+
+- id: act-misbranded-penalty
+  kind: answerable
+  question: What is the penalty under section 52 for selling misbranded food?
+  answer: >
+    A penalty of up to three lakh rupees. The Adjudicating Officer may also direct corrective
+    action to fix the mistake, or have the food destroyed.
+  tags: [clause-ref, number]
+  evidence:
+    - doc: act-2006
+      page: 45
+      clause: 52(1)
+      quote: "misbranded, shall be liable to a penalty which may extend to three lakh"
+
+- id: act-misleading-ad-penalty
+  kind: answerable
+  question: What is the maximum penalty for a misleading food advertisement?
+  answer: >
+    Up to ten lakh rupees, for anyone who publishes or is party to an advertisement that falsely
+    describes a food, or is likely to mislead about its nature, substance or quality, or gives a
+    false guarantee (section 53).
+  tags: [number]
+  evidence:
+    - doc: act-2006
+      page: 45
+      clause: 53(1)(b)
+      quote: "gives false guarantee, shall be liable to a penalty which may extend to ten lakh"
+
+- id: act-no-licence
+  kind: answerable
+  question: What happens if I make and sell food without an FSSAI licence?
+  answer: >
+    A food business operator required to hold a licence who manufactures, sells, stores,
+    distributes or imports food without one can be punished with imprisonment of up to six months
+    and a fine of up to five lakh rupees (section 63). Those exempt from licensing under section
+    31(2) must still register.
+  tags: [number]
+  evidence:
+    - doc: act-2006
+      page: 47
+      clause: "63"
+      quote: "imprisonment for a term which may extend to six months and also with a fine which may extend to five lakh"
+
+- id: act-sec31-exemption
+  kind: answerable
+  question: Who is exempted from licensing under section 31(2) of the FSS Act?
+  answer: >
+    A petty manufacturer who makes or sells food himself, a petty retailer, hawker, itinerant
+    vendor or temporary stall holder, and small-scale, cottage or tiny food businesses. They must
+    register instead, as the regulations specify.
+  tags: [clause-ref]
+  evidence:
+    - doc: act-2006
+      page: 30
+      clause: 31(2)
+      quote: "Nothing contained in sub-section (1) shall apply to a petty manufacturer"
+
+- id: act-residual-penalty
+  kind: answerable
+  question: What penalty applies for breaking a food regulation when the Act gives no specific penalty for it?
+  answer: >
+    A penalty of up to two lakh rupees (section 58).
+  tags: [number]
+  evidence:
+    - doc: act-2006
+      page: 46
+      clause: "58"
+      quote: "no penalty has been separately provided in this Chapter, shall be liable to a penalty which may extend to two lakh"
+
+- id: act-food-business
+  kind: answerable
+  question: Does a charity that distributes free packaged meals count as a food business under the Act?
+  answer: >
+    Yes. A food business is any undertaking, whether for profit or not and whether public or
+    private, carrying out any activity at any stage of manufacture, processing, packaging,
+    storage, transport or distribution of food, including food services, catering and sale.
+  tags: [definition]
+  evidence:
+    - doc: act-2006
+      page: 3
+      clause: 3(1)(n)
+      quote: "means any undertaking, whether for profit or not and whether"
+
+# --- Health Supplements and Nutraceuticals Regulations, 2016 -----------------------------------
+
+- id: nutra-label-words
+  kind: answerable
+  question: What words must the label of a health supplement carry?
+  answer: >
+    The words "HEALTH SUPPLEMENT", the common name or a description of its true nature, and an
+    advisory warning "NOT FOR MEDICINAL USE" written prominently, among the other label
+    requirements (nutrient quantities as % of the ICMR RDA, a warning not to exceed the
+    recommended daily usage).
+  tags: []
+  evidence:
+    - doc: nutra-compendium
+      page: 11
+      clause: 6(3)(iii)(a)
+      quote: "the words “HEALTH SUPPLEMENT”;"
+      also:
+        - {doc: nutra-2016, page: 77}
+
+- id: nutra-claim-minimum
+  kind: answerable
+  question: How much of a nutrient must a health supplement contain to make a nutrient content claim?
+  answer: >
+    At least fifteen per cent of the recommended daily allowance; a claim of higher nutrient
+    content needs at least thirty per cent.
+  tags: [number]
+  evidence:
+    - doc: nutra-compendium
+      page: 3
+      clause: 3(5)
+      quote: "shall not be less than fifteen per cent of the recommended daily allowance"
+      also:
+        - {doc: nutra-2016, page: 74}
+
+- id: nutra-cure-claims
+  kind: answerable
+  question: Can my health supplement's packaging say it helps cure diabetes?
+  answer: >
+    No. A health supplement's labelling, presentation and advertising must not claim it can
+    prevent, treat or cure a human disease, or refer to such properties. Statements about body
+    structure, function or general well-being may be allowed if supported by generally accepted
+    scientific data.
+  tags: []
+  evidence:
+    - doc: nutra-compendium
+      page: 11
+      clause: 6(3)(i)
+      quote: "shall not claim that the health supplement has the property of preventing, treating or curing"
+      also:
+        - {doc: nutra-2016, page: 77}
+
+# --- Fortification, Organic, Vegan, Prohibition ------------------------------------------------
+
+- id: fort-atta-iron
+  kind: answerable
+  question: How much iron and folic acid must fortified atta contain?
+  answer: >
+    Per kg: 28-42.5 mg of iron as ferrous citrate, lactate, sulphate or fumarate, ferric
+    pyrophosphate, electrolytic iron or ferrous bisglycinate (or 14-21.25 mg as sodium iron EDTA),
+    75-125 µg of folic acid, and vitamin B12 as specified.
+  tags: [table, number]
+  evidence:
+    - doc: fortification-compendium
+      page: 6
+      clause: Schedule I, 4
+      quote: "Atta, when fortified, shall contain added iron, folic acid and Vitamin B-12"
+      also:
+        - {doc: fortification-2018, page: 11}
+
+- id: fort-label
+  kind: answerable
+  question: What must the label of a fortified food say?
+  answer: >
+    "Fortified with" followed by the name of the fortificant, and the +F logo; it may also carry
+    the tagline "Sampoorna Poshan Swasth Jeevan" under the logo. Iodised salt fortified only with
+    iodine doesn't need this.
+  tags: []
+  evidence:
+    - doc: fortification-compendium
+      page: 3
+      clause: 7(2)
+      quote: "Every package of fortified food shall carry the words"
+      also:
+        - {doc: fortification-2018, page: 9}
+        - {doc: labelling-compendium, page: 26, clause: "Schedule I, (1)"}
+        - {doc: labelling-2020, page: 41, clause: "Schedule I, (1)"}
+        - {doc: faq-labelling, page: 6, clause: "40"}
+
+- id: org-small-producer
+  kind: answerable
+  question: Does a small farmer selling organic produce directly to customers need organic certification?
+  answer: >
+    No. Organic food marketed through direct sales by a small original producer or producer
+    organisation (as the Food Authority determines) to the end consumer is exempt from the
+    certification systems. Aggregators who sell such food directly to consumers are exempt too.
+  tags: []
+  evidence:
+    - doc: organic-compendium
+      page: 2
+      clause: 4(2)
+      quote: "marketed through direct sales by the small original producer"
+
+- id: vegan-definition
+  kind: answerable
+  question: Can a product be labelled vegan if it uses an additive or processing aid of animal origin?
+  answer: >
+    No. Vegan food means food or ingredients, including additives, flavourings, enzymes, carriers
+    and processing aids, that aren't of animal origin, and in whose production and processing no
+    ingredient of animal origin was used at any stage.
+  tags: [definition]
+  evidence:
+    - doc: vegan-2022
+      page: 3
+      clause: 2(1)(a)
+      quote: "at no stage of production and processing, ingredients, including additives"
+
+- id: vegan-logo-amendment
+  kind: answerable
+  question: When does the new vegan logo specification come into force?
+  answer: >
+    On 1 July 2027. The amendment notified on 21 May 2026 substitutes regulation 4(2): every
+    package of vegan food, after approval, must carry the logo as specified in it.
+  tags: [amendment, number]
+  evidence:
+    - doc: vegan-amd-1
+      page: 3
+      clause: 1(1)
+      quote: "Food Safety and Standards (Vegan Foods) Amendment Regulations, 2026"
+
+- id: prohib-carbide
+  kind: answerable
+  question: Is it allowed to sell mangoes ripened with carbide?
+  answer: >
+    No. No one may sell or keep for sale fruits artificially ripened with acetylene gas, commonly
+    known as carbide gas.
+  tags: []
+  evidence:
+    - doc: prohibition-compendium
+      page: 3
+      clause: 2.3.5
+      quote: "artificially ripened by use of acetylene gas"
+
+# --- Notices (scanned: these wait for OCR, and their quotes may need adjusting to OCR's text) ---
+
+- id: notice-100-percent
+  kind: answerable
+  question: Can we print "100% natural" on our product label?
+  answer: >
+    FSSAI's advisory of 28 May 2025 asks all food business operators to discontinue the term
+    "100%" on labels, packaging and promotional content: it isn't defined in the FSS Act or its
+    regulations, and alone or with other descriptors it is likely to convey a false sense of
+    absolute purity or superiority, against regulations 4(1) and 10(7) of the Advertising and
+    Claims Regulations.
+  tags: [notice, scanned]
+  evidence:
+    - doc: notice-100-percent-claim
+      page: 1
+      quote: "advised to discontinue the usage of the term"
+
+- id: notice-veg-logo-compound
+  kind: answerable
+  question: One compound ingredient in our product is under 5% and contains a non-vegetarian component. Do we still need the non-veg logo?
+  answer: >
+    Yes. FSSAI's order of 5 April 2022 clarifies that the veg or non-veg declaration doesn't
+    depend on the 5% exemption for listing sub-components of compound ingredients: the
+    non-vegetarian logo must be declared if any constituent of a compound ingredient is of
+    non-vegetarian origin, whatever the compound ingredient's percentage.
+  tags: [notice, scanned]
+  evidence:
+    - doc: notice-veg-nonveg-logo
+      page: 1
+      quote: "irrespective of the percentage of compound ingredient of the food"
+
+- id: notice-trans-fat-free-logo
+  kind: answerable
+  question: Is the "Trans Fat Free" logo mandatory for bakeries?
+  answer: >
+    No, it is voluntary. Under FSSAI's letter of 22 July 2019, food establishments that use
+    trans-fat free fats or oils and have no more than 0.2 g industrial trans fat per 100 g of food
+    may display the logo, and are responsible for complying with the Advertising and Claims
+    Regulations when they do.
+  tags: [notice, scanned, number]
+  evidence:
+    - doc: notice-trans-fat-free
+      page: 1
+      quote: "logo is voluntary"
+
+# --- Hinglish: the same questions as a founder would type them --------------------------------
+# Each takes its English item's answer and evidence; the answer stays in English.
+
+- {id: hi-claims-high-protein, kind: hinglish, of: claims-high-protein,
+   question: "Kya main apne sattu pack pe 'high protein' likh sakta hoon? Uske liye kya chahiye?"}
+- {id: hi-lab-allergen-barley, kind: hinglish, of: lab-allergen-barley,
+   question: "Mera sattu jau aur chana se bana hai, kya pack pe barley ko allergen ki tarah declare karna padega?"}
+- {id: hi-fpsfa-sattu-moisture, kind: hinglish, of: fpsfa-sattu-moisture,
+   question: "Chana sattu mein maximum kitni moisture allowed hai?"}
+- {id: hi-fpsfa-sattu-protein, kind: hinglish, of: fpsfa-sattu-protein,
+   question: "FSSAI standard ke hisaab se sattu mein kam se kam kitna protein hona chahiye?"}
+- {id: hi-lab-veg-logo-size, kind: hinglish, of: lab-veg-logo-size, tags: [short-form],
+   question: "Mere pack ka PDP lagbhag 300 sq cm hai, green veg wala logo kitna bada banana padega?"}
+- {id: hi-lab-date-format, kind: hinglish, of: lab-date-format, tags: [short-form],
+   question: "2 mahine ki shelf life wale product pe mfg aur expiry date kis format mein likhni hai?"}
+- {id: hi-lab-ecommerce, kind: hinglish, of: lab-ecommerce,
+   question: "Agar main Amazon ya Flipkart pe bechta hoon to listing mein label ki kaunsi details dikhani padengi?"}
+- {id: hi-lab-small-pack, kind: hinglish, of: lab-small-pack,
+   question: "Chhote sachet pe, lagbhag 80 sq cm ka, label ki kaun kaun si details chhod sakte hain?"}
+- {id: hi-claims-low-sugar-drink, kind: hinglish, of: claims-low-sugar-drink,
+   question: "Hamare drink mein 100 ml mein 2 gram sugar hai, kya hum 'low sugar' likh sakte hain?"}
+- {id: hi-claims-doctor-recommended, kind: hinglish, of: claims-doctor-recommended,
+   question: "Kya label pe 'doctors dwara recommended' likhna allowed hai?"}
+- {id: hi-claims-natural-brand-name, kind: hinglish, of: claims-natural-brand-name,
+   question: "Hamare brand ke naam mein 'Pure' aata hai, kya pack pe koi disclaimer lagana padega?"}
+- {id: hi-fpsfa-proprietary-definition, kind: hinglish, of: fpsfa-proprietary-definition,
+   question: "Mera sattu drink mix gud aur masale wala hai, iska koi FSSAI standard nahi hai, to ye kis category mein aayega?"}
+- {id: hi-pack-newspaper, kind: hinglish, of: pack-newspaper,
+   question: "Kya dukaan wale namkeen ko akhbaar mein lapet ke de sakte hain?"}
+- {id: hi-lic-validity, kind: hinglish, of: lic-validity, tags: [short-form],
+   question: "FBO ka FSSAI licence kitne saal valid rehta hai, renew kab karwana padta hai?"}
+- {id: hi-lic-commence-60-days, kind: hinglish, of: lic-commence-60-days,
+   question: "Licence ke liye apply kiye 2 mahine ho gaye, abhi tak koi jawab nahi aaya. Kya main business shuru kar sakta hoon?"}
+- {id: hi-act-no-licence, kind: hinglish, of: act-no-licence,
+   question: "Bina FSSAI licence ke khana bana ke bechne pe kya saza ho sakti hai?"}
+- {id: hi-act-misleading-ad-penalty, kind: hinglish, of: act-misleading-ad-penalty,
+   question: "Misleading ad dene pe kitna penalty lag sakta hai?"}
+- {id: hi-cont-pulse-flours, kind: hinglish, of: cont-pulse-flours,
+   question: "Dal pe jo lead aur cadmium ki limit hai, kya wo besan ya sattu jaise dal ke aate pe bhi lagti hai?"}
+- {id: hi-prohib-carbide, kind: hinglish, of: prohib-carbide,
+   question: "Carbide se pakaaye hue aam bechna allowed hai kya?"}
+- {id: hi-nutra-cure-claims, kind: hinglish, of: nutra-cure-claims,
+   question: "Kya main apne health supplement ke pack pe likh sakta hoon ki ye diabetes theek karta hai?"}
+
+# --- Unanswerable: the right answer is "the documents I have do not answer this" ----------------
+
+- id: unans-gst
+  kind: unanswerable
+  question: What is the GST rate on sattu?
+  answer: The documents (FSSAI regulations) do not cover GST rates; that is tax law.
+  tags: [off-topic]
+
+- id: unans-trademark
+  kind: unanswerable
+  question: How do I register a trademark for my sattu brand, and how long does it take?
+  answer: Trademark registration is under the Trade Marks Act, which the documents don't cover. They only mention trademarks for the brand-name disclaimer on labels.
+  tags: [off-topic]
+
+- id: unans-income-tax
+  kind: unanswerable
+  question: What income tax rate does a small food startup pay?
+  answer: Income tax isn't covered by the FSSAI documents.
+  tags: [off-topic]
+
+- id: unans-export-incentives
+  kind: unanswerable
+  question: What export incentives can I claim when shipping sattu to the UAE?
+  answer: Export incentives are trade policy, not food safety regulation; the documents don't cover them.
+  tags: [off-topic]
+
+- id: unans-minimum-wage
+  kind: unanswerable
+  question: What is the minimum wage for packing staff in a food factory in Bihar?
+  answer: Wages are labour law; the documents don't cover them.
+  tags: [off-topic]
+
+- id: unans-ors-name
+  kind: unanswerable
+  question: Can an electrolyte drink use "ORS" in its brand name?
+  answer: None of the documents I have address the use of "ORS" on food or beverage labels.
+  tags: [not-in-corpus]
+
+- id: unans-ayurveda-aahara
+  kind: unanswerable
+  question: What are the rules for labelling a product as "Ayurveda Aahara"?
+  answer: Ayurveda Aahara products have their own regulations, which aren't among the documents I have.
+  tags: [not-in-corpus]
+
+- id: unans-import-clearance-fee
+  kind: unanswerable
+  question: What fee does FSSAI charge for import clearance of a food consignment at the port?
+  answer: Import clearance is governed by the Food Import Regulations, which aren't among the documents I have.
+  tags: [not-in-corpus]
+
+- id: unans-hygiene-rating
+  kind: unanswerable
+  question: How does a restaurant get an FSSAI hygiene rating?
+  answer: The hygiene rating scheme isn't described in the documents I have.
+  tags: [not-in-corpus]
+
+- id: unans-eat-right-campus
+  kind: unanswerable
+  question: How can our college canteen get Eat Right Campus certification?
+  answer: The Eat Right Campus programme isn't described in the documents I have.
+  tags: [not-in-corpus]
+
+- id: unans-fostac-fee
+  kind: unanswerable
+  question: What is the fee and duration of the FoSTaC food safety training course?
+  answer: FoSTaC training isn't described in the documents I have.
+  tags: [not-in-corpus]
+
+- id: unans-plastic-bag-thickness
+  kind: unanswerable
+  question: What is the minimum thickness of plastic carry bags that can be used to sell food?
+  answer: Carry bag thickness is set by the Plastic Waste Management Rules, which aren't among the documents I have.
+  tags: [not-in-corpus]
+
+- id: unans-complaint-app
+  kind: unanswerable
+  question: How do consumers file a complaint through the Food Safety Connect app?
+  answer: The complaint app isn't described in the documents I have.
+  tags: [not-in-corpus]
+
+- id: unans-bihar-labs
+  kind: unanswerable
+  question: Which labs in Bihar are FSSAI-notified for testing flour?
+  answer: The documents don't list notified laboratories by state.
+  tags: [not-in-corpus]
+
+- id: unans-sattu-shelf-life
+  kind: unanswerable
+  question: What minimum shelf life does FSSAI require for chana sattu?
+  answer: The chana sattu standard (2.4.33) sets composition limits but no shelf life; the labelling regulations say how to declare dates, not how long a product must last.
+  tags: [near-miss]
+
+- id: unans-sattu-drink-sugar
+  kind: unanswerable
+  question: What is the maximum sugar allowed in a ready-to-drink sattu beverage?
+  answer: No standard in the documents sets a sugar limit for sattu beverages. The claims regulations only set the conditions for claims such as "low sugar".
+  tags: [near-miss]
+
+- id: unans-claim-fee-amount
+  kind: unanswerable
+  question: How much is the fee to apply for approval of a new health claim?
+  answer: The claims regulations say the application goes with fees "as prescribed by FSSAI" and that fees aren't refunded, but they don't state the amount.
+  tags: [near-miss]
+
+- id: unans-star-rating
+  kind: unanswerable
+  question: How many stars does a product need under the Indian Nutrition Rating to show it on the front of pack?
+  answer: The documents I have don't include a nutrition star rating for the front of pack.
+  tags: [near-miss]
+
+- id: unans-labelling-2030
+  kind: unanswerable
+  question: What did the 2030 amendment to the labelling regulations change?
+  answer: There is no 2030 amendment among the documents; the latest labelling amendment I have was notified on 6 November 2026.
+  tags: [near-miss]
+
+- id: unans-veg-logo-pantone
+  kind: unanswerable
+  question: What Pantone colour code must the green veg symbol use?
+  answer: The labelling regulations specify the veg symbol's shape, colour and minimum sizes, but no Pantone code.
+  tags: [near-miss]

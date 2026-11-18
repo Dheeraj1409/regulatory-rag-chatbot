@@ -20,8 +20,9 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 | Foundation: stack, storage, gateway wiring, data model | Done |
 | Parsing: text and scanned pages, tables, OCR quality, failed pages | Built (see [Parsing](#parsing)); the 24 scanned pages wait for Tesseract |
 | Structure: clauses, headings, dates | Built (see [Structure](#structure)) |
-| Test set and retrieval evals | Next |
-| Chunking, search, reranking, answers, answer evals, amendments, chat page, production | To do |
+| Test set and retrieval evals: 120 questions, labels checked against the documents, a BM25 baseline | Built (see [Test set and retrieval evals](#test-set-and-retrieval-evals)); 3 items wait for OCR; not yet reviewed by a person |
+| Chunking | Next |
+| Search, reranking, answers, answer evals, amendments, chat page, production | To do |
 
 ## How it fits together
 
@@ -193,13 +194,149 @@ Known limits, for later topics:
   tells them apart, which is why test labels carry both.
 - Clause titles are found for regulations and sections, not for items of nested lists.
 
+## Test set and retrieval evals
+
+`evals/testset.yaml` holds 120 questions, the spec's mix: 80 answerable, 20 Hinglish versions of
+those, and 20 the documents don't answer. Each answerable question has a reference answer and its
+evidence: where the documents say it. `regrag testset` holds every label to the parsed documents
+and prints the set's make-up. `regrag eval` runs every question through a retriever, prints the
+scores, and saves the run to `evals/runs/`. `regrag compare RUN ...` prints saved runs side by
+side as Markdown, which is how the experiment tables below are made.
+
+```yaml
+- id: claims-high-protein
+  kind: answerable
+  question: Can I write "high protein" on my sattu pack? What is needed for it?
+  answer: >
+    Yes, if the product meets the Schedule I condition ... at least 20% of the RDA per 100 g ...
+  tags: [table, number, multi]
+  evidence:
+    - doc: claims-compendium        # the current consolidated text
+      page: 9
+      clause: Schedule I
+      quote: "Protein | Rich / High | 20 per cent. of"
+      also:
+        - {doc: claims-amd-3, page: 12, clause: "6"}   # the amendment that inserted it
+    - doc: labelling-compendium     # a second fact the answer needs
+      page: 10
+      clause: 5(3)(b)(ii)(A)
+      quote: "(A) Protein (g);"
+      also:
+        - {doc: labelling-2020, page: 32}              # the original, same words
+- {id: hi-claims-high-protein, kind: hinglish, of: claims-high-protein,
+   question: "Kya main apne sattu pack pe 'high protein' likh sakta hoon? Uske liye kya chahiye?"}
+```
+
+### What a label is, and why
+
+| Decision | Choice | Why |
+|---|---|---|
+| What a label names | Document, PDF page, clause and a quote: a few words copied from the page. Never a chunk | Labels survive every re-chunking the experiments do. The quote makes a hit exact (a page holds several clauses) without knowing where chunks start |
+| When a passage holds the evidence | Same document, its pages cover the label's page, and it contains the quote, compared as lowercase words and numbers ("10.8 g" and "\| 10.8 g \|" match) | No judge model, so a run is free, instant and the same every time. Quotes are at most 200 characters, so a chunker that keeps sentences and table rows whole (F2) never splits one |
+| The same words in several documents (a regulation, its compendium, the amendment that inserted them) | The current consolidated text is the main place; `also` lists the others, and any one counts | Retrieving the 2020 original of an unchanged clause is right. `regrag testset` lists every other page that prints a quote, so an alternative isn't missed by accident |
+| Text an amendment replaced | `outdated`: never a hit, and evals count how often it reaches the top 8 | The 2011 besan standard or the old 1-to-5-year licence term must not count as evidence. How often stale text is retrieved is Topic 12's starting number |
+| Questions that need two facts | One piece of evidence per fact; a question is found when all its pieces are in the top k | The spec's own example needs the claim threshold and the nutrition-table rule. "Evidence recall" counts pieces, so half-found questions still show |
+| Hinglish | Its own item pointing at an English one (`of`), taking its answer, evidence and tags | The 20 Hinglish questions are scored against the same 20 in English: the gap is the language alone |
+| Unanswerable | Three kinds: off-topic (GST, trademarks), about food law but in documents we don't have (import clearance, Ayurveda Aahara), and near-misses (a shelf life for sattu, which its standard doesn't set). Each one searched for in the corpus before it went in | Off-topic refusals are easy. Near-misses are where a RAG system guesses |
+| Clause numbers | Written as the document prints them; checked against the structure step's, as a warning | Citation accuracy (Topic 11) needs them. When they disagree, the label is checked by eye; so far the structure step was wrong each time |
+| Scanned pages | Their items wait (`regrag testset` lists them) and are left out of evals until OCR has read the page | Three notices are scans. Their quotes were copied from the page image and may need adjusting to OCR's text |
+| Who checked it | `reviewed: true` per item once a person has read it against the PDF | Drafted from the documents and checked by machine; a person signs each item off |
+
+### What's in it
+
+| | |
+|---|---|
+| Kinds | 80 answerable, 20 Hinglish, 20 unanswerable (5 off-topic, 9 not in the corpus, 6 near-misses) |
+| Answerable, by regulation | labelling 21, claims 14, food product standards 12 (5 on chana sattu's own standard, 2.4.33), licensing 8, packaging 6, Act 6, contaminants 4, nutraceuticals 3, fortification 2, vegan 2, organic 1, prohibition 1 |
+| Evidence, by document type | compendium 57, amendment 19, Act 6, notice 3, FAQ 2, regulation 1 (plus 51 `also` places, mostly the originals) |
+| What the questions exercise (English and Hinglish, which take their English tags) | a number or limit 56, a table 25, an amendment 20, two or more facts 10, a definition 9, a clause or section number 5, a short form (PDP, FBO) 3 |
+| Question words on the evidence page | English 55%, Hinglish 16% |
+
+The last row is the test set's bias check. A question written while reading the page borrows its
+words and flatters keyword search; real users don't know the regulations' words. 55% is high, so
+real questions from feedback (F7) should replace some of these.
+
+`regrag testset` also found, while the set was written:
+- Clause numbers: the labels' clauses agree with the structure step's at the top level on all 133
+  places, and in full on 122 (92%), as Topic 4's hand check found. The 11 misses are structure
+  errors: "8(3)" read as "8(1)(3)" after an inserted "(1) (a)", "(1)" to "(4)" printed inline in
+  sattu's 2.4.33 (one element), a proviso for the whole of 5(14) put under (viii).
+- The labelling compendium's bread table extracts with broken words ("grai ns other than wheat"),
+  so its quote comes from another cell.
+- The corpus has the 2011 contaminants regulations and their 2024 and 2026 amendments, but not
+  the ones in between, which changed the 2011 limits (total aflatoxins, lead). Contaminant
+  questions come from the two amendments only.
+- The March 2026 licensing amendment replaced licence validity (no fixed term now) and the petty
+  food business definition (no 100 kg/day limit), so the 2021 compendium is outdated there.
+
+### Metrics
+
+| Metric | What it measures |
+|---|---|
+| recall@k (k = 1, 3, 5, 8, 12, 20) | Share of questions with all their evidence in the top k. The spec's target: recall@8 ≥ 90% |
+| evidence recall@8 | Share of pieces of evidence in the top 8 |
+| MRR | 1 / the rank at which a question's last piece is found (0 if not in the top 20) |
+| precision@3 | Share of the top 3 that hold labelled evidence. A lower bound: a relevant passage that isn't a labelled place counts as wrong, and a question with one labelled place can't score above 33%. The spec's ≥ 70% needs relevance judgements of the other passages too, which come with reranking (Topic 9) |
+| outdated in top 8 | Share of the questions with outdated places whose top 8 hold outdated text |
+| ms per search, p50 / p95 | Retrieval alone; the answer's 4-second budget is Topic 14's |
+
+Each is reported overall and by group: kind (and the Hinglish questions' English originals), tag
+and regulation. A run also saves the median top score of answerable and unanswerable questions:
+a refusal threshold (Topic 10) starts there.
+
+### Baseline: BM25 over whole pages
+
+The first number, before any chunking: each parsed page is a passage, ranked by BM25 (bm25s,
+lowercase words, English stopwords, no stemming).
+
+| | pages-bm25 |
+|---|---|
+| recall@1 / @3 / @5 | 35% / 55% / 59% |
+| **recall@8** (target 90%) | **66%** |
+| recall@12 / @20 | 71% / 80% |
+| evidence recall@8 | 65% |
+| MRR | 0.47 |
+| precision@3 (labels only) | 24% |
+| outdated in top 8 | 4 of 6 questions |
+| ms per search, p50 / p95 | 0.1 / 0.2 |
+
+| recall@8 by group (n) | pages-bm25 |
+|---|---|
+| English (77) | 73% |
+| Hinglish (20) | 40% |
+| the same 20 questions in English | 70% |
+| two or more facts (10) | 20% |
+| amendment (20) | 60% |
+| definition (9) | 33% |
+| table (25) | 68% |
+| licensing (10) | 30% |
+
+What it says, for the next topics:
+- Hinglish loses 30 points on the same questions: the case for question rewriting (Topic 8).
+- Licensing is at 30%, and outdated text reaches the top 8 for 4 of the 6 questions that have
+  any: the old compendium's words outrank the 2026 amendments. Amendment links and dates
+  (Topic 12) have to fix that, not only better search.
+- Questions needing two facts are at 20%: one page rarely holds both, so the top 8 must cover
+  both topics.
+- Top scores overlap: the median is 9.0 for answerable questions and 6.5 for unanswerable ones,
+  so a BM25 score alone can't decide a refusal.
+
+Known limits:
+- The set was drafted with Claude reading the parsed documents, and no item is reviewed by a
+  person yet (`reviewed: 0 of 120`). The answers need a domain read; the Hinglish should sound
+  like the people who'll type it.
+- `also` lists places that print the same words; a paraphrase elsewhere (an FAQ answering the same
+  question) counts only if someone listed it.
+- 3 items wait for OCR; contaminants has 4 questions for the reason above.
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `cli.py` the `regrag` command |
-| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables and the page BM25 baseline, `cli.py` the `regrag` command |
+| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages |
+| `evals/` | `testset.yaml` the 120 questions; `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages) |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
 
 ## Quick start
@@ -214,6 +351,9 @@ sudo apt install tesseract-ocr tesseract-ocr-hin   # OCR for the scanned pages
 uv run regrag parse                          # ~4 minutes; pages, then elements; prints a report
 uv run regrag structure                      # rebuild elements only (5 s); prints a report
 uv run regrag outline labelling-2020 --page 30
+uv run regrag testset                        # check the test set against the documents
+uv run regrag eval --misses 5                # baseline scores, saved to evals/runs/pages-bm25.json
+uv run regrag compare pages-bm25             # saved runs side by side, as Markdown
 uv run pytest
 ```
 

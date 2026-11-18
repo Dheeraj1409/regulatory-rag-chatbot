@@ -1,0 +1,11975 @@
+{
+ "name": "pages-bm25",
+ "retriever": "pages-bm25",
+ "config": {
+  "passages": "pages",
+  "search": "bm25",
+  "stemming": false
+ },
+ "created_at": "2026-11-18T10:25:29+00:00",
+ "commit": "88e1345+dirty",
+ "testset_sha256": "dec7036354fe0106d6cacf5345afcdbd7ec2d632de6e08ff452fcf2d445c79e1",
+ "scored": 97,
+ "pending": [
+  "notice-100-percent",
+  "notice-trans-fat-free-logo",
+  "notice-veg-logo-compound"
+ ],
+ "metrics": {
+  "recall@1": 0.35051546391752575,
+  "recall@3": 0.5463917525773195,
+  "recall@5": 0.5876288659793815,
+  "recall@8": 0.6597938144329897,
+  "recall@12": 0.711340206185567,
+  "recall@20": 0.8041237113402062,
+  "evidence recall@8": 0.6542056074766355,
+  "mrr": 0.47044534262385596,
+  "precision@3": 0.24398625429553264,
+  "outdated in top 8": 0.6666666666666666
+ },
+ "groups": {
+  "kind: answerable": {
+   "n": 77,
+   "recall@1": 0.36363636363636365,
+   "recall@3": 0.5844155844155844,
+   "recall@5": 0.6363636363636364,
+   "recall@8": 0.7272727272727273,
+   "recall@12": 0.7792207792207793,
+   "recall@20": 0.8701298701298701,
+   "evidence recall@8": 0.7294117647058823,
+   "mrr": 0.5007120158265066,
+   "precision@3": 0.2597402597402597,
+   "outdated in top 8": 0.8
+  },
+  "kind: answerable, Hinglish ones' originals": {
+   "n": 20,
+   "recall@1": 0.4,
+   "recall@3": 0.6,
+   "recall@5": 0.65,
+   "recall@8": 0.7,
+   "recall@12": 0.7,
+   "recall@20": 0.75,
+   "evidence recall@8": 0.7272727272727273,
+   "mrr": 0.5077380952380952,
+   "precision@3": 0.25,
+   "outdated in top 8": 0.0
+  },
+  "kind: hinglish": {
+   "n": 20,
+   "recall@1": 0.3,
+   "recall@3": 0.4,
+   "recall@5": 0.4,
+   "recall@8": 0.4,
+   "recall@12": 0.45,
+   "recall@20": 0.55,
+   "evidence recall@8": 0.36363636363636365,
+   "mrr": 0.3539186507936508,
+   "precision@3": 0.18333333333333332,
+   "outdated in top 8": 0.0
+  },
+  "regulation: act": {
+   "n": 8,
+   "recall@1": 0.375,
+   "recall@3": 0.625,
+   "recall@5": 0.75,
+   "recall@8": 0.75,
+   "recall@12": 0.875,
+   "recall@20": 1.0,
+   "evidence recall@8": 0.75,
+   "mrr": 0.5441761363636364,
+   "precision@3": 0.20833333333333334
+  },
+  "regulation: claims": {
+   "n": 16,
+   "recall@1": 0.125,
+   "recall@3": 0.375,
+   "recall@5": 0.4375,
+   "recall@8": 0.5625,
+   "recall@12": 0.625,
+   "recall@20": 0.75,
+   "evidence recall@8": 0.5555555555555556,
+   "mrr": 0.27316693722943725,
+   "precision@3": 0.16666666666666666
+  },
+  "regulation: contaminants": {
+   "n": 5,
+   "recall@1": 0.6,
+   "recall@3": 0.8,
+   "recall@5": 0.8,
+   "recall@8": 0.8,
+   "recall@12": 0.8,
+   "recall@20": 0.8,
+   "evidence recall@8": 0.7142857142857143,
+   "mrr": 0.7,
+   "precision@3": 0.26666666666666666,
+   "outdated in top 8": 1.0
+  },
+  "regulation: fortification": {
+   "n": 2,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "recall@12": 1.0,
+   "recall@20": 1.0,
+   "evidence recall@8": 1.0,
+   "mrr": 1.0,
+   "precision@3": 0.6666666666666666
+  },
+  "regulation: fpsfa": {
+   "n": 15,
+   "recall@1": 0.5333333333333333,
+   "recall@3": 0.6,
+   "recall@5": 0.6,
+   "recall@8": 0.7333333333333333,
+   "recall@12": 0.8,
+   "recall@20": 0.8,
+   "evidence recall@8": 0.75,
+   "mrr": 0.5828571428571429,
+   "precision@3": 0.2222222222222222,
+   "outdated in top 8": 1.0
+  },
+  "regulation: labelling": {
+   "n": 25,
+   "recall@1": 0.28,
+   "recall@3": 0.52,
+   "recall@5": 0.56,
+   "recall@8": 0.68,
+   "recall@12": 0.72,
+   "recall@20": 0.84,
+   "evidence recall@8": 0.7142857142857143,
+   "mrr": 0.4332932973459289,
+   "precision@3": 0.29333333333333333
+  },
+  "regulation: licensing": {
+   "n": 10,
+   "recall@1": 0.2,
+   "recall@3": 0.3,
+   "recall@5": 0.3,
+   "recall@8": 0.3,
+   "recall@12": 0.3,
+   "recall@20": 0.5,
+   "evidence recall@8": 0.2727272727272727,
+   "mrr": 0.2618055555555555,
+   "precision@3": 0.13333333333333333,
+   "outdated in top 8": 0.3333333333333333
+  },
+  "regulation: nutra": {
+   "n": 4,
+   "recall@1": 0.5,
+   "recall@3": 0.75,
+   "recall@5": 0.75,
+   "recall@8": 0.75,
+   "recall@12": 1.0,
+   "recall@20": 1.0,
+   "evidence recall@8": 0.75,
+   "mrr": 0.6111111111111112,
+   "precision@3": 0.3333333333333333
+  },
+  "regulation: organic": {
+   "n": 1,
+   "recall@1": 0.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "recall@12": 1.0,
+   "recall@20": 1.0,
+   "evidence recall@8": 1.0,
+   "mrr": 0.5,
+   "precision@3": 0.3333333333333333
+  },
+  "regulation: packaging": {
+   "n": 7,
+   "recall@1": 0.2857142857142857,
+   "recall@3": 0.42857142857142855,
+   "recall@5": 0.5714285714285714,
+   "recall@8": 0.5714285714285714,
+   "recall@12": 0.5714285714285714,
+   "recall@20": 0.7142857142857143,
+   "evidence recall@8": 0.5,
+   "mrr": 0.39591836734693875,
+   "precision@3": 0.23809523809523808,
+   "outdated in top 8": 1.0
+  },
+  "regulation: prohibition": {
+   "n": 2,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "recall@12": 1.0,
+   "recall@20": 1.0,
+   "evidence recall@8": 1.0,
+   "mrr": 1.0,
+   "precision@3": 0.3333333333333333
+  },
+  "regulation: vegan": {
+   "n": 2,
+   "recall@1": 0.5,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "recall@12": 1.0,
+   "recall@20": 1.0,
+   "evidence recall@8": 1.0,
+   "mrr": 0.75,
+   "precision@3": 0.3333333333333333
+  },
+  "tag: amendment": {
+   "n": 20,
+   "recall@1": 0.35,
+   "recall@3": 0.55,
+   "recall@5": 0.55,
+   "recall@8": 0.6,
+   "recall@12": 0.6,
+   "recall@20": 0.75,
+   "evidence recall@8": 0.6,
+   "mrr": 0.46689178876678883,
+   "precision@3": 0.25,
+   "outdated in top 8": 0.6
+  },
+  "tag: clause-ref": {
+   "n": 5,
+   "recall@1": 0.2,
+   "recall@3": 0.2,
+   "recall@5": 0.4,
+   "recall@8": 0.6,
+   "recall@12": 0.8,
+   "recall@20": 1.0,
+   "evidence recall@8": 0.6,
+   "mrr": 0.2972795625427204,
+   "precision@3": 0.06666666666666667
+  },
+  "tag: definition": {
+   "n": 9,
+   "recall@1": 0.1111111111111111,
+   "recall@3": 0.2222222222222222,
+   "recall@5": 0.3333333333333333,
+   "recall@8": 0.3333333333333333,
+   "recall@12": 0.6666666666666666,
+   "recall@20": 0.7777777777777778,
+   "evidence recall@8": 0.36363636363636365,
+   "mrr": 0.23494668911335578,
+   "precision@3": 0.1111111111111111,
+   "outdated in top 8": 1.0
+  },
+  "tag: faq": {
+   "n": 2,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "recall@12": 1.0,
+   "recall@20": 1.0,
+   "evidence recall@8": 1.0,
+   "mrr": 1.0,
+   "precision@3": 0.3333333333333333
+  },
+  "tag: multi": {
+   "n": 10,
+   "recall@1": 0.1,
+   "recall@3": 0.1,
+   "recall@5": 0.1,
+   "recall@8": 0.2,
+   "recall@12": 0.3,
+   "recall@20": 0.5,
+   "evidence recall@8": 0.4,
+   "mrr": 0.14060897435897438,
+   "precision@3": 0.16666666666666666,
+   "outdated in top 8": 1.0
+  },
+  "tag: number": {
+   "n": 55,
+   "recall@1": 0.4,
+   "recall@3": 0.6181818181818182,
+   "recall@5": 0.6363636363636364,
+   "recall@8": 0.7090909090909091,
+   "recall@12": 0.7272727272727273,
+   "recall@20": 0.8363636363636363,
+   "evidence recall@8": 0.6885245901639344,
+   "mrr": 0.522933849775955,
+   "precision@3": 0.2727272727272727,
+   "outdated in top 8": 1.0
+  },
+  "tag: short-form": {
+   "n": 3,
+   "recall@1": 0.3333333333333333,
+   "recall@3": 0.6666666666666666,
+   "recall@5": 0.6666666666666666,
+   "recall@8": 0.6666666666666666,
+   "recall@12": 0.6666666666666666,
+   "recall@20": 0.6666666666666666,
+   "evidence recall@8": 0.6666666666666666,
+   "mrr": 0.5,
+   "precision@3": 0.4444444444444444,
+   "outdated in top 8": 0.0
+  },
+  "tag: table": {
+   "n": 25,
+   "recall@1": 0.4,
+   "recall@3": 0.6,
+   "recall@5": 0.6,
+   "recall@8": 0.68,
+   "recall@12": 0.76,
+   "recall@20": 0.84,
+   "evidence recall@8": 0.6666666666666666,
+   "mrr": 0.5124935064935064,
+   "precision@3": 0.29333333333333333,
+   "outdated in top 8": 1.0
+  }
+ },
+ "seconds": {
+  "p50": 0.0001255429997399915,
+  "p95": 0.00020184800087008625
+ },
+ "top_score_median": {
+  "answerable": 9.049,
+  "unanswerable": 6.48285
+ },
+ "items": [
+  {
+   "id": "lab-allergen-barley",
+   "kind": "answerable",
+   "tags": [
+    "definition"
+   ],
+   "regulation": "labelling",
+   "found": [
+    4
+   ],
+   "rank": 4,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00039356599882012233,
+   "top": [
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 10.3166,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 10.294,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 10.0215,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      18,
+      18
+     ],
+     "clause": null,
+     "score": 8.4456,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 7.5821,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 7.2702,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      139,
+      139
+     ],
+     "clause": null,
+     "score": 7.2227,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      72,
+      72
+     ],
+     "clause": null,
+     "score": 7.1203,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-may-contain",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "labelling",
+   "found": [
+    6
+   ],
+   "rank": 6,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.0002505270022084005,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 12.5119,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 10.8503,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 7.5052,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 7.3359,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      51,
+      51
+     ],
+     "clause": null,
+     "score": 6.9737,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 6.8773,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 6.7831,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      95,
+      95
+     ],
+     "clause": null,
+     "score": 6.5203,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-rda-basis",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    20
+   ],
+   "rank": 20,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.000233161001233384,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 9.2316,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      94,
+      94
+     ],
+     "clause": null,
+     "score": 8.7984,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 8.699,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 8.578,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      29,
+      29
+     ],
+     "clause": null,
+     "score": 8.0341,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 7.9284,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 7.9249,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 7.2544,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-nutrients-list",
+   "kind": "answerable",
+   "tags": [
+    "multi"
+   ],
+   "regulation": "labelling",
+   "found": [
+    6,
+    3
+   ],
+   "rank": 6,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00014640499648521654,
+   "top": [
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 7.8254,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      33,
+      33
+     ],
+     "clause": null,
+     "score": 7.1551,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 7.0419,
+     "holds": [
+      1
+     ]
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 6.6259,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 6.5527,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 6.5414,
+     "holds": [
+      0,
+      1
+     ]
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      21,
+      21
+     ],
+     "clause": null,
+     "score": 6.4008,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 6.2728,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-nutrient-tolerance",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00016877099915291183,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 8.9919,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 8.8832,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 8.5776,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 8.4812,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 7.9323,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 7.7853,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      38,
+      38
+     ],
+     "clause": null,
+     "score": 7.5705,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      33,
+      33
+     ],
+     "clause": null,
+     "score": 7.4382,
+     "holds": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lab-protein-factor",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    8
+   ],
+   "rank": 8,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010175499846809544,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 6.3052,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 6.0916,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 6.0084,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.3845,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.0979,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      95,
+      95
+     ],
+     "clause": null,
+     "score": 5.0677,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      33,
+      33
+     ],
+     "clause": null,
+     "score": 4.8677,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 4.7137,
+     "holds": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lab-energy-factors",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00013617500007967465,
+   "top": [
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 11.792,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 11.0842,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      79,
+      79
+     ],
+     "clause": null,
+     "score": 10.8301,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 10.7338,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 10.296,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      28,
+      28
+     ],
+     "clause": null,
+     "score": 10.175,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      33,
+      33
+     ],
+     "clause": null,
+     "score": 9.8844,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 9.8115,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-veg-logo-size",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00016789000073913485,
+   "top": [
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 22.8469,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 21.2051,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 15.5256,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      37,
+      37
+     ],
+     "clause": null,
+     "score": 14.5383,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-6",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 10.8066,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 9.4163,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 9.3747,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 9.333,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-letter-height",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number",
+    "amendment"
+   ],
+   "regulation": "labelling",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00013075500100967474,
+   "top": [
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      37,
+      37
+     ],
+     "clause": null,
+     "score": 18.8301,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 16.3361,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 15.4895,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-6",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 14.9091,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 14.4612,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 13.0419,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-2",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 12.3179,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      21,
+      21
+     ],
+     "clause": null,
+     "score": 11.6409,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-brand-owner-licence",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "labelling",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00011630500011960976,
+   "top": [
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      35,
+      35
+     ],
+     "clause": null,
+     "score": 9.2285,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 9.2008,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 7.8075,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      15,
+      15
+     ],
+     "clause": null,
+     "score": 7.2061,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 6.7223,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.156,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 5.6185,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-5",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 5.577,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-date-format",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00013477299944497645,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 14.7521,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 13.8092,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      36,
+      36
+     ],
+     "clause": null,
+     "score": 11.1897,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 7.9013,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 7.1206,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 6.755,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      43,
+      43
+     ],
+     "clause": null,
+     "score": 6.1664,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-83",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 5.873,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-ecommerce",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "labelling",
+   "found": [
+    3
+   ],
+   "rank": 3,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00013824000052409247,
+   "top": [
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 8.8901,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 8.5354,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      29,
+      29
+     ],
+     "clause": null,
+     "score": 8.1742,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 7.7083,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 7.7051,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      28,
+      28
+     ],
+     "clause": null,
+     "score": 7.6616,
+     "holds": []
+    },
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 7.5207,
+     "holds": []
+    },
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 7.498,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-small-pack",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00014784800077904947,
+   "top": [
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      21,
+      21
+     ],
+     "clause": null,
+     "score": 9.1978,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      37,
+      37
+     ],
+     "clause": null,
+     "score": 8.2756,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 7.4595,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 6.8982,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 6.7345,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 6.2531,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 6.1081,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 6.0685,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-short-shelf-life",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00011822899978142232,
+   "top": [
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.2476,
+     "holds": []
+    },
+    {
+     "doc": "fortification-2018",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 5.4417,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      35,
+      35
+     ],
+     "clause": null,
+     "score": 5.4256,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 5.4202,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.3972,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 5.3677,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      54,
+      54
+     ],
+     "clause": null,
+     "score": 5.3517,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 5.2814,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-nutrition-exempt-single",
+   "kind": "answerable",
+   "tags": [
+    "amendment",
+    "multi"
+   ],
+   "regulation": "labelling",
+   "found": [
+    2,
+    13
+   ],
+   "rank": 13,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00012197600153740495,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 8.6491,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 8.308,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 7.5609,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      33,
+      33
+     ],
+     "clause": null,
+     "score": 6.7961,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 6.4972,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 5.8645,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      83,
+      83
+     ],
+     "clause": null,
+     "score": 5.8152,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.7941,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-milk-logo",
+   "kind": "answerable",
+   "tags": [
+    "amendment",
+    "table",
+    "number",
+    "multi"
+   ],
+   "regulation": "labelling",
+   "found": [
+    null,
+    2
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.0001504440006101504,
+   "top": [
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 14.7275,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-6",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 14.1651,
+     "holds": [
+      1
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 14.1577,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 12.6139,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 12.5025,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 11.9669,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 11.0555,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 10.6432,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-multigrain-bread",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number",
+    "amendment"
+   ],
+   "regulation": "labelling",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.0001357850014755968,
+   "top": [
+    {
+     "doc": "labelling-amd-3",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 14.5657,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      38,
+      38
+     ],
+     "clause": null,
+     "score": 14.3066,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      37,
+      37
+     ],
+     "clause": null,
+     "score": 10.9516,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 10.114,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      83,
+      83
+     ],
+     "clause": null,
+     "score": 9.921,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      41,
+      41
+     ],
+     "clause": null,
+     "score": 9.3345,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-3",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 9.1571,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      56,
+      56
+     ],
+     "clause": null,
+     "score": 9.0575,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "faq-lab-qr-code",
+   "kind": "answerable",
+   "tags": [
+    "faq"
+   ],
+   "regulation": "labelling",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00020184800087008625,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 11.6995,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 8.9034,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 5.6608,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.5137,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 4.8039,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      54,
+      54
+     ],
+     "clause": null,
+     "score": 4.796,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      28,
+      28
+     ],
+     "clause": null,
+     "score": 4.7568,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-5",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 4.6819,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "faq-lab-iodised-salt",
+   "kind": "answerable",
+   "tags": [
+    "faq"
+   ],
+   "regulation": "labelling",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00011614499817369506,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 11.8558,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 10.4211,
+     "holds": []
+    },
+    {
+     "doc": "fortification-2018",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 9.1488,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      41,
+      41
+     ],
+     "clause": null,
+     "score": 8.1333,
+     "holds": []
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 7.1932,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 6.8337,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-5",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 6.5692,
+     "holds": []
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.013,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-high-protein",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number",
+    "multi"
+   ],
+   "regulation": "claims",
+   "found": [
+    null,
+    6
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.0001296419977734331,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.8227,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 6.6614,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 5.6613,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 5.4951,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 5.1556,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 5.1091,
+     "holds": [
+      1
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 4.8371,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 4.6793,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-source-fibre",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "claims",
+   "found": [
+    3
+   ],
+   "rank": 3,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00014724799984833226,
+   "top": [
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      45,
+      45
+     ],
+     "clause": null,
+     "score": 11.5573,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      33,
+      33
+     ],
+     "clause": null,
+     "score": 11.3306,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 9.4418,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 8.97,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 8.4714,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 7.8312,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 7.7513,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 7.6976,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-low-sugar-drink",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "claims",
+   "found": [
+    6
+   ],
+   "rank": 6,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00014604499665438198,
+   "top": [
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 8.2617,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      27,
+      27
+     ],
+     "clause": null,
+     "score": 8.2425,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      122,
+      122
+     ],
+     "clause": null,
+     "score": 7.7333,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 7.6974,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 7.5892,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      28,
+      28
+     ],
+     "clause": null,
+     "score": 7.5628,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 7.4888,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      96,
+      96
+     ],
+     "clause": null,
+     "score": 7.4014,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-probiotic",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "claims",
+   "found": [
+    20
+   ],
+   "rank": 20,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012341999899945222,
+   "top": [
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 8.4291,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      63,
+      63
+     ],
+     "clause": null,
+     "score": 8.0943,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      82,
+      82
+     ],
+     "clause": null,
+     "score": 7.5711,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      76,
+      76
+     ],
+     "clause": null,
+     "score": 6.0568,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      28,
+      28
+     ],
+     "clause": null,
+     "score": 5.7201,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      213,
+      213
+     ],
+     "clause": null,
+     "score": 5.6662,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      64,
+      64
+     ],
+     "clause": null,
+     "score": 5.5202,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 5.1205,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-gluten-free",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "claims",
+   "found": [
+    5
+   ],
+   "rank": 5,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00021005400049034506,
+   "top": [
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 9.5174,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      37,
+      37
+     ],
+     "clause": null,
+     "score": 9.2246,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      65,
+      65
+     ],
+     "clause": null,
+     "score": 9.0701,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      46,
+      46
+     ],
+     "clause": null,
+     "score": 8.1658,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 7.7327,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 7.3076,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      71,
+      71
+     ],
+     "clause": null,
+     "score": 7.127,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      82,
+      82
+     ],
+     "clause": null,
+     "score": 7.0816,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-no-added-sugar",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "claims",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00011173600069014356,
+   "top": [
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      75,
+      75
+     ],
+     "clause": null,
+     "score": 5.2301,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 4.6945,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      40,
+      40
+     ],
+     "clause": null,
+     "score": 4.3298,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 4.3071,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 4.2985,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 4.2555,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      82,
+      82
+     ],
+     "clause": null,
+     "score": 4.1359,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 4.1332,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-reduced-comparison",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "claims",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.000167579000844853,
+   "top": [
+    {
+     "doc": "claims-2018",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 7.8911,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 7.8744,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-amd-51",
+     "pages": [
+      21,
+      21
+     ],
+     "clause": null,
+     "score": 6.2322,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 5.703,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 5.5291,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      27,
+      27
+     ],
+     "clause": null,
+     "score": 5.398,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 5.2782,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 5.2531,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-natural-brand-name",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "claims",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00014687700240756385,
+   "top": [
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 9.3731,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 8.6757,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 8.2769,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      31,
+      31
+     ],
+     "clause": null,
+     "score": 8.2646,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 7.8895,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 6.9896,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      21,
+      21
+     ],
+     "clause": null,
+     "score": 6.6856,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 6.668,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-doctor-recommended",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "claims",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00024408399985986762,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 4.8988,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      141,
+      141
+     ],
+     "clause": null,
+     "score": 4.2145,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      96,
+      96
+     ],
+     "clause": null,
+     "score": 4.1559,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 4.021,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 3.87,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 3.8333,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 3.7081,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 3.6364,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-approval-timeline",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "claims",
+   "found": [
+    3
+   ],
+   "rank": 3,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00024221999774454162,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 14.2138,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 14.2018,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 12.6535,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 10.9081,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 9.9597,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      153,
+      153
+     ],
+     "clause": null,
+     "score": 8.146,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-6",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 7.7605,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      79,
+      79
+     ],
+     "clause": null,
+     "score": 7.7603,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-fssai-logo-promotion",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "claims",
+   "found": [
+    8
+   ],
+   "rank": 8,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.0001263350022782106,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 7.1644,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      15,
+      15
+     ],
+     "clause": null,
+     "score": 7.1095,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 6.678,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.6312,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.2077,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 6.0303,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 5.6243,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 5.6013,
+     "holds": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-sattu-definition",
+   "kind": "answerable",
+   "tags": [
+    "definition"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.000159112001711037,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 7.1211,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.1111,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.4235,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      65,
+      65
+     ],
+     "clause": null,
+     "score": 4.17,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 4.1081,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-51",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 3.985,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 3.8223,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      43,
+      43
+     ],
+     "clause": null,
+     "score": 3.8216,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-sattu-moisture",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.0001281889999518171,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 7.5186,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.5836,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-51",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.3317,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      77,
+      77
+     ],
+     "clause": null,
+     "score": 3.824,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 3.4641,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 3.277,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 3.2504,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      71,
+      71
+     ],
+     "clause": null,
+     "score": 3.2193,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-sattu-protein",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00011141600043629296,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 9.3769,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-amd-51",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 5.2359,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 5.2099,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.1716,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 4.8114,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 4.7665,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.5746,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 4.5517,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-sattu-particle-size",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    6
+   ],
+   "rank": 6,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.000143749999551801,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 14.5176,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 8.0833,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 7.1818,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 6.5581,
+     "holds": []
+    },
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.1991,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      79,
+      79
+     ],
+     "clause": null,
+     "score": 6.1809,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 5.92,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.6172,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-besan-vs-sattu",
+   "kind": "answerable",
+   "tags": [
+    "definition",
+    "multi",
+    "table"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    10,
+    1
+   ],
+   "rank": 10,
+   "outdated": 8,
+   "has_outdated": true,
+   "relevant_top3": 1,
+   "seconds": 0.00010747700071078725,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 7.1211,
+     "holds": [
+      1
+     ]
+    },
+    {
+     "doc": "fpsfa-amd-51",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 6.0899,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 5.6975,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 5.0043,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 4.9516,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 4.8215,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 4.7412,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      72,
+      72
+     ],
+     "clause": null,
+     "score": 4.4454,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-sattu-food-category",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "fpsfa",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.0001189600006910041,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-12",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 7.7892,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.8551,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 5.6315,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 5.4156,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-20",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.261,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      31,
+      31
+     ],
+     "clause": null,
+     "score": 4.8904,
+     "holds": []
+    },
+    {
+     "doc": "fortification-2018",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 4.8599,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      58,
+      58
+     ],
+     "clause": null,
+     "score": 4.7948,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-proprietary-definition",
+   "kind": "answerable",
+   "tags": [
+    "definition"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00013240799671621062,
+   "top": [
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      63,
+      63
+     ],
+     "clause": null,
+     "score": 7.9844,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 7.0997,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 6.3171,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      15,
+      15
+     ],
+     "clause": null,
+     "score": 5.6796,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 5.4527,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      65,
+      65
+     ],
+     "clause": null,
+     "score": 5.1998,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-83",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 5.1798,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      131,
+      131
+     ],
+     "clause": null,
+     "score": 5.0601,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-proprietary-vitamins",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00011899099990841933,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-12",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 7.5031,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-amd-20",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.299,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 6.058,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 5.5074,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 5.4987,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 5.4877,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.2884,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      40,
+      40
+     ],
+     "clause": null,
+     "score": 5.007,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-proprietary-health-claims",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "fpsfa",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00011020200327038765,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-12",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 9.049,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 8.0939,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      76,
+      76
+     ],
+     "clause": null,
+     "score": 7.9326,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 7.595,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 7.356,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-20",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 7.1039,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 7.007,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-12",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.7815,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-multigrain-atta",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.0001136089995270595,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      81,
+      81
+     ],
+     "clause": null,
+     "score": 11.3623,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-amd-3",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 10.9509,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      38,
+      38
+     ],
+     "clause": null,
+     "score": 10.6946,
+     "holds": []
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 7.5781,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      70,
+      70
+     ],
+     "clause": null,
+     "score": 7.2815,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 7.0635,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.5923,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 6.2869,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-batter-microbiology",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.0001523179998912383,
+   "top": [
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      58,
+      58
+     ],
+     "clause": null,
+     "score": 17.0619,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      59,
+      59
+     ],
+     "clause": null,
+     "score": 12.8819,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      21,
+      21
+     ],
+     "clause": null,
+     "score": 7.0474,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      72,
+      72
+     ],
+     "clause": null,
+     "score": 6.5425,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 6.0423,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      29,
+      29
+     ],
+     "clause": null,
+     "score": 5.8446,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-83",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 5.8222,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      62,
+      62
+     ],
+     "clause": null,
+     "score": 5.7698,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fpsfa-frk-in-force",
+   "kind": "answerable",
+   "tags": [
+    "amendment",
+    "clause-ref",
+    "number"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    7
+   ],
+   "rank": 7,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00014552399807143956,
+   "top": [
+    {
+     "doc": "fpsfa-amd-83",
+     "pages": [
+      27,
+      27
+     ],
+     "clause": null,
+     "score": 12.4906,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      25,
+      25
+     ],
+     "clause": null,
+     "score": 12.2758,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 12.2018,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      21,
+      21
+     ],
+     "clause": null,
+     "score": 11.8272,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-83",
+     "pages": [
+      28,
+      28
+     ],
+     "clause": null,
+     "score": 11.6979,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-83",
+     "pages": [
+      29,
+      29
+     ],
+     "clause": null,
+     "score": 11.114,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-83",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 9.8928,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 7.2333,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "pack-newspaper",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "packaging",
+   "found": [
+    14
+   ],
+   "rank": 14,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00014921099864295684,
+   "top": [
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      46,
+      46
+     ],
+     "clause": null,
+     "score": 4.5443,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      84,
+      84
+     ],
+     "clause": null,
+     "score": 4.5418,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      88,
+      88
+     ],
+     "clause": null,
+     "score": 3.8506,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 3.7305,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      18,
+      18
+     ],
+     "clause": null,
+     "score": 3.6379,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      63,
+      63
+     ],
+     "clause": null,
+     "score": 3.6268,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 3.5216,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      86,
+      86
+     ],
+     "clause": null,
+     "score": 3.4597,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "pack-overall-migration",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "packaging",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00012914100079797208,
+   "top": [
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 15.1892,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 13.7067,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 10.0367,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 9.2217,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 7.5452,
+     "holds": []
+    },
+    {
+     "doc": "packaging-amd-2",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 5.3081,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 5.0703,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.016,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "pack-conformity-certificate",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "packaging",
+   "found": [
+    5
+   ],
+   "rank": 5,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012640499699045904,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 7.3652,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 7.1852,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 7.168,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 6.5824,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 6.4161,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.2495,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      49,
+      49
+     ],
+     "clause": null,
+     "score": 6.165,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 6.1143,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "pack-cereal-materials",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "multi"
+   ],
+   "regulation": "packaging",
+   "found": [
+    null,
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010906000170507468,
+   "top": [
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 8.3457,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      188,
+      188
+     ],
+     "clause": null,
+     "score": 6.4314,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.1351,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      28,
+      28
+     ],
+     "clause": null,
+     "score": 6.0983,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      49,
+      49
+     ],
+     "clause": null,
+     "score": 5.9663,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 5.6905,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      189,
+      189
+     ],
+     "clause": null,
+     "score": 5.6585,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 5.5748,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "pack-recycled-pet",
+   "kind": "answerable",
+   "tags": [
+    "amendment"
+   ],
+   "regulation": "packaging",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": 1,
+   "has_outdated": true,
+   "relevant_top3": 1,
+   "seconds": 9.315799979958683e-05,
+   "top": [
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 7.9802,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 7.2121,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.121,
+     "holds": []
+    },
+    {
+     "doc": "packaging-amd-3",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 5.8852,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 4.7625,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.6041,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 4.1441,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 3.8164,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "pack-pan-masala",
+   "kind": "answerable",
+   "tags": [
+    "amendment",
+    "table"
+   ],
+   "regulation": "packaging",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00011703600102919154,
+   "top": [
+    {
+     "doc": "packaging-amd-4",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 12.2507,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 7.9287,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      134,
+      134
+     ],
+     "clause": null,
+     "score": 7.6362,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 7.313,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.9412,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-5",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 6.5864,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      43,
+      43
+     ],
+     "clause": null,
+     "score": 6.5553,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      15,
+      15
+     ],
+     "clause": null,
+     "score": 6.4438,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lic-validity",
+   "kind": "answerable",
+   "tags": [
+    "amendment"
+   ],
+   "regulation": "licensing",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": true,
+   "relevant_top3": 0,
+   "seconds": 0.0001033689986797981,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 8.3365,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 7.645,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      31,
+      31
+     ],
+     "clause": null,
+     "score": 6.4635,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 5.7298,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      95,
+      95
+     ],
+     "clause": null,
+     "score": 5.7179,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      43,
+      43
+     ],
+     "clause": null,
+     "score": 5.4879,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 5.0928,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 4.6932,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lic-closure",
+   "kind": "answerable",
+   "tags": [
+    "amendment",
+    "number"
+   ],
+   "regulation": "licensing",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00019226899894420058,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 9.3183,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 8.349,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 7.9416,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 7.8739,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 7.6535,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 7.1398,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 7.0642,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      21,
+      21
+     ],
+     "clause": null,
+     "score": 6.9921,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lic-petty-definition",
+   "kind": "answerable",
+   "tags": [
+    "amendment",
+    "number",
+    "multi",
+    "definition"
+   ],
+   "regulation": "licensing",
+   "found": [
+    16,
+    16
+   ],
+   "rank": 16,
+   "outdated": 5,
+   "has_outdated": true,
+   "relevant_top3": 0,
+   "seconds": 0.00018072499733534642,
+   "top": [
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 11.3777,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 9.7554,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 9.4112,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 8.7415,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 8.704,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 8.2465,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 7.8302,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 7.5657,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lic-registration-days",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "licensing",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00012861999857705086,
+   "top": [
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 16.9573,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 16.3088,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 11.6915,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 11.5281,
+     "holds": []
+    },
+    {
+     "doc": "licensing-amd-4",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 11.3103,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 10.9645,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 9.9752,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 9.7924,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lic-commence-60-days",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "licensing",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012340999819571152,
+   "top": [
+    {
+     "doc": "act-2006",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 13.8409,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 10.3257,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 8.5195,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      31,
+      31
+     ],
+     "clause": null,
+     "score": 7.2548,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 6.8218,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 6.4263,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 6.4259,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 6.4112,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lic-daily-records",
+   "kind": "answerable",
+   "tags": [
+    "amendment"
+   ],
+   "regulation": "licensing",
+   "found": [
+    18
+   ],
+   "rank": 18,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00013065399980405346,
+   "top": [
+    {
+     "doc": "act-2006",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 11.1652,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 8.0962,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 7.27,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 7.0254,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      29,
+      29
+     ],
+     "clause": null,
+     "score": 6.9398,
+     "holds": []
+    },
+    {
+     "doc": "organic-compendium",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 6.7,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 6.2162,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 6.0876,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lic-fifo-retailers",
+   "kind": "answerable",
+   "tags": [
+    "amendment"
+   ],
+   "regulation": "licensing",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00011873999756062403,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      97,
+      97
+     ],
+     "clause": null,
+     "score": 17.265,
+     "holds": []
+    },
+    {
+     "doc": "licensing-amd-5",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 16.2723,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 16.0199,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      28,
+      28
+     ],
+     "clause": null,
+     "score": 13.8936,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      52,
+      52
+     ],
+     "clause": null,
+     "score": 12.3674,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 10.0399,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      213,
+      213
+     ],
+     "clause": null,
+     "score": 9.9593,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      68,
+      68
+     ],
+     "clause": null,
+     "score": 8.7868,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lic-street-vendors",
+   "kind": "answerable",
+   "tags": [
+    "amendment"
+   ],
+   "regulation": "licensing",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00012664600217249244,
+   "top": [
+    {
+     "doc": "licensing-amd-4",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 18.0798,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 10.5132,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 9.0751,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 9.0545,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 8.7153,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      27,
+      27
+     ],
+     "clause": null,
+     "score": 8.3669,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 8.1812,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 8.0535,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "lab-restaurant-calories",
+   "kind": "answerable",
+   "tags": [
+    "clause-ref",
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    19
+   ],
+   "rank": 19,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012730700109386817,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 12.8186,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 10.7476,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 7.7818,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 7.1712,
+     "holds": []
+    },
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 7.1126,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      93,
+      93
+     ],
+     "clause": null,
+     "score": 6.7793,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.6396,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-6",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.49,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "claims-schedule-ii-synonyms",
+   "kind": "answerable",
+   "tags": [
+    "clause-ref",
+    "table"
+   ],
+   "regulation": "claims",
+   "found": [
+    11
+   ],
+   "rank": 11,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012449099813238718,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 10.5695,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-2",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 9.9722,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      29,
+      29
+     ],
+     "clause": null,
+     "score": 9.6562,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-1",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 9.4989,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 8.6296,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 8.4382,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 8.147,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 7.8177,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "cont-ochratoxin-wheat",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number",
+    "amendment"
+   ],
+   "regulation": "contaminants",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": 2,
+   "has_outdated": true,
+   "relevant_top3": 1,
+   "seconds": 0.00014077399828238413,
+   "top": [
+    {
+     "doc": "contaminants-amd-16",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 7.6152,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "contaminants-2011",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 7.4211,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      72,
+      72
+     ],
+     "clause": null,
+     "score": 4.7624,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      18,
+      18
+     ],
+     "clause": null,
+     "score": 4.7443,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 4.3079,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      37,
+      37
+     ],
+     "clause": null,
+     "score": 3.9859,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      37,
+      37
+     ],
+     "clause": null,
+     "score": 3.5886,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 3.4756,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "cont-don-wheat",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number",
+    "amendment"
+   ],
+   "regulation": "contaminants",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.0001284300014958717,
+   "top": [
+    {
+     "doc": "contaminants-amd-16",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 5.4976,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 4.8582,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      73,
+      73
+     ],
+     "clause": null,
+     "score": 4.2396,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 3.4756,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 3.4607,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 3.4218,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 3.3699,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 3.277,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "cont-pulse-flours",
+   "kind": "answerable",
+   "tags": [
+    "amendment",
+    "multi",
+    "number"
+   ],
+   "regulation": "contaminants",
+   "found": [
+    1,
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00013342999955057167,
+   "top": [
+    {
+     "doc": "contaminants-amd-17",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 10.2185,
+     "holds": [
+      0,
+      1
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      37,
+      37
+     ],
+     "clause": null,
+     "score": 7.1512,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      56,
+      56
+     ],
+     "clause": null,
+     "score": 7.0097,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 6.8323,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 6.7472,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 6.6803,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 6.2747,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      72,
+      72
+     ],
+     "clause": null,
+     "score": 6.1934,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "cont-veterinary-drugs",
+   "kind": "answerable",
+   "tags": [
+    "number",
+    "amendment"
+   ],
+   "regulation": "contaminants",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.0001255429997399915,
+   "top": [
+    {
+     "doc": "contaminants-amd-16",
+     "pages": [
+      18,
+      18
+     ],
+     "clause": null,
+     "score": 13.8654,
+     "holds": []
+    },
+    {
+     "doc": "contaminants-amd-16",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 10.3493,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "contaminants-2011",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 9.6178,
+     "holds": []
+    },
+    {
+     "doc": "contaminants-2011",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 8.2313,
+     "holds": []
+    },
+    {
+     "doc": "contaminants-2011",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 7.3444,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      43,
+      43
+     ],
+     "clause": null,
+     "score": 6.6694,
+     "holds": []
+    },
+    {
+     "doc": "contaminants-2011",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 6.3604,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 6.0609,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "act-misbranded-penalty",
+   "kind": "answerable",
+   "tags": [
+    "clause-ref",
+    "number"
+   ],
+   "regulation": "act",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00010914100130321458,
+   "top": [
+    {
+     "doc": "act-2006",
+     "pages": [
+      45,
+      45
+     ],
+     "clause": null,
+     "score": 10.5972,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      44,
+      44
+     ],
+     "clause": null,
+     "score": 8.6791,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      49,
+      49
+     ],
+     "clause": null,
+     "score": 7.3392,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      64,
+      64
+     ],
+     "clause": null,
+     "score": 6.2829,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      46,
+      46
+     ],
+     "clause": null,
+     "score": 5.8176,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.4214,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 5.3084,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.2785,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "act-misleading-ad-penalty",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "act",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00012879000132670626,
+   "top": [
+    {
+     "doc": "act-2006",
+     "pages": [
+      45,
+      45
+     ],
+     "clause": null,
+     "score": 9.1966,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 6.4616,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 6.3759,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      25,
+      25
+     ],
+     "clause": null,
+     "score": 6.0855,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 4.5332,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      44,
+      44
+     ],
+     "clause": null,
+     "score": 4.3419,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      46,
+      46
+     ],
+     "clause": null,
+     "score": 4.2264,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 4.1539,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "act-no-licence",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "act",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00011497200102894567,
+   "top": [
+    {
+     "doc": "act-2006",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 6.8854,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 5.8001,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      27,
+      27
+     ],
+     "clause": null,
+     "score": 5.7983,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 5.731,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 5.6867,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 5.286,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.2614,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 5.1161,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "act-sec31-exemption",
+   "kind": "answerable",
+   "tags": [
+    "clause-ref"
+   ],
+   "regulation": "act",
+   "found": [
+    5
+   ],
+   "rank": 5,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012459199933800846,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 11.0183,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 9.9134,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 8.5005,
+     "holds": []
+    },
+    {
+     "doc": "licensing-amd-4",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 8.0719,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 7.7558,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 7.5599,
+     "holds": []
+    },
+    {
+     "doc": "licensing-amd-5",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 7.4982,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 7.4615,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "act-residual-penalty",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "act",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00011383000310161151,
+   "top": [
+    {
+     "doc": "act-2006",
+     "pages": [
+      45,
+      45
+     ],
+     "clause": null,
+     "score": 11.9352,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      46,
+      46
+     ],
+     "clause": null,
+     "score": 10.1773,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 9.471,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      64,
+      64
+     ],
+     "clause": null,
+     "score": 9.4078,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      44,
+      44
+     ],
+     "clause": null,
+     "score": 9.1809,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      49,
+      49
+     ],
+     "clause": null,
+     "score": 8.7745,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 7.3588,
+     "holds": []
+    },
+    {
+     "doc": "licensing-amd-4",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 7.1858,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "act-food-business",
+   "kind": "answerable",
+   "tags": [
+    "definition"
+   ],
+   "regulation": "act",
+   "found": [
+    11
+   ],
+   "rank": 11,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00011687699952744879,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.5609,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 6.3068,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.1308,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      25,
+      25
+     ],
+     "clause": null,
+     "score": 6.0926,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      45,
+      45
+     ],
+     "clause": null,
+     "score": 5.969,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      55,
+      55
+     ],
+     "clause": null,
+     "score": 5.9416,
+     "holds": []
+    },
+    {
+     "doc": "licensing-amd-4",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.9227,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 5.7913,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "nutra-label-words",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "nutra",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.0001108940014091786,
+   "top": [
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 9.1186,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 8.0323,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      77,
+      77
+     ],
+     "clause": null,
+     "score": 7.3573,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 6.3898,
+     "holds": []
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 6.1941,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      25,
+      25
+     ],
+     "clause": null,
+     "score": 6.1097,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      41,
+      41
+     ],
+     "clause": null,
+     "score": 6.0063,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 5.9173,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "nutra-claim-minimum",
+   "kind": "answerable",
+   "tags": [
+    "number"
+   ],
+   "regulation": "nutra",
+   "found": [
+    9
+   ],
+   "rank": 9,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012054299804731272,
+   "top": [
+    {
+     "doc": "claims-2018",
+     "pages": [
+      29,
+      29
+     ],
+     "clause": null,
+     "score": 14.1294,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 13.437,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 12.3081,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      75,
+      75
+     ],
+     "clause": null,
+     "score": 11.9733,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 11.9273,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      21,
+      21
+     ],
+     "clause": null,
+     "score": 11.5414,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 11.4558,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 10.9738,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "nutra-cure-claims",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "nutra",
+   "found": [
+    3
+   ],
+   "rank": 3,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.0001781999999366235,
+   "top": [
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      76,
+      76
+     ],
+     "clause": null,
+     "score": 6.2211,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 5.5908,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 5.3496,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 5.2914,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 5.156,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 5.0254,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      77,
+      77
+     ],
+     "clause": null,
+     "score": 4.9168,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 4.5235,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fort-atta-iron",
+   "kind": "answerable",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "fortification",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00011454199920990504,
+   "top": [
+    {
+     "doc": "fortification-2018",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 11.6606,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 11.6243,
+     "holds": []
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 11.2873,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 8.7735,
+     "holds": []
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 8.7306,
+     "holds": []
+    },
+    {
+     "doc": "fortification-2018",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 8.2399,
+     "holds": []
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 8.1476,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      70,
+      70
+     ],
+     "clause": null,
+     "score": 7.3496,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "fort-label",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "fortification",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00011420100054237992,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 7.9019,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 5.5993,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 5.0487,
+     "holds": []
+    },
+    {
+     "doc": "fortification-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 4.6022,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      41,
+      41
+     ],
+     "clause": null,
+     "score": 4.525,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 4.4561,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 4.3197,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 4.2931,
+     "holds": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "org-small-producer",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "organic",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00013696599853574298,
+   "top": [
+    {
+     "doc": "organic-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 13.8427,
+     "holds": []
+    },
+    {
+     "doc": "organic-compendium",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 12.8144,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "organic-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 8.7147,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      25,
+      25
+     ],
+     "clause": null,
+     "score": 7.6256,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      27,
+      27
+     ],
+     "clause": null,
+     "score": 5.9376,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 5.7808,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.6377,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      42,
+      42
+     ],
+     "clause": null,
+     "score": 5.4248,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "vegan-definition",
+   "kind": "answerable",
+   "tags": [
+    "definition"
+   ],
+   "regulation": "vegan",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.0001162350017693825,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      95,
+      95
+     ],
+     "clause": null,
+     "score": 9.5566,
+     "holds": []
+    },
+    {
+     "doc": "vegan-2022",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 9.2516,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      96,
+      96
+     ],
+     "clause": null,
+     "score": 8.8707,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 6.246,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 6.0086,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch1",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 5.9931,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 5.4629,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.4483,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "vegan-logo-amendment",
+   "kind": "answerable",
+   "tags": [
+    "amendment",
+    "number"
+   ],
+   "regulation": "vegan",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00010714700329117477,
+   "top": [
+    {
+     "doc": "vegan-amd-1",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 10.1038,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "vegan-2022",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 7.7811,
+     "holds": []
+    },
+    {
+     "doc": "vegan-2022",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 7.7043,
+     "holds": []
+    },
+    {
+     "doc": "vegan-amd-1",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 6.471,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      18,
+      18
+     ],
+     "clause": null,
+     "score": 6.2644,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      15,
+      15
+     ],
+     "clause": null,
+     "score": 5.9004,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 5.6893,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 4.7087,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "prohib-carbide",
+   "kind": "answerable",
+   "tags": [],
+   "regulation": "prohibition",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.0001238410004589241,
+   "top": [
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 9.0865,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 4.1812,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      98,
+      98
+     ],
+     "clause": null,
+     "score": 4.1409,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      97,
+      97
+     ],
+     "clause": null,
+     "score": 4.1281,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 3.9297,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      96,
+      96
+     ],
+     "clause": null,
+     "score": 3.821,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      95,
+      95
+     ],
+     "clause": null,
+     "score": 3.636,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 3.4255,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-claims-high-protein",
+   "kind": "hinglish",
+   "tags": [
+    "table",
+    "number",
+    "multi"
+   ],
+   "regulation": "claims",
+   "found": [
+    13,
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00015120500029297546,
+   "top": [
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 6.334,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      18,
+      18
+     ],
+     "clause": null,
+     "score": 6.1258,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 5.6043,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 5.2313,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 5.0893,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 4.9822,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 4.5302,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 4.4927,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-lab-allergen-barley",
+   "kind": "hinglish",
+   "tags": [
+    "definition"
+   ],
+   "regulation": "labelling",
+   "found": [
+    9
+   ],
+   "rank": 9,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00015077500211191364,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 6.5247,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      72,
+      72
+     ],
+     "clause": null,
+     "score": 6.5099,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 6.2018,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 5.9271,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 5.748,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 5.0893,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 4.9822,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 4.7377,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-fpsfa-sattu-moisture",
+   "kind": "hinglish",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00012657600018428639,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 7.5186,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.5836,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-51",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.3317,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      77,
+      77
+     ],
+     "clause": null,
+     "score": 3.824,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      71,
+      71
+     ],
+     "clause": null,
+     "score": 3.2193,
+     "holds": []
+    },
+    {
+     "doc": "nutra-amd-1",
+     "pages": [
+      76,
+      76
+     ],
+     "clause": null,
+     "score": 2.9892,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      95,
+      95
+     ],
+     "clause": null,
+     "score": 2.8604,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      43,
+      43
+     ],
+     "clause": null,
+     "score": 2.846,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-fpsfa-sattu-protein",
+   "kind": "hinglish",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    3
+   ],
+   "rank": 3,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00014893100160406902,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      44,
+      44
+     ],
+     "clause": null,
+     "score": 7.6982,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      45,
+      45
+     ],
+     "clause": null,
+     "score": 7.0098,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 5.2313,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      127,
+      127
+     ],
+     "clause": null,
+     "score": 4.4865,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      125,
+      125
+     ],
+     "clause": null,
+     "score": 4.2436,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 3.502,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-83",
+     "pages": [
+      41,
+      41
+     ],
+     "clause": null,
+     "score": 3.4319,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-51",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 3.4081,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-lab-veg-logo-size",
+   "kind": "hinglish",
+   "tags": [
+    "table",
+    "number",
+    "short-form"
+   ],
+   "regulation": "labelling",
+   "found": [
+    2
+   ],
+   "rank": 2,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00012285800039535388,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 10.4439,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 9.7571,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 8.9491,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 8.1302,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 5.5339,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      38,
+      38
+     ],
+     "clause": null,
+     "score": 5.122,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 5.043,
+     "holds": []
+    },
+    {
+     "doc": "organic-compendium",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 5.0306,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-lab-date-format",
+   "kind": "hinglish",
+   "tags": [
+    "number",
+    "short-form"
+   ],
+   "regulation": "labelling",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00012364900248940103,
+   "top": [
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 11.0115,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 10.4779,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      36,
+      36
+     ],
+     "clause": null,
+     "score": 8.7428,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 8.2033,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      38,
+      38
+     ],
+     "clause": null,
+     "score": 6.3954,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 5.7052,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-2",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.275,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      100,
+      100
+     ],
+     "clause": null,
+     "score": 5.0299,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-lab-ecommerce",
+   "kind": "hinglish",
+   "tags": [],
+   "regulation": "labelling",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010856900189537555,
+   "top": [
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.3564,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      35,
+      35
+     ],
+     "clause": null,
+     "score": 3.7802,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 3.5519,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 3.4236,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      25,
+      25
+     ],
+     "clause": null,
+     "score": 3.4154,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 3.399,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 3.3375,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 3.2638,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-lab-small-pack",
+   "kind": "hinglish",
+   "tags": [
+    "number"
+   ],
+   "regulation": "labelling",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00011295799777144566,
+   "top": [
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 4.9463,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.3564,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-amd-51",
+     "pages": [
+      23,
+      23
+     ],
+     "clause": null,
+     "score": 4.0011,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      49,
+      49
+     ],
+     "clause": null,
+     "score": 3.99,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      35,
+      35
+     ],
+     "clause": null,
+     "score": 3.7802,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      75,
+      75
+     ],
+     "clause": null,
+     "score": 3.7233,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      66,
+      66
+     ],
+     "clause": null,
+     "score": 3.5466,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 3.4236,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-claims-low-sugar-drink",
+   "kind": "hinglish",
+   "tags": [
+    "table",
+    "number"
+   ],
+   "regulation": "claims",
+   "found": [
+    14
+   ],
+   "rank": 14,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.0001248320004378911,
+   "top": [
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      134,
+      134
+     ],
+     "clause": null,
+     "score": 6.7882,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 6.1838,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      59,
+      59
+     ],
+     "clause": null,
+     "score": 6.0721,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      122,
+      122
+     ],
+     "clause": null,
+     "score": 6.0179,
+     "holds": []
+    },
+    {
+     "doc": "contaminants-2011",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.7433,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      62,
+      62
+     ],
+     "clause": null,
+     "score": 5.7145,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 5.6816,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      61,
+      61
+     ],
+     "clause": null,
+     "score": 5.6418,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-claims-doctor-recommended",
+   "kind": "hinglish",
+   "tags": [],
+   "regulation": "claims",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 9.404000229551457e-05,
+   "top": [
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 4.0057,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 3.6378,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 3.553,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      82,
+      82
+     ],
+     "clause": null,
+     "score": 3.5295,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 3.399,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 3.3375,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 3.2638,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      81,
+      81
+     ],
+     "clause": null,
+     "score": 3.263,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-claims-natural-brand-name",
+   "kind": "hinglish",
+   "tags": [
+    "number"
+   ],
+   "regulation": "claims",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 2,
+   "seconds": 0.00013239699910627678,
+   "top": [
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 6.9663,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 6.6704,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 5.5323,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 5.3939,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 5.0893,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 4.9822,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      31,
+      31
+     ],
+     "clause": null,
+     "score": 4.6784,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 4.4885,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-fpsfa-proprietary-definition",
+   "kind": "hinglish",
+   "tags": [
+    "definition"
+   ],
+   "regulation": "fpsfa",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012250800136826,
+   "top": [
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      39,
+      39
+     ],
+     "clause": null,
+     "score": 5.474,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      333,
+      333
+     ],
+     "clause": null,
+     "score": 4.3436,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      133,
+      133
+     ],
+     "clause": null,
+     "score": 4.334,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      131,
+      131
+     ],
+     "clause": null,
+     "score": 4.2472,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 4.124,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      168,
+      168
+     ],
+     "clause": null,
+     "score": 4.0487,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      43,
+      43
+     ],
+     "clause": null,
+     "score": 3.9966,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      343,
+      343
+     ],
+     "clause": null,
+     "score": 3.9135,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-pack-newspaper",
+   "kind": "hinglish",
+   "tags": [],
+   "regulation": "packaging",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00011959199764532968,
+   "top": [
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      59,
+      59
+     ],
+     "clause": null,
+     "score": 3.7858,
+     "holds": []
+    },
+    {
+     "doc": "nutra-amd-1",
+     "pages": [
+      107,
+      107
+     ],
+     "clause": null,
+     "score": 3.7158,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      112,
+      112
+     ],
+     "clause": null,
+     "score": 3.4602,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 3.087,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 3.0807,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 3.0461,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 2.9957,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 2.9792,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-lic-validity",
+   "kind": "hinglish",
+   "tags": [
+    "amendment",
+    "short-form"
+   ],
+   "regulation": "licensing",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": true,
+   "relevant_top3": 0,
+   "seconds": 0.0001370069985568989,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 4.3183,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.2492,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      31,
+      31
+     ],
+     "clause": null,
+     "score": 4.1168,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 3.959,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      25,
+      25
+     ],
+     "clause": null,
+     "score": 3.6837,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 3.6318,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 3.6215,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      35,
+      35
+     ],
+     "clause": null,
+     "score": 3.6056,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-lic-commence-60-days",
+   "kind": "hinglish",
+   "tags": [
+    "number"
+   ],
+   "regulation": "licensing",
+   "found": [
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00011660500240395777,
+   "top": [
+    {
+     "doc": "act-2006",
+     "pages": [
+      30,
+      30
+     ],
+     "clause": null,
+     "score": 6.5233,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      31,
+      31
+     ],
+     "clause": null,
+     "score": 5.8137,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.5388,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 4.6965,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 4.5139,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      27,
+      27
+     ],
+     "clause": null,
+     "score": 4.2824,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 4.1244,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      62,
+      62
+     ],
+     "clause": null,
+     "score": 3.9786,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-act-no-licence",
+   "kind": "hinglish",
+   "tags": [
+    "number"
+   ],
+   "regulation": "act",
+   "found": [
+    16
+   ],
+   "rank": 16,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.0001254029994015582,
+   "top": [
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      112,
+      112
+     ],
+     "clause": null,
+     "score": 4.8209,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      103,
+      103
+     ],
+     "clause": null,
+     "score": 4.7587,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      107,
+      107
+     ],
+     "clause": null,
+     "score": 4.7282,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.2492,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      59,
+      59
+     ],
+     "clause": null,
+     "score": 4.1676,
+     "holds": []
+    },
+    {
+     "doc": "nutra-amd-1",
+     "pages": [
+      100,
+      100
+     ],
+     "clause": null,
+     "score": 4.1676,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      31,
+      31
+     ],
+     "clause": null,
+     "score": 4.1168,
+     "holds": []
+    },
+    {
+     "doc": "nutra-amd-1",
+     "pages": [
+      107,
+      107
+     ],
+     "clause": null,
+     "score": 4.0906,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-act-misleading-ad-penalty",
+   "kind": "hinglish",
+   "tags": [
+    "number"
+   ],
+   "regulation": "act",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00013236800077720545,
+   "top": [
+    {
+     "doc": "act-2006",
+     "pages": [
+      45,
+      45
+     ],
+     "clause": null,
+     "score": 6.114,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      44,
+      44
+     ],
+     "clause": null,
+     "score": 3.9533,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      46,
+      46
+     ],
+     "clause": null,
+     "score": 3.9512,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      64,
+      64
+     ],
+     "clause": null,
+     "score": 3.8745,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 3.399,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 3.3375,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      25,
+      25
+     ],
+     "clause": null,
+     "score": 3.3349,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 3.2638,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-cont-pulse-flours",
+   "kind": "hinglish",
+   "tags": [
+    "amendment",
+    "multi",
+    "number"
+   ],
+   "regulation": "contaminants",
+   "found": [
+    null,
+    null
+   ],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00015955299750203267,
+   "top": [
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 7.6902,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      76,
+      76
+     ],
+     "clause": null,
+     "score": 7.2348,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 6.798,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 6.6751,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 6.5275,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 6.4703,
+     "holds": []
+    },
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 6.3527,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 6.0962,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-prohib-carbide",
+   "kind": "hinglish",
+   "tags": [],
+   "regulation": "prohibition",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00011108499893452972,
+   "top": [
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 5.116,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      88,
+      88
+     ],
+     "clause": null,
+     "score": 4.4979,
+     "holds": []
+    },
+    {
+     "doc": "nutra-amd-1",
+     "pages": [
+      89,
+      89
+     ],
+     "clause": null,
+     "score": 4.2087,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      103,
+      103
+     ],
+     "clause": null,
+     "score": 4.1379,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 4.0441,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      44,
+      44
+     ],
+     "clause": null,
+     "score": 3.174,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      45,
+      45
+     ],
+     "clause": null,
+     "score": 2.8902,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      127,
+      127
+     ],
+     "clause": null,
+     "score": 2.2433,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "hi-nutra-cure-claims",
+   "kind": "hinglish",
+   "tags": [],
+   "regulation": "nutra",
+   "found": [
+    1
+   ],
+   "rank": 1,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 1,
+   "seconds": 0.00014240800010156818,
+   "top": [
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 5.3496,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 5.0893,
+     "holds": []
+    },
+    {
+     "doc": "packaging-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 4.9822,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      77,
+      77
+     ],
+     "clause": null,
+     "score": 4.9168,
+     "holds": [
+      0
+     ]
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 4.4885,
+     "holds": []
+    },
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      18,
+      18
+     ],
+     "clause": null,
+     "score": 4.326,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      48,
+      48
+     ],
+     "clause": null,
+     "score": 4.3187,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      75,
+      75
+     ],
+     "clause": null,
+     "score": 4.2812,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-gst",
+   "kind": "unanswerable",
+   "tags": [
+    "off-topic"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.0001209740003105253,
+   "top": [
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 4.124,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 3.277,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 3.2504,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 3.1086,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 2.8641,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 2.689,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      27,
+      27
+     ],
+     "clause": null,
+     "score": 2.6562,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      57,
+      57
+     ],
+     "clause": null,
+     "score": 2.599,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-trademark",
+   "kind": "unanswerable",
+   "tags": [
+    "off-topic"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012667600094573572,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 10.1818,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 9.2836,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 6.3469,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 6.3313,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 5.8646,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      95,
+      95
+     ],
+     "clause": null,
+     "score": 5.7772,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.5136,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 5.0487,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-income-tax",
+   "kind": "unanswerable",
+   "tags": [
+    "off-topic"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010638499952619895,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 4.7253,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 4.5663,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 3.5602,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 3.4045,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      9,
+      9
+     ],
+     "clause": null,
+     "score": 3.2848,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 3.2661,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 3.2133,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 3.1215,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-export-incentives",
+   "kind": "unanswerable",
+   "tags": [
+    "off-topic"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010164500054088421,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.7877,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.7367,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 5.4951,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.2721,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      17,
+      17
+     ],
+     "clause": null,
+     "score": 5.0039,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 4.8371,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 4.5539,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 4.5282,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-minimum-wage",
+   "kind": "unanswerable",
+   "tags": [
+    "off-topic"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012479199722292833,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      64,
+      64
+     ],
+     "clause": null,
+     "score": 6.651,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      36,
+      36
+     ],
+     "clause": null,
+     "score": 5.8548,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      94,
+      94
+     ],
+     "clause": null,
+     "score": 3.6024,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      84,
+      84
+     ],
+     "clause": null,
+     "score": 3.5952,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      67,
+      67
+     ],
+     "clause": null,
+     "score": 3.5781,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 3.5602,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      90,
+      90
+     ],
+     "clause": null,
+     "score": 3.5561,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      58,
+      58
+     ],
+     "clause": null,
+     "score": 3.5542,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-ors-name",
+   "kind": "unanswerable",
+   "tags": [
+    "not-in-corpus"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010286800170433708,
+   "top": [
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      16,
+      16
+     ],
+     "clause": null,
+     "score": 4.9012,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      298,
+      298
+     ],
+     "clause": null,
+     "score": 4.7849,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      47,
+      47
+     ],
+     "clause": null,
+     "score": 4.5932,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      60,
+      60
+     ],
+     "clause": null,
+     "score": 4.567,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 4.4889,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 4.4676,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 4.2808,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 4.2755,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-ayurveda-aahara",
+   "kind": "unanswerable",
+   "tags": [
+    "not-in-corpus"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.000100433000625344,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 5.6969,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.3475,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 4.7423,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 4.538,
+     "holds": []
+    },
+    {
+     "doc": "organic-compendium",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 4.5009,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch3",
+     "pages": [
+      94,
+      94
+     ],
+     "clause": null,
+     "score": 4.1888,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 4.1342,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 3.9141,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-import-clearance-fee",
+   "kind": "unanswerable",
+   "tags": [
+    "not-in-corpus"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00011569299749680795,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.4647,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 5.9334,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.3775,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      27,
+      27
+     ],
+     "clause": null,
+     "score": 5.293,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.2614,
+     "holds": []
+    },
+    {
+     "doc": "organic-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 4.7125,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      10,
+      10
+     ],
+     "clause": null,
+     "score": 4.5647,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      49,
+      49
+     ],
+     "clause": null,
+     "score": 4.144,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-hygiene-rating",
+   "kind": "unanswerable",
+   "tags": [
+    "not-in-corpus"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 9.892000161926262e-05,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 5.2991,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      95,
+      95
+     ],
+     "clause": null,
+     "score": 4.9194,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 4.8154,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 4.1561,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 3.8048,
+     "holds": []
+    },
+    {
+     "doc": "licensing-amd-4",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 3.6222,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      24,
+      24
+     ],
+     "clause": null,
+     "score": 3.6066,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      65,
+      65
+     ],
+     "clause": null,
+     "score": 3.2316,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-eat-right-campus",
+   "kind": "unanswerable",
+   "tags": [
+    "not-in-corpus"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.0001357139990432188,
+   "top": [
+    {
+     "doc": "organic-compendium",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.501,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 5.5011,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      95,
+      95
+     ],
+     "clause": null,
+     "score": 5.264,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 4.9839,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 4.3835,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      51,
+      51
+     ],
+     "clause": null,
+     "score": 3.9168,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      80,
+      80
+     ],
+     "clause": null,
+     "score": 3.8489,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      20,
+      20
+     ],
+     "clause": null,
+     "score": 3.8018,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-fostac-fee",
+   "kind": "unanswerable",
+   "tags": [
+    "not-in-corpus"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010221699994872324,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      54,
+      54
+     ],
+     "clause": null,
+     "score": 4.6884,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      31,
+      31
+     ],
+     "clause": null,
+     "score": 4.2613,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 4.216,
+     "holds": []
+    },
+    {
+     "doc": "licensing-amd-4",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 4.1557,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 4.1415,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 4.0347,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 3.7834,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      35,
+      35
+     ],
+     "clause": null,
+     "score": 3.7739,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-plastic-bag-thickness",
+   "kind": "unanswerable",
+   "tags": [
+    "not-in-corpus"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00013650599794345908,
+   "top": [
+    {
+     "doc": "packaging-2018",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 7.5044,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 7.4663,
+     "holds": []
+    },
+    {
+     "doc": "prohibition-compendium",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 6.0895,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      70,
+      70
+     ],
+     "clause": null,
+     "score": 5.8927,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      32,
+      32
+     ],
+     "clause": null,
+     "score": 5.5946,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 5.5151,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 5.3711,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 5.2281,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-complaint-app",
+   "kind": "unanswerable",
+   "tags": [
+    "not-in-corpus"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010561299859546125,
+   "top": [
+    {
+     "doc": "claims-2018",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 6.4279,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      35,
+      35
+     ],
+     "clause": null,
+     "score": 5.1726,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 5.1702,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      12,
+      12
+     ],
+     "clause": null,
+     "score": 4.8548,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      19,
+      19
+     ],
+     "clause": null,
+     "score": 4.8436,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 4.792,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 4.542,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 4.5102,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-bihar-labs",
+   "kind": "unanswerable",
+   "tags": [
+    "not-in-corpus"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00011677600195980631,
+   "top": [
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 6.7055,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 5.931,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      29,
+      29
+     ],
+     "clause": null,
+     "score": 5.9228,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      22,
+      22
+     ],
+     "clause": null,
+     "score": 4.906,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 4.5499,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      66,
+      66
+     ],
+     "clause": null,
+     "score": 4.3048,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      60,
+      60
+     ],
+     "clause": null,
+     "score": 4.1606,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      36,
+      36
+     ],
+     "clause": null,
+     "score": 4.1523,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-sattu-shelf-life",
+   "kind": "unanswerable",
+   "tags": [
+    "near-miss"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010590400052024052,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 10.1677,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-4",
+     "pages": [
+      78,
+      78
+     ],
+     "clause": null,
+     "score": 8.2696,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 7.4236,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-b",
+     "pages": [
+      43,
+      43
+     ],
+     "clause": null,
+     "score": 6.367,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      4,
+      4
+     ],
+     "clause": null,
+     "score": 4.9516,
+     "holds": []
+    },
+    {
+     "doc": "claims-amd-3",
+     "pages": [
+      15,
+      15
+     ],
+     "clause": null,
+     "score": 4.93,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      69,
+      69
+     ],
+     "clause": null,
+     "score": 4.9187,
+     "holds": []
+    },
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      38,
+      38
+     ],
+     "clause": null,
+     "score": 4.8919,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-sattu-drink-sugar",
+   "kind": "unanswerable",
+   "tags": [
+    "near-miss"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010819800081662834,
+   "top": [
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      135,
+      135
+     ],
+     "clause": null,
+     "score": 7.0935,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      62,
+      62
+     ],
+     "clause": null,
+     "score": 6.951,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      56,
+      56
+     ],
+     "clause": null,
+     "score": 6.8205,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      133,
+      133
+     ],
+     "clause": null,
+     "score": 6.7974,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      61,
+      61
+     ],
+     "clause": null,
+     "score": 6.5719,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-app-a",
+     "pages": [
+      60,
+      60
+     ],
+     "clause": null,
+     "score": 6.3736,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-2011",
+     "pages": [
+      134,
+      134
+     ],
+     "clause": null,
+     "score": 6.2894,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 6.2346,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-claim-fee-amount",
+   "kind": "unanswerable",
+   "tags": [
+    "near-miss"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00014430200099013746,
+   "top": [
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      11,
+      11
+     ],
+     "clause": null,
+     "score": 7.8342,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 7.6279,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      26,
+      26
+     ],
+     "clause": null,
+     "score": 7.13,
+     "holds": []
+    },
+    {
+     "doc": "nutra-2016",
+     "pages": [
+      77,
+      77
+     ],
+     "clause": null,
+     "score": 6.612,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 6.2493,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      7,
+      7
+     ],
+     "clause": null,
+     "score": 5.8993,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      8,
+      8
+     ],
+     "clause": null,
+     "score": 5.6604,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 5.6079,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-star-rating",
+   "kind": "unanswerable",
+   "tags": [
+    "near-miss"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00012386099842842668,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 8.2243,
+     "holds": []
+    },
+    {
+     "doc": "claims-2018",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 7.2997,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      92,
+      92
+     ],
+     "clause": null,
+     "score": 6.8104,
+     "holds": []
+    },
+    {
+     "doc": "fpsfa-comp-ch2-12",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 6.7802,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 6.6219,
+     "holds": []
+    },
+    {
+     "doc": "nutra-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 6.324,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      50,
+      50
+     ],
+     "clause": null,
+     "score": 6.3037,
+     "holds": []
+    },
+    {
+     "doc": "claims-compendium",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 6.2046,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-labelling-2030",
+   "kind": "unanswerable",
+   "tags": [
+    "near-miss"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00013394000052358024,
+   "top": [
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 6.2257,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 5.8069,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      1,
+      1
+     ],
+     "clause": null,
+     "score": 5.6884,
+     "holds": []
+    },
+    {
+     "doc": "act-2006",
+     "pages": [
+      56,
+      56
+     ],
+     "clause": null,
+     "score": 5.3709,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-5",
+     "pages": [
+      5,
+      5
+     ],
+     "clause": null,
+     "score": 5.2719,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 4.9217,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-3",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 4.8858,
+     "holds": []
+    },
+    {
+     "doc": "labelling-amd-6",
+     "pages": [
+      3,
+      3
+     ],
+     "clause": null,
+     "score": 4.8216,
+     "holds": []
+    }
+   ]
+  },
+  {
+   "id": "unans-veg-logo-pantone",
+   "kind": "unanswerable",
+   "tags": [
+    "near-miss"
+   ],
+   "regulation": "",
+   "found": [],
+   "rank": null,
+   "outdated": null,
+   "has_outdated": false,
+   "relevant_top3": 0,
+   "seconds": 0.00010880000263568945,
+   "top": [
+    {
+     "doc": "labelling-2020",
+     "pages": [
+      34,
+      34
+     ],
+     "clause": null,
+     "score": 12.7478,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      14,
+      14
+     ],
+     "clause": null,
+     "score": 11.7296,
+     "holds": []
+    },
+    {
+     "doc": "labelling-compendium",
+     "pages": [
+      13,
+      13
+     ],
+     "clause": null,
+     "score": 10.153,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      6,
+      6
+     ],
+     "clause": null,
+     "score": 8.7206,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      98,
+      98
+     ],
+     "clause": null,
+     "score": 5.9706,
+     "holds": []
+    },
+    {
+     "doc": "licensing-2011",
+     "pages": [
+      53,
+      53
+     ],
+     "clause": null,
+     "score": 5.8896,
+     "holds": []
+    },
+    {
+     "doc": "faq-labelling",
+     "pages": [
+      2,
+      2
+     ],
+     "clause": null,
+     "score": 5.4459,
+     "holds": []
+    },
+    {
+     "doc": "licensing-compendium",
+     "pages": [
+      94,
+      94
+     ],
+     "clause": null,
+     "score": 5.2228,
+     "holds": []
+    }
+   ]
+  }
+ ]
+}

@@ -6,6 +6,9 @@ regrag parse     parse the corpus PDFs into pages (skips unchanged files), print
 regrag page      print one parsed page
 regrag structure build clauses, headings and dates again from the parsed pages, print a report
 regrag outline   print a document's dates and its elements with their clauses and headings
+regrag testset   check the test set against the parsed documents, print its make-up
+regrag eval      run the test set through a retriever, print and save the scores
+regrag compare   print saved eval runs side by side (Markdown, for the README)
 """
 
 import argparse
@@ -18,7 +21,7 @@ from collections import Counter
 import openai
 import psycopg
 
-from regrag import db, gateway, ingest, structure
+from regrag import db, evals, gateway, ingest, structure, testset
 from regrag.config import Settings, get_settings
 
 # A passage that answers QUESTION, and one that doesn't: with the right model and prefixes the
@@ -52,6 +55,21 @@ def main() -> None:
         action="store_true",
         help="only the lines that start like a label but don't continue the numbering",
     )
+    check = commands.add_parser("testset", help="check the test set against the documents")
+    check.add_argument("--warnings", action="store_true", help="list every warning")
+    evaluate = commands.add_parser("eval", help="run the test set through a retriever")
+    evaluate.add_argument("--retriever", choices=sorted(RETRIEVERS), default="pages-bm25")
+    evaluate.add_argument("--name", help="the run's name (default: the retriever's)")
+    evaluate.add_argument(
+        "--misses",
+        type=int,
+        default=0,
+        metavar="N",
+        help="print N questions whose evidence isn't in the top 8",
+    )
+    compare = commands.add_parser("compare", help="print saved eval runs side by side")
+    compare.add_argument("runs", nargs="+", metavar="RUN", help="names in evals/runs/, or paths")
+    compare.add_argument("--metric", default="recall@8", help="the metric shown per group")
     args = parser.parse_args()
     run = {
         "migrate": _migrate,
@@ -60,6 +78,9 @@ def main() -> None:
         "page": _page,
         "structure": _structure,
         "outline": _outline,
+        "testset": _testset,
+        "eval": _eval,
+        "compare": _compare,
     }[args.command]
     sys.exit(asyncio.run(run(get_settings(), args)))
 
@@ -271,6 +292,77 @@ async def _outline(settings: Settings, args: argparse.Namespace) -> int:
         shown = text if args.text else " ".join(text.split())[:100]
         tags = kind + (" continued" if continued else "")
         print(f"p{page:<4} {tags:<9} {clause or '-':<24} {shown}")
+    return 0
+
+
+async def _testset(settings: Settings, args: argparse.Namespace) -> int:
+    items = testset.load()
+    async with await db.connect(settings.database_url) as conn:
+        problems = await testset.check(conn, items)
+        stats = await testset.stats(conn, items)
+    kinds = Counter(i.kind for i in items)
+    print(
+        f"items: {len(items)}: "
+        + ", ".join(f"{kinds[k]} {k}" for k in testset.TARGETS)
+        + " (target "
+        + ", ".join(f"{n} {k}" for k, n in testset.TARGETS.items())
+        + ")"
+    )
+    reviewed = sum(i.reviewed for i in items)
+    print(f"reviewed by a person: {reviewed} of {len(items)}")
+    for line in stats:
+        print(line)
+    levels = Counter(p.level for p in problems)
+    for level, heading in (("error", "errors"), ("pending", "waiting"), ("warning", "warnings")):
+        shown = [p for p in problems if p.level == level]
+        if not shown:
+            continue
+        print(f"{heading}: {len(shown)}")
+        if level == "warning" and not args.warnings:
+            print("  (--warnings lists them)")
+            continue
+        for p in shown:
+            print(f"  {p.item}: {p.message}")
+    return 1 if levels["error"] else 0
+
+
+RETRIEVERS = {"pages-bm25": evals.PageBM25.load}
+
+
+async def _eval(settings: Settings, args: argparse.Namespace) -> int:
+    items = testset.load()
+    async with await db.connect(settings.database_url) as conn:
+        problems = await testset.check(conn, items)
+        if errors := [p for p in problems if p.level == "error"]:
+            print(f"the test set has {len(errors)} errors: run `regrag testset`")
+            return 1
+        pending = testset.pending_items(items, problems)
+        retriever = await RETRIEVERS[args.retriever](conn)
+        cur = await conn.execute("SELECT doc_id, regulation FROM documents")
+        regulations = dict(await cur.fetchall())
+    ready = [i for i in items if i.id not in pending]
+    scored, unanswerable = await evals.run(retriever, ready, regulations)
+    name = args.name or retriever.name
+    path = evals.save(name, retriever, scored, unanswerable, sorted(pending), items)
+    print(evals.compare([evals.load_run(str(path))]))
+    if pending:
+        print(f"\nleft out, waiting for a page to be parsed: {', '.join(sorted(pending))}")
+    print(f"\nsaved {path}")
+    by_id = {i.id: i for i in items}
+    misses = [r for r in scored if r.rank is None or r.rank > 8][: args.misses]
+    for r in misses:
+        item = by_id[r.id]
+        print(f"\n{r.id}: {item.question}")
+        for e, found in zip(item.evidence, r.found, strict=True):
+            at = f"rank {found}" if found else "not in the top 20"
+            print(f"  evidence {e.doc} p{e.page} {e.clause or ''}: {at}")
+        for rank, t in enumerate(r.top[:3], 1):
+            print(f"  {rank}. {t['doc']} p{t['pages'][0]} ({t['score']:.2f})")
+    return 0
+
+
+async def _compare(settings: Settings, args: argparse.Namespace) -> int:
+    print(evals.compare([evals.load_run(r) for r in args.runs], group_metric=args.metric))
     return 0
 
 
