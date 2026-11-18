@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     # The local llama3.2 behind "standard" is fine for wiring. The spec's faithfulness target
     # needs a stronger model, which waits on a hosted provider in the gateway.
     chat_model: str = "standard"
+    # Rewrites follow-ups and Hinglish before search (Topic 8). A small model is enough; on
+    # local CPU llama3.2 a rewrite takes 2-6 s, so the timeout is generous until a hosted one.
+    rewrite_model: str = "standard"
+    rewrite_timeout_s: float = 15.0
 
 
 @lru_cache

@@ -23,6 +23,7 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 | Test set and retrieval evals: 120 questions, labels checked against the documents, a BM25 baseline | Built (see [Test set and retrieval evals](#test-set-and-retrieval-evals)); 3 items wait for OCR; not yet reviewed by a person |
 | Chunking: by clause and fixed windows, two sizes, compared on the test set | Built (see [Chunking](#chunking)) |
 | Search: keyword, vector, hybrid; indexes in Postgres | Built (see [Search](#search)); the embedder bake-off waits on a second embedding model |
+| Query rewriting: follow-ups and Hinglish, 20 follow-up questions added | Built (see [Query rewriting](#query-rewriting)) |
 | Reranking, answers, answer evals, amendments, chat page, production | To do |
 
 ## How it fits together
@@ -500,14 +501,77 @@ Hinglish gap; it needs a 1.2 GB pull and a catalog entry. Also open: a BM25 toke
 keeps clause numbers like `2.4.33` whole, and collapsing duplicate passages (original +
 compendium) in the top 8.
 
+## Query rewriting
+
+Two kinds of message search badly as typed: a **follow-up** ("And for deoxynivalenol?") names
+nothing, because the grain is in the previous question; a **Hinglish** question shares few
+words with the English documents, and nomic is English-only. `rewrite.py` sends those two, and
+only those, to the gateway's chat model (feature `rewrite`), which returns one standalone
+English query. An English first turn is searched as typed and pays no extra latency: 40 of the
+137 questions were rewritten. `regrag rewrite MESSAGE [--after QUESTION ...]` shows a rewrite;
+`regrag eval --index NAME --rewrite none|concat|llm|fuse` scores a mode.
+
+The test set gained **20 follow-up items** (`kind: followup`): each names the item it asks
+again (`of`, whose answer and evidence it takes) and the items asked before it (`after`, ids,
+so a typo is an error). 18 have one earlier question and 2 have two; 2 are Hinglish, and a few
+are nearly standalone. Their originals, asked plainly, score 90%: that's the ceiling.
+
+| Choice | Why |
+|---|---|
+| Rewrite only follow-ups and Hinglish | A rewrite costs 1.9 s p50 / 3.0 s p95 on CPU llama3.2; spending it on the 71% of questions that are already fine buys nothing |
+| Hinglish detected by Hindi function words (2+, 15% of the words) | No misses and no false alarms on the 140 test questions; free. "me", "to" are left out (English uses them) |
+| The rewriter sees the last 3 user questions, not the answers | The referent of "it" is almost always in the user's own question; answers are long and model-written |
+| 4 worked examples in the prompt, none a test question (a test checks it) | In a first try without them, llama3.2 returned a Hinglish question still in Hinglish; examples taken from the test set would leak it |
+| Any failure falls back to the message: timeout, error, empty, or a runaway (> 3x the message + 200 characters) | Rewriting may help search; it must never break it |
+| `none` / `concat` / `llm` / `fuse` compared | `concat` (previous question + message) is the free baseline an LLM rewrite has to beat; `fuse` searches the message and the rewrite and fuses the lists (RRF), so a bad rewrite costs rank instead of the answer |
+
+### Results (clause-300 hybrid, 117 scored questions)
+
+| | none | concat | **llm** | fuse |
+|---|---|---|---|---|
+| recall@1 | 39% | 44% | **44%** | 41% |
+| recall@8 | 68% | 74% | **75%** | 73% |
+| recall@20 | 78% | 81% | **84%** | 82% |
+| recall@2400 words | 73% | 76% | **78%** | 76% |
+| MRR | 0.50 | 0.54 | **0.55** | 0.53 |
+| follow-up recall@8 (20; originals 90%) | 50% | 80% | **80%** | 65% |
+| Hinglish recall@8 (20; originals 70%) | 55% | 55% | **65%** | 65% |
+| English answerable recall@8 (77) | 77% | 77% | 77% | 77% |
+| vs none, questions gained / lost at 8 | | +8 / -2 (p = 0.11) | **+11 / -3 (p = 0.06)** | +5 / -0 (p = 0.06) |
+| ms per search, p50 / p95 | 117 / 161 | 121 / 160 | 149 / 2,581 | 147 / 2,688 |
+
+- **Follow-ups: 50% to 80%**, 30 of the 40 points to the ceiling. Searched alone, "And can I
+  make health claims on it?" finds health claims for anything.
+- **Concat ties the LLM on follow-ups, for free.** That's partly the test set: every follow-up
+  here leans on the last question, which is exactly what concat pastes in. It loses when the
+  previous question's own words take over the search ("What must its label say?" after a
+  question on iron in fortified atta finds iron limits, not label rules), and it can't reach
+  a referent two turns back. Of the two Hinglish follow-ups, concat finds one, the LLM both.
+- **Hinglish: 55% to 65%**, two thirds of the way to its originals' 70%. But llama3.2 wrote one
+  bad translation: the carbide-ripened mango question became "Is canned apple syrup allowed?".
+- **Fuse never loses a question (+5 / -0) but gains least**: for a follow-up, the bare
+  message's list is noise and drags the good one down (65% vs 80%). For Hinglish it ties the
+  LLM (65%) and rescued the carbide question.
+- English questions don't change in any mode (77%): the gate keeps the rewriter away from them.
+- **Default: `llm`** (best on every metric). Splitting the policy (follow-ups rewritten, Hinglish
+  fused) is the obvious next step, but picking it from these 40 questions would fit the test
+  set; it waits for real traffic or more items.
+- **Latency is the cost**: +1.9 s p50 / +3.0 s p95 for a rewritten question on CPU llama3.2,
+  most of the 4 s answer budget. A hosted small model (a few hundred ms) is the fix; the
+  setting is `REWRITE_MODEL`. Rewrites use the gateway's exact cache online, off in evals.
+
+Not done: multi-query expansion and HyDE (one rewrite already costs 2 s here; each extra
+query is another LLM call and another search), and storing conversations (the API's job,
+Topic 13: the last 3 user questions per session, in Postgres).
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `cli.py` the `regrag` command |
-| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway |
-| `evals/` | `testset.yaml` the 120 questions; `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages) |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `cli.py` the `regrag` command |
+| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model |
+| `evals/` | `testset.yaml` the 140 questions (120 + 20 follow-ups); `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages) |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
 
 ## Quick start
@@ -530,6 +594,8 @@ uv run regrag compare pages-bm25 clause-300-bm25   # saved runs side by side, as
 uv run regrag index build --chunker clause-300     # embed through the gateway, ~15 min on CPU ollama
 uv run regrag eval --index clause-300-nomic --search hybrid   # also bm25 / vector
 uv run regrag index activate clause-300-nomic       # the index the API answers from
+uv run regrag rewrite "And for DON?" --after "What is the ochratoxin A limit for wheat?"
+uv run regrag eval --index clause-300-nomic --search hybrid --rewrite fuse   # or none/concat/llm
 uv run pytest
 ```
 

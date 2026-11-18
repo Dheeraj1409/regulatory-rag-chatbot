@@ -14,6 +14,10 @@ Three kinds of item:
   replaced: never evidence, and evals count how often they're retrieved.
 - hinglish: a Hinglish version of an answerable item (`of`), with its answer, evidence and
   tags.
+- followup: an answerable item (`of`) asked as the next turn of a conversation: `after` names
+  the items asked before it, oldest first, and the question leans on them ("and the minimum
+  protein?"). It takes the answer, evidence and tags of `of`. Searched alone it often fails;
+  that's what query rewriting (Topic 8) is measured on.
 - unanswerable: a question the documents don't answer, and why (the reference refusal).
 
 `check` holds the labels to the parsed documents: every quote must be on its page, and the
@@ -35,7 +39,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 TESTSET = Path("evals/testset.yaml")
 
-Kind = Literal["answerable", "hinglish", "unanswerable"]
+Kind = Literal["answerable", "hinglish", "followup", "unanswerable"]
 
 # Left out when counting a question's words: they say nothing about where the answer is.
 STOPWORDS = set(STOPWORDS_EN_PLUS) | {
@@ -68,7 +72,7 @@ TAGS = {
     "near-miss": "close to something the documents say, but they don't say this",
 }
 
-TARGETS = {"answerable": 80, "hinglish": 20, "unanswerable": 20}  # the spec's 120
+TARGETS = {"answerable": 80, "hinglish": 20, "followup": 20, "unanswerable": 20}  # spec: 120 + 20
 
 MAX_QUOTE = 200  # characters: short enough that a chunker splitting sentences keeps it whole
 
@@ -107,9 +111,10 @@ class Item(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     kind: Kind
     question: str = Field(min_length=8)
-    answer: str | None = None  # hinglish items take their English item's
-    of: str | None = None  # hinglish: the English item's id
-    evidence: tuple[Evidence, ...] = ()  # hinglish items take their English item's
+    answer: str | None = None  # hinglish and followup items take their `of` item's
+    of: str | None = None  # hinglish: the English item's id; followup: the item it asks again
+    after: tuple[str, ...] = ()  # followup: the items asked before it, oldest first
+    evidence: tuple[Evidence, ...] = ()  # hinglish and followup items take their `of` item's
     tags: tuple[str, ...] = ()
     reviewed: bool = False  # a person has read the question, answer and evidence
 
@@ -117,13 +122,15 @@ class Item(BaseModel):
     def _fields_for_kind(self) -> "Item":
         if unknown := set(self.tags) - TAGS.keys():
             raise ValueError(f"unknown tags {sorted(unknown)}; known: {sorted(TAGS)}")
-        if self.kind == "hinglish":
+        if self.kind in ("hinglish", "followup"):
             if self.of is None or self.answer is not None or self.evidence:
-                raise ValueError("a hinglish item has `of` and takes its answer and evidence")
+                raise ValueError(f"a {self.kind} item has `of` and takes its answer and evidence")
         elif self.of is not None:
-            raise ValueError("only a hinglish item has `of`")
+            raise ValueError("only hinglish and followup items have `of`")
         elif self.answer is None:
             raise ValueError(f"an {self.kind} item needs an answer")
+        if (self.kind == "followup") != bool(self.after):
+            raise ValueError("a followup item, and only one, has `after`")
         if self.kind == "answerable" and not self.evidence:
             raise ValueError("an answerable item needs evidence")
         if self.kind == "unanswerable" and self.evidence:
@@ -132,9 +139,9 @@ class Item(BaseModel):
 
 
 def load(path: Path = TESTSET) -> list[Item]:
-    """The items, with each hinglish item's answer and evidence filled in from its English one.
-    Raises ValueError on a broken file: duplicate ids, a hinglish item of a missing or
-    non-answerable item, an unknown tag."""
+    """The items, with each hinglish and followup item's answer and evidence filled in from its
+    `of` item. Raises ValueError on a broken file: duplicate ids, `of` naming a missing or
+    non-answerable item, `after` naming a missing item, an unknown tag."""
     raw = yaml.safe_load(path.read_text())
     items = [Item.model_validate(entry) for entry in raw["items"]]
     by_id: dict[str, Item] = {}
@@ -143,11 +150,13 @@ def load(path: Path = TESTSET) -> list[Item]:
             raise ValueError(f"duplicate id {item.id}")
         by_id[item.id] = item
     for i, item in enumerate(items):
-        if item.kind != "hinglish":
+        if item.kind not in ("hinglish", "followup"):
             continue
         english = by_id.get(item.of or "")
         if english is None or english.kind != "answerable":
             raise ValueError(f"{item.id}: `of` must name an answerable item, not {item.of!r}")
+        if missing := [a for a in item.after if a not in by_id]:
+            raise ValueError(f"{item.id}: `after` names missing items {missing}")
         items[i] = item.model_copy(
             update={
                 "answer": english.answer,
@@ -156,6 +165,12 @@ def load(path: Path = TESTSET) -> list[Item]:
             }
         )
     return items
+
+
+def history(item: Item, items: list[Item]) -> list[str]:
+    """A followup item's earlier questions, oldest first; [] for any other item."""
+    by_id = {i.id: i for i in items}
+    return [by_id[a].question for a in item.after]
 
 
 def normalize(text: str) -> str:
@@ -198,8 +213,8 @@ async def check(conn: psycopg.AsyncConnection, items: list[Item]) -> list[Proble
 
     problems: list[Problem] = []
     for item in items:
-        if item.kind == "hinglish":
-            continue  # its evidence is its English item's, checked there
+        if item.of is not None:
+            continue  # hinglish or followup: its evidence is its `of` item's, checked there
         for evidence in item.evidence:
             places = evidence.places()
             listed = {(p.doc, p.page) for p in [*places, *evidence.outdated]}
@@ -249,7 +264,7 @@ def _check_place(
 
 
 def pending_items(items: list[Item], problems: list[Problem]) -> set[str]:
-    """Items with a page that isn't parsed yet, hinglish versions included."""
+    """Items with a page that isn't parsed yet, their hinglish and followup versions included."""
     waiting = {p.item for p in problems if p.level == "pending"}
     return {i.id for i in items if i.id in waiting or i.of in waiting}
 

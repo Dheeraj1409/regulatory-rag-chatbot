@@ -9,6 +9,7 @@ regrag outline   print a document's dates and its elements with their clauses an
 regrag chunks    compare the chunkers (sizes, evidence kept whole), or print a document's chunks
 regrag index     build a search index (chunk + embed into Postgres), list them, pick the active one
 regrag testset   check the test set against the parsed documents, print its make-up
+regrag rewrite   show what a message is rewritten to before search (follow-ups, Hinglish)
 regrag eval      run the test set through a retriever, print and save the scores
 regrag compare   print saved eval runs side by side (Markdown, for the README)
 """
@@ -23,7 +24,7 @@ from collections import Counter
 import openai
 import psycopg
 
-from regrag import chunk, db, evals, gateway, index, ingest, structure, testset
+from regrag import chunk, db, evals, gateway, index, ingest, rewrite, structure, testset
 from regrag.config import Settings, get_settings
 
 # A passage that answers QUESTION, and one that doesn't: with the right model and prefixes the
@@ -92,6 +93,11 @@ def main() -> None:
         action="store_true",
         help="search chunks without their document title and heading in front",
     )
+    evaluate.add_argument(
+        "--rewrite",
+        choices=rewrite.MODES,
+        help="rewrite queries first (needs --index): none, concat, llm or fuse; see rewrite.py",
+    )
     evaluate.add_argument("--name", help="the run's name (default: the retriever's)")
     evaluate.add_argument(
         "--misses",
@@ -99,6 +105,11 @@ def main() -> None:
         default=0,
         metavar="N",
         help="print N questions whose evidence isn't in the top 8",
+    )
+    rewriting = commands.add_parser("rewrite", help="show a message's rewrite")
+    rewriting.add_argument("message")
+    rewriting.add_argument(
+        "--after", action="append", default=[], metavar="QUESTION", help="an earlier question"
     )
     compare = commands.add_parser("compare", help="print saved eval runs side by side")
     compare.add_argument("runs", nargs="+", metavar="RUN", help="names in evals/runs/, or paths")
@@ -115,6 +126,7 @@ def main() -> None:
         "index": _index,
         "testset": _testset,
         "eval": _eval,
+        "rewrite": _rewrite,
         "compare": _compare,
     }[args.command]
     sys.exit(asyncio.run(run(get_settings(), args)))
@@ -439,9 +451,16 @@ async def _eval(settings: Settings, args: argparse.Namespace) -> int:
             print(f"the test set has {len(errors)} errors: run `regrag testset`")
             return 1
         pending = testset.pending_items(items, problems)
+        if args.rewrite and not args.index:
+            print("--rewrite needs --index")
+            return 1
         if args.index:
             client = gateway.make_client(settings, max_retries=3)
             retriever = await index.load(conn, client, args.index, args.search)
+            if args.rewrite:
+                retriever = rewrite.Rewriting(
+                    retriever, _rewriter(settings, client, "eval", "off"), args.rewrite
+                )
         elif args.chunker == "pages":
             retriever = await evals.page_bm25(conn)
         else:
@@ -456,20 +475,51 @@ async def _eval(settings: Settings, args: argparse.Namespace) -> int:
     if pending:
         print(f"\nleft out, waiting for a page to be parsed: {', '.join(sorted(pending))}")
     print(f"\nsaved {path}")
-    if isinstance(retriever, index.Searcher) and retriever.timings["embed"]:
-        for step, seconds in retriever.timings.items():
+    for step, seconds in getattr(retriever, "timings", {}).items():
+        if seconds:
             ms = sorted(s * 1000 for s in seconds)
-            print(f"{step}: p50 {ms[len(ms) // 2]:.1f} ms, p95 {ms[int(len(ms) * 0.95)]:.1f} ms")
+            print(
+                f"{step}: n {len(ms)}, p50 {ms[len(ms) // 2]:.1f} ms,"
+                f" p95 {ms[int(len(ms) * 0.95)]:.1f} ms"
+            )
+    for error in getattr(retriever, "errors", []):
+        print(f"rewrite fell back to the message: {error}")
     by_id = {i.id: i for i in items}
     misses = [r for r in scored if r.rank is None or r.rank > 8][: args.misses]
     for r in misses:
         item = by_id[r.id]
         print(f"\n{r.id}: {item.question}")
+        for query in r.queries:
+            print(f"  searched: {query}")
         for e, found in zip(item.evidence, r.found, strict=True):
             at = f"rank {found}" if found else "not in the top 20"
             print(f"  evidence {e.doc} p{e.page} {e.clause or ''}: {at}")
         for rank, t in enumerate(r.top[:3], 1):
             print(f"  {rank}. {t['doc']} p{t['pages'][0]} ({t['score']:.2f})")
+    return 0
+
+
+def _rewriter(
+    settings: Settings, client: openai.AsyncOpenAI, user_id: str, cache: gateway.Cache
+) -> rewrite.Rewriter:
+    return rewrite.Rewriter(
+        client,
+        model=settings.rewrite_model,
+        user_id=user_id,
+        timeout_s=settings.rewrite_timeout_s,
+        cache=cache,
+    )
+
+
+async def _rewrite(settings: Settings, args: argparse.Namespace) -> int:
+    client = gateway.make_client(settings, max_retries=0)
+    result = await _rewriter(settings, client, "check", "off").rewrite(args.message, args.after)
+    if result.reason is None:
+        print(f"searched as typed (English, no history): {result.query}")
+        return 0
+    print(f"{result.reason}, {result.seconds:.2f} s: {result.query}")
+    if result.error:
+        print(f"fell back to the message: {result.error}")
     return 0
 
 

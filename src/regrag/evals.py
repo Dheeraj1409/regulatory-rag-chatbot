@@ -33,7 +33,7 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 import bm25s
 import psycopg
@@ -67,6 +67,16 @@ class Retriever(Protocol):
     config: dict[str, Any]  # what it was built with, saved in the run
 
     async def search(self, question: str, k: int) -> list[Passage]: ...
+
+
+@runtime_checkable
+class Conversational(Retriever, Protocol):
+    """A retriever that also takes the conversation so far (rewrite.Rewriting). `run` gives it
+    each item's earlier questions, and records the queries it searched."""
+
+    async def search_turn(
+        self, question: str, history: Sequence[str], k: int
+    ) -> tuple[list[Passage], list[str]]: ...
 
 
 class BM25:
@@ -170,6 +180,7 @@ class Result:
     words_top8: int
     seconds: float
     top: list[dict[str, Any]] = field(default_factory=list)
+    queries: list[str] = field(default_factory=list)  # what was searched, if not the question
 
 
 async def run(
@@ -180,9 +191,16 @@ async def run(
     unanswerable: list[Result] = []
     for item in items:
         start = time.perf_counter()
-        passages = await retriever.search(item.question, DEPTH)
+        queries: list[str] = []
+        if isinstance(retriever, Conversational):
+            history = testset.history(item, items)
+            passages, queries = await retriever.search_turn(item.question, history, DEPTH)
+        else:
+            passages = await retriever.search(item.question, DEPTH)
         seconds = time.perf_counter() - start
         result = score(item, passages, seconds, regulations)
+        if queries != [item.question]:
+            result.queries = queries
         (unanswerable if item.kind == "unanswerable" else scored).append(result)
     return scored, unanswerable
 
@@ -268,18 +286,19 @@ def metrics(results: list[Result]) -> dict[str, float]:
 
 
 def groups(results: list[Result], items: list[Item]) -> dict[str, list[Result]]:
-    """Slices to compare: by kind, by tag, by regulation, and the English originals of the
-    Hinglish questions (the same 20 questions, so the gap is the language alone)."""
+    """Slices to compare: by kind, by tag, by regulation, and the originals of the Hinglish
+    and follow-up questions (the same questions asked plainly, so the gap is the language, or
+    the missing context, alone)."""
     out: dict[str, list[Result]] = {}
     for r in results:
         out.setdefault(f"kind: {r.kind}", []).append(r)
         for tag in r.tags:
             out.setdefault(f"tag: {tag}", []).append(r)
         out.setdefault(f"regulation: {r.regulation}", []).append(r)
-    originals = {i.of for i in items if i.kind == "hinglish"}
-    paired = [r for r in results if r.id in originals]
-    if paired:
-        out["kind: answerable, Hinglish ones' originals"] = paired
+    for kind, label in (("hinglish", "Hinglish ones'"), ("followup", "follow-ups'")):
+        originals = {i.of for i in items if i.kind == kind}
+        if paired := [r for r in results if r.id in originals]:
+            out[f"kind: answerable, {label} originals"] = paired
     return dict(sorted(out.items()))
 
 

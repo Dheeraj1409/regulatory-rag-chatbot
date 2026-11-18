@@ -10,6 +10,8 @@
 #
 #   answerable    80: question, answer, evidence (every piece must be found)
 #   hinglish      20: a Hinglish version of an answerable item (`of`); takes its answer and evidence
+#   followup      20: an answerable item (`of`) asked as a later turn; `after` = the items asked
+#                     before it, oldest first; takes its answer and evidence (Topic 8)
 #   unanswerable  20: the documents don't answer it; `answer` says why (the reference refusal)
 #
 # Drafted on 2026-11-18 from the parsed documents, with every quote checked by `regrag testset`.
@@ -1467,3 +1469,51 @@ items:
   question: What Pantone colour code must the green veg symbol use?
   answer: The labelling regulations specify the veg symbol's shape, colour and minimum sizes, but no Pantone code.
   tags: [near-miss]
+
+# --- Follow-ups (Topic 8) ----------------------------------------------------------------------
+# A conversation's next turn: `after` lists the questions asked before it, oldest first. The
+# question leans on them ("it", "that", "and for ...?"), so searched alone it misses; a few are
+# nearly standalone, and two are Hinglish, to keep the rewriter honest. Drafted 2026-11-18.
+
+- {id: fu-sattu-protein, kind: followup, of: fpsfa-sattu-protein, after: [fpsfa-sattu-moisture],
+   question: "And what about the minimum protein?"}
+- {id: fu-sattu-particle-size, kind: followup, of: fpsfa-sattu-particle-size, after: [fpsfa-sattu-definition],
+   question: "What particle size does it have to meet?"}
+- {id: fu-sattu-food-category, kind: followup, of: fpsfa-sattu-food-category,
+   after: [fpsfa-sattu-definition, fpsfa-sattu-moisture],
+   question: "Which food category of the additives appendix is it under?"}
+- {id: fu-don-wheat, kind: followup, of: cont-don-wheat, after: [cont-ochratoxin-wheat],
+   question: "And for deoxynivalenol?"}
+- {id: fu-source-fibre, kind: followup, of: claims-source-fibre, after: [claims-high-protein],
+   question: "What about saying it's a source of fibre?"}
+- {id: fu-gluten-free, kind: followup, of: claims-gluten-free, after: [claims-probiotic],
+   question: "Is there a similar limit for calling something gluten free?"}
+- {id: fu-lic-closure, kind: followup, of: lic-closure, after: [lic-validity],
+   question: "And if we shut the business down, what do we do with it?"}
+- {id: fu-lic-registration-days, kind: followup, of: lic-registration-days, after: [lic-petty-definition],
+   question: "How many days does the authority get to decide on that registration?"}
+- {id: fu-lic-commence, kind: followup, of: lic-commence-60-days, after: [lic-validity],
+   question: "I applied for one two months ago and heard nothing. Can I start anyway?"}
+- {id: fu-letter-height, kind: followup, of: lab-letter-height, after: [lab-veg-logo-size],
+   question: "And the minimum height of the letters on a 150 square cm one?"}
+- {id: fu-nutrient-tolerance, kind: followup, of: lab-nutrient-tolerance, after: [lab-nutrients-list],
+   question: "How much lower than the declared value can those test during shelf life?"}
+- {id: fu-energy-factors, kind: followup, of: lab-energy-factors, after: [lab-protein-factor],
+   question: "And the kcal per gram factors for protein, fat and fibre?"}
+- {id: fu-proprietary-vitamins, kind: followup, of: fpsfa-proprietary-vitamins, after: [fpsfa-proprietary-definition],
+   question: "Can I add vitamins and minerals to it? Is there a limit?"}
+- {id: fu-proprietary-health-claims, kind: followup, of: fpsfa-proprietary-health-claims,
+   after: [fpsfa-proprietary-definition, fpsfa-proprietary-vitamins],
+   question: "And can I make health claims on it?"}
+- {id: fu-misleading-ad-penalty, kind: followup, of: act-misleading-ad-penalty, after: [act-misbranded-penalty],
+   question: "What's the maximum for a misleading advertisement?"}
+- {id: fu-nutra-cure, kind: followup, of: nutra-cure-claims, after: [nutra-label-words],
+   question: "Can its packaging say it helps cure diabetes?"}
+- {id: fu-vegan-logo, kind: followup, of: vegan-logo-amendment, after: [vegan-definition],
+   question: "When does the new logo for that come into force?"}
+- {id: fu-fort-label, kind: followup, of: fort-label, after: [fort-atta-iron],
+   question: "What must its label say?"}
+- {id: fu-hi-ecommerce, kind: followup, of: lab-ecommerce, after: [lab-small-pack],
+   question: "Aur agar online bechu to listing mein kya kya dikhana padega?"}
+- {id: fu-hi-overall-migration, kind: followup, of: pack-overall-migration, after: [pack-conformity-certificate],
+   question: "Uske liye pouch ko kaunsi migration limit pass karni hogi?"}

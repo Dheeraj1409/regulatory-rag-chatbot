@@ -52,6 +52,18 @@ def test_hinglish_takes_answer_evidence_and_tags(tmp_path: Path):
     assert hindi.tags == ("table", "short-form")
 
 
+def test_followup_takes_its_item_and_has_a_history(tmp_path: Path):
+    followup = """
+- {id: fu-protein, kind: followup, of: claims-high-protein, after: [claims-high-protein],
+   question: "And for fibre?"}
+"""
+    items = testset.load(_write(tmp_path, ANSWERABLE + followup))
+    english, later = items
+    assert later.evidence == english.evidence and later.answer == english.answer
+    assert testset.history(later, items) == [english.question]
+    assert testset.history(english, items) == []
+
+
 def test_also_places_take_the_main_clause_and_quote_unless_given(tmp_path: Path):
     [item] = testset.load(_write(tmp_path, ANSWERABLE))
     main, amendment, original = item.evidence[0].places()
@@ -71,6 +83,12 @@ def test_also_places_take_the_main_clause_and_quote_unless_given(tmp_path: Path)
             "takes its answer",
         ),
         ("- {id: a, kind: hinglish, of: nothing, question: 'Kya ye hai?'}", "must name"),
+        ("- {id: a, kind: followup, of: x, question: 'And for fibre?'}", "has `after`"),
+        (
+            ANSWERABLE + "- {id: a, kind: followup, of: claims-high-protein, after: [gone],"
+            " question: 'And for fibre?'}",
+            "missing items",
+        ),
         ("- {id: A_1, kind: unanswerable, question: 'What is GST?', answer: x}", "pattern"),
     ],
 )
