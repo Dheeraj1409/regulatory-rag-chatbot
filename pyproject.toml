@@ -1,0 +1,42 @@
+[project]
+name = "regrag"
+version = "0.1.0"
+description = "Question answering over FSSAI regulations, with citations, measured on a test set"
+readme = "README.md"
+authors = [
+    { name = "Dheeraj", email = "108210916+Dheeraj1409@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=3.55.0",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[project.scripts]
+regrag = "regrag.cli:main"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+# A stdlib script for the system python3 (3.10), which has no datetime.UTC.
+"corpus/download.py" = ["UP017"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.5",
+]

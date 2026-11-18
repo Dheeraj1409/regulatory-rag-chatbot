@@ -1,0 +1,23 @@
+# Local development only. Credentials here are throwaway dev values.
+name: regrag
+
+services:
+  postgres:
+    # Postgres 18 with the pgvector extension. Pinned to a release that has been out for a while.
+    image: pgvector/pgvector:0.8.6-pg18
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    ports:
+      - "127.0.0.1:5434:5432"  # the gateway's Postgres is on 5433
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
