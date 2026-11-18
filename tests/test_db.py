@@ -1,8 +1,7 @@
-"""The schema against a real Postgres (docker compose up -d), in a throwaway database. Skipped
-when Postgres isn't running."""
+"""The schema against a real Postgres (docker compose up -d), in a throwaway database (the `url`
+fixture in conftest.py). Skipped when Postgres isn't running."""
 
 import json
-import uuid
 from collections.abc import AsyncIterator
 
 import psycopg
@@ -11,29 +10,10 @@ from pgvector import Vector
 from psycopg import errors, sql
 
 from regrag import db
-from regrag.config import Settings
 
 pytestmark = pytest.mark.anyio
 
 DIMS = 4
-
-
-@pytest.fixture
-async def url() -> AsyncIterator[str]:
-    admin_url = Settings(gateway_api_key="unused").database_url  # pyright: ignore[reportArgumentType]
-    try:
-        admin = await psycopg.AsyncConnection.connect(admin_url, autocommit=True)
-    except psycopg.OperationalError:
-        pytest.skip("Postgres isn't running")
-    name = f"regrag_test_{uuid.uuid4().hex[:8]}"
-    async with admin:
-        await admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
-        try:
-            yield psycopg.conninfo.make_conninfo(admin_url, dbname=name)
-        finally:
-            await admin.execute(
-                sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name))
-            )
 
 
 @pytest.fixture
@@ -72,7 +52,7 @@ async def _add_chunk(
 
 
 async def test_migrate_applies_each_file_once(url: str) -> None:
-    assert await db.migrate(url) == ["0001_init.sql"]
+    assert await db.migrate(url) == ["0001_init.sql", "0002_pages.sql"]
     assert await db.migrate(url) == []
 
 

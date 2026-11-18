@@ -18,8 +18,9 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 |---|---|
 | Corpus: 56 official FSSAI PDFs downloaded, with a manifest | Done (see [`corpus/README.md`](corpus/README.md)) |
 | Foundation: stack, storage, gateway wiring, data model | Done |
-| Parsing: text and scanned pages, tables, OCR quality, failed pages | Next |
-| Structure, test set, chunking, search, reranking, answers, evals, amendments, chat page, production | To do |
+| Parsing: text and scanned pages, tables, OCR quality, failed pages | Built (see [Parsing](#parsing)); the 24 scanned pages wait for Tesseract |
+| Structure: clauses, headings, dates | Next |
+| Test set, chunking, search, reranking, answers, evals, amendments, chat page, production | To do |
 
 ## How it fits together
 
@@ -46,13 +47,77 @@ The answer model is `standard` (the local llama3.2) for now, which is enough for
 spec's faithfulness target needs a stronger model, which waits on a hosted provider in the
 gateway.
 
+## Parsing
+
+`regrag parse` turns every PDF in `corpus/manifest.csv` into one row per page in Postgres: the
+English text with tables as Markdown (what chunking reads), and every block found on the page
+with its box, kind and language, including what was set aside. It prints a report: documents
+added, changed, parsed again or skipped; pages by status; failed pages with the reason;
+low-quality OCR pages, worst first (the manual fix list); large images that weren't read.
+`regrag page DOC PAGE [--blocks]` shows one page.
+
+### Which library: a bake-off on the eight hardest pages
+
+| Page | PyMuPDF | pdfplumber | Docling |
+|---|---|---|---|
+| Claims table, merged cells (`claims-compendium` p9) | Rows right; its own cell text broke numbers ("0.12 g" → "012g"), fixed by reading the characters in each cell | "Rich / High" row split into stray columns | Rows shifted: "Free" on the Protein row |
+| Additive tables (`fpsfa-comp-app-a` p75) | Right | Right | Right, 14 s |
+| Table pasted in as an image (`fpsfa-comp-ch3` p36) | Needs OCR | Needs OCR | A table, with OCR errors ("C38HeoO18") |
+| Scanned notice (`notice-100-percent-claim` p1) | Needs OCR | Needs OCR | Two garbled lines |
+| Time per page (CPU) | 0.1–2 s | 0.1–0.6 s | 1–114 s, plus 2 GB of torch |
+
+PyMuPDF won on the text-layer pages, which are 98% of the corpus. Docling's one win is four pages
+of steviol glycoside chemical names, which isn't worth its weight here. PyMuPDF is AGPL; for a
+closed product that means a commercial licence or pdfplumber plus our own table fixes.
+
+### What the parser does, and why
+
+| Problem (measured on this corpus) | What the parser does |
+|---|---|
+| A table cell's text from PyMuPDF loses spaces and decimal points; one text run crosses two cells ("10.   Sugars") | Each cell takes the characters whose centre is inside it |
+| A merged cell ("11. Protein" over the Source and Rich / High rows) | Copied into every row its box spans, so a row stands alone when chunked. Not copied sideways: a cell across all columns is a group heading |
+| A table runs over pages, and its merged cells with it: 256 pages of the additive appendix lose their food category | A page that starts with a table as wide as the one the page before ends with continues it: repeated header rows skipped, empty label columns on the left filled from the last row before; never the value or note columns |
+| "≥10⁸ CFU" reads "≥108" | A superscript number after a digit gets a caret: "≥10^8" |
+| Tables printed without lines (`contaminants-2011`, `fpsfa-2011`) come out as "1 Lecithin GMP GMP GMP GMP" | PyMuPDF's ONNX layout model finds them (`use_layout`). It also rejects boxed paragraphs that ruling lines alone take for tables and cut mid-word ("recommended dail \| y allowance"). 5x the time, measured on every 8th page |
+| The layout model's ONNX sessions and numpy start a thread per core in every worker: 16 workers × 62 threads swapped the machine | Each worker runs one thread; half the CPUs as workers. The corpus parses in under 4 minutes |
+| Gazettes print Hindi first, then English | Devanagari blocks are set aside: kept in `blocks`, left out of `text` |
+| 2011–2018 Gazettes use legacy Hindi fonts: their Hindi extracts as Latin gibberish ("vkSj" is और); `nutra-2016`'s main Hindi font has no name that says so | Font name where it says so (Chanakya, Kruti Dev, Walkman); otherwise words: legacy Hindi's function words ("ds", "dh", "esa") and word shapes ("fofu;e", "[kk\|"). 0 of ~18,900 blocks in the English-only documents misjudged; ~95% of `nutra-2016`'s Hindi blocks caught before short ones are settled |
+| Short blocks ("NOTIFICATION", "(2)") are too short to judge | They take the language of the nearest judged block in Latin letters. Devanagari is known at any length, so a short Latin block is English or legacy Hindi, never Unicode Hindi |
+| Running headers and footers, page numbers; PyMuPDF sometimes puts the header and the page's first line in one block | Peeled off line by line at the top and bottom of the page: page numbers, lines repeated on 15% of a document's pages, and the Gazette's own header, masthead codes and colophon (a 3-page notification's header can't repeat enough) |
+| A page with no text layer: a scan, a table as a picture, a logo drawn in vector shapes | Rendered at 300 dpi and read by Tesseract (`eng+hin`, so Hindi is recognised and set aside); quality = mean word confidence, below 0.80 the page is kept and flagged `low_quality` |
+| A blank page | `empty`, not failed |
+| A page that can't be read | `failed`, with the reason, and its document is parsed again on the next run |
+| Unchanged files | Skipped when the file's sha256 (of the bytes on disk) and the parser version match the last parse and no page failed; `--force` parses all |
+
+### Results (all 56 documents)
+
+| | |
+|---|---|
+| Pages | 1,955: 1,928 ok, 3 empty (blank), 24 failed (need OCR; Tesseract isn't installed yet) |
+| English text | 3.37 M characters on 1,664 pages; 264 pages are all Hindi (Gazette Hindi halves) |
+| Tables | 1,380 English tables kept as tables; 592 carry on from the page before |
+| Set aside | 3,505 Hindi blocks, 314 legacy-font Hindi blocks, 2,008 headers, footers and page numbers |
+| Time | 227 s on 8 worker processes (16 logical CPUs); 10 MB in Postgres |
+
+Known limits, for later topics:
+- Tables without ruling lines: a cell that wraps becomes a row of its own ("0.01 (on whole" then
+  "basis)"), and merged cells aren't known. Mostly the 2011 originals, which the compendiums
+  supersede.
+- Large images on text pages aren't read (10 pages: logos, sample labels, two image tables in
+  `fpsfa-comp-ch3`); the report lists them.
+- Header rows aren't repeated on a continued table's page (claims p9 has none): chunking (Topic 6)
+  repeats them.
+- A Gazette's number and date ("No. 501] NEW DELHI, ... NOVEMBER 18, 2020") share a block with
+  their Hindi and are set aside with it; Topic 4 reads them from `blocks`.
+- Symbol-font characters can be lost ("Gamma (γ) isomer" reads "Gamma ()").
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `cli.py` the `regrag` command |
-| `tests/` | The gateway client against a fake gateway; the schema against a real Postgres, in a throwaway database |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `ingest.py` the corpus into the `pages` table with skip-unchanged and a report, `cli.py` the `regrag` command |
+| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`) |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
 
 ## Quick start
@@ -63,6 +128,8 @@ docker compose up -d                         # Postgres + pgvector
 uv sync
 cp .env.example .env                         # then set GATEWAY_API_KEY, below
 uv run regrag migrate
+sudo apt install tesseract-ocr tesseract-ocr-hin   # OCR for the scanned pages
+uv run regrag parse                          # ~4 minutes; prints a report
 uv run pytest
 ```
 

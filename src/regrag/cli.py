@@ -2,6 +2,8 @@
 
 regrag migrate   create or update the database schema
 regrag check     check that Postgres and the gateway are reachable and wired up right
+regrag parse     parse the corpus PDFs into pages (skips unchanged files), print a report
+regrag page      print one parsed page
 """
 
 import argparse
@@ -13,7 +15,7 @@ import time
 import openai
 import psycopg
 
-from regrag import db, gateway
+from regrag import db, gateway, ingest
 from regrag.config import Settings, get_settings
 
 # A passage that answers QUESTION, and one that doesn't: with the right model and prefixes the
@@ -28,18 +30,26 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("migrate", help="create or update the database schema")
     commands.add_parser("check", help="check Postgres and the gateway")
+    parse = commands.add_parser("parse", help="parse the corpus into pages, print a report")
+    parse.add_argument("docs", nargs="*", metavar="DOC_ID", help="only these documents")
+    parse.add_argument("--force", action="store_true", help="parse unchanged documents too")
+    parse.add_argument("--workers", type=int, help="worker processes (default: CPUs / 2)")
+    page = commands.add_parser("page", help="print one parsed page")
+    page.add_argument("doc_id")
+    page.add_argument("page", type=int)
+    page.add_argument("--blocks", action="store_true", help="every block, set-aside ones too")
     args = parser.parse_args()
-    run = {"migrate": _migrate, "check": _check}[args.command]
-    sys.exit(asyncio.run(run(get_settings())))
+    run = {"migrate": _migrate, "check": _check, "parse": _parse, "page": _page}[args.command]
+    sys.exit(asyncio.run(run(get_settings(), args)))
 
 
-async def _migrate(settings: Settings) -> int:
+async def _migrate(settings: Settings, args: argparse.Namespace) -> int:
     applied = await db.migrate(settings.database_url)
     print("applied " + ", ".join(applied) if applied else "up to date")
     return 0
 
 
-async def _check(settings: Settings) -> int:
+async def _check(settings: Settings, args: argparse.Namespace) -> int:
     ok = await _check_postgres(settings)
     client = gateway.make_client(settings, max_retries=0)
     ok = await _check_embeddings(settings, client) and ok
@@ -98,6 +108,62 @@ async def _check_chat(settings: Settings, client: openai.AsyncOpenAI) -> bool:
     text = (reply.choices[0].message.content or "").strip()
     detail = f"{settings.chat_model} -> {reply.model}, {seconds:.2f} s: {text!r}"
     return _report("chat", True, detail)
+
+
+async def _parse(settings: Settings, args: argparse.Namespace) -> int:
+    async with await db.connect(settings.database_url) as conn:
+        report = await ingest.ingest(
+            conn, settings.corpus_dir, force=args.force, only=args.docs, workers=args.workers
+        )
+    r = report
+    print(
+        f"documents: {len(r.added)} added, {len(r.changed)} changed, {len(r.reparsed)} parsed"
+        f" again, {len(r.skipped)} skipped, {len(r.unreadable)} unreadable ({r.seconds:.0f} s)"
+    )
+    if r.pages:
+        counts = ", ".join(f"{n:,} {status.replace('_', ' ')}" for status, n in r.pages.items())
+        print(f"pages: {r.pages.total():,} parsed: {counts}; {r.ocr_pages} read with OCR")
+    for doc_id, why in r.unreadable:
+        print(f"unreadable: {doc_id}: {why}")
+    if r.failed:
+        print("failed pages (the next run retries their documents):")
+        for doc_id, number, error in r.failed:
+            print(f"  {doc_id} p{number}: {error}")
+    if r.low_quality:
+        print("low-quality OCR, worst first (the manual fix list):")
+        for doc_id, number, quality in r.low_quality:
+            print(f"  {doc_id} p{number}: {quality:.2f}")
+    if r.unread_images:
+        print("large images on text pages, not read (OCR reads pages without enough text):")
+        print("  " + ", ".join(f"{doc_id} p{number}" for doc_id, number in r.unread_images))
+    return 0 if r.ok else 1
+
+
+async def _page(settings: Settings, args: argparse.Namespace) -> int:
+    async with await db.connect(settings.database_url) as conn:
+        cur = await conn.execute(
+            "SELECT method, status, quality, error, text, blocks FROM pages"
+            " WHERE doc_id = %s AND page = %s",
+            (args.doc_id, args.page),
+        )
+        row = await cur.fetchone()
+    if row is None:
+        print(f"no page {args.page} of {args.doc_id} (run `regrag parse` first?)")
+        return 1
+    method, status, quality, error, text, blocks = row
+    details = [method, status] + ([f"quality {quality:.2f}"] if quality is not None else [])
+    print(f"{args.doc_id} p{args.page}: {', '.join(details)}" + (f": {error}" if error else ""))
+    if not args.blocks:
+        print(text)
+        return 0
+    for b in blocks:
+        tags = [b["kind"], b["lang"] or "-"]
+        tags += [t for t in ("furniture", "continued") if b[t]] + (["bold"] if b["bold"] else [])
+        kept = b["kind"] != "image" and not b["furniture"] and b["lang"] == "en"
+        print(f"--- {' '.join(tags)}{'' if kept else ' (set aside)'} at {b['bbox']}")
+        if b["text"]:
+            print(b["text"])
+    return 0
 
 
 def _cosine(a: list[float], b: list[float]) -> float:
