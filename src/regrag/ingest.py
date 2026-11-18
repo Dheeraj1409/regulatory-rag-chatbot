@@ -8,7 +8,11 @@ a run after installing Tesseract retries the scans. --force parses everything ag
 Parsing is CPU-bound, so pages go to worker processes, in slices: whole documents per worker
 would leave the 361-page additive appendix running alone long after the rest. Furniture,
 languages and tables over page breaks need the whole document, so they are settled here once
-its slices are back. Each document is written in one transaction: its row, then its pages.
+its slices are back, and then its structure (clauses, headings, dates). Each document is written
+in one transaction: its row, its pages, its elements.
+
+`restructure` builds the structure again from the stored pages, without parsing: structure rules
+change far more often than parsing does, and it takes seconds instead of minutes.
 """
 
 import asyncio
@@ -28,7 +32,7 @@ import psycopg
 import pymupdf
 from psycopg.types.json import Jsonb
 
-from regrag import clean, parse
+from regrag import clean, parse, structure
 
 SLICE = 16  # pages per task
 UNREAD_IMAGE_COVER = 0.25  # images over this share of a text page are reported: OCR skips them
@@ -129,7 +133,8 @@ async def ingest(
                 if isinstance(pages, str):
                     report.unreadable.append((source.doc_id, pages))
                     continue
-                await _write(conn, source, sha256, pages)
+                built = structure.build(source.doc_type, [(p.number, p.blocks) for p in pages])
+                await _write(conn, source, sha256, pages, built)
                 getattr(report, kind).append(source.doc_id)
                 _count(report, source.doc_id, pages)
     report.failed.sort()
@@ -169,7 +174,11 @@ async def _parse(pool: ProcessPoolExecutor, source: Source, sha256: str, kind: s
 
 
 async def _write(
-    conn: psycopg.AsyncConnection, source: Source, sha256: str, pages: list[parse.Page]
+    conn: psycopg.AsyncConnection,
+    source: Source,
+    sha256: str,
+    pages: list[parse.Page],
+    built: structure.Structure,
 ) -> None:
     async with conn.transaction():
         await conn.execute(
@@ -211,6 +220,68 @@ async def _write(
                     for p in pages
                 ],
             )
+        await write_structure(conn, source.doc_id, built)
+
+
+async def restructure(
+    conn: psycopg.AsyncConnection, only: Collection[str] = ()
+) -> dict[str, structure.Structure]:
+    """Builds every parsed document's structure (only those named in `only`, if given) again
+    from its stored pages, and writes it."""
+    cur = await conn.execute("SELECT doc_id, doc_type FROM documents ORDER BY doc_id")
+    docs = [(d, t) for d, t in await cur.fetchall() if not only or d in only]
+    unknown = set(only) - {d for d, _ in docs}
+    if unknown:
+        raise ValueError(f"not parsed: {', '.join(sorted(unknown))}")
+    built = {}
+    for doc_id, doc_type in docs:
+        built[doc_id] = structure.build(doc_type, await load_pages(conn, doc_id))
+        async with conn.transaction():
+            await write_structure(conn, doc_id, built[doc_id])
+    return built
+
+
+async def write_structure(
+    conn: psycopg.AsyncConnection, doc_id: str, built: structure.Structure
+) -> None:
+    """Replaces the document's elements and dates. Call inside a transaction."""
+    d = built.dates
+    await conn.execute(
+        "UPDATE documents SET notification_no = %s, notified_on = %s, published_on = %s,"
+        " in_force_on = %s, in_force_text = %s, consolidated_to = %s WHERE doc_id = %s",
+        (
+            d.notification_no,
+            d.notified_on,
+            d.published_on,
+            d.in_force_on,
+            d.in_force_text,
+            d.consolidated_to,
+            doc_id,
+        ),
+    )
+    await conn.execute("DELETE FROM elements WHERE doc_id = %s", (doc_id,))
+    async with conn.cursor() as cur:
+        await cur.executemany(
+            "INSERT INTO elements (doc_id, seq, page, kind, clause, heading, text, continued)"
+            " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+            [
+                (doc_id, seq, e.page, e.kind, e.clause, e.heading, e.text, e.continued)
+                for seq, e in enumerate(built.elements, 1)
+            ],
+        )
+
+
+async def load_pages(
+    conn: psycopg.AsyncConnection, doc_id: str
+) -> list[tuple[int, list[parse.Block]]]:
+    """A parsed document's pages as structure.build takes them: (page number, blocks)."""
+    cur = await conn.execute(
+        "SELECT page, blocks FROM pages WHERE doc_id = %s ORDER BY page", (doc_id,)
+    )
+    return [
+        (number, [parse.Block(**{**b, "bbox": tuple(b["bbox"])}) for b in blocks])
+        for number, blocks in await cur.fetchall()
+    ]
 
 
 def _count(report: Report, doc_id: str, pages: list[parse.Page]) -> None:

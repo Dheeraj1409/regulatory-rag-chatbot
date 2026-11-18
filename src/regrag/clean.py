@@ -49,11 +49,13 @@ EDGE_LINES = 3  # lines looked at, at the top of a block in the top band and the
 REPEAT_SHARE = 0.15  # an edge line on at least this share of the pages (and on 2+) is furniture
 PAGE_NUMBER = re.compile(r"(page\s*)?\d{1,4}(\s*(of|/)\s*\d{1,4})?|[-–]\s*\d{1,4}\s*[-–]", re.I)
 # Every Gazette of India prints the same running header (English, Hindi, legacy-font Hindi), the
-# same masthead codes on page 1 and the same printer's colophon on its last page. Written out,
-# because a 3-page notification's header isn't on enough pages to repeat (odd and even pages
-# differ). Matched on _furniture_key: no spaces, digits as #.
+# same masthead on page 1 (codes, "PART III—Section 4", "5361 GI/2025" at the foot) and the same
+# printer's colophon on its last page. Written out, because a 3-page notification's header isn't
+# on enough pages to repeat (odd and even pages differ). Matched on _furniture_key: no spaces,
+# digits as #.
 GAZETTE = re.compile(
-    r"#?(thegazetteofindia:extraordinary|\[partiii[—-]sec\.?#\]|\[भागiii[—-]खण्?ड#\]"
+    r"#?(thegazetteofindia:extraordinary|\[?partiii[—-]sec(\.|tion)?#\]?|\[?भागiii[—-]खण्?ड#\]?"
+    r"|#gi/#"
     r"|भारतकारा\S{0,3}पत्र:असाधारण|¹hkkxiiiµ\[k\.m#º|hkkjrdkjkti=k%vlk/kj\.k"
     r"|xxxgid[eh]xxx|regd\.no\.d\.l\.-#/#|cg-dl-e-#-#"
     r"|uploadedbydte\.ofprintingatgovernmentofindiapress,ringroad,mayapuri,newdelhi-#?"
@@ -115,17 +117,23 @@ def mark_furniture(pages: Sequence[Page]) -> None:
         )
 
     for page in pages:
+        # A Gazette numbers its first page "(1)" at the foot; elsewhere "(3)" is a clause number.
+        own_number = f"({page.number})"
+
+        def on_page(line: str, own_number=own_number) -> bool:
+            return furniture(line) or line.strip() == own_number
+
         edges = {id(block): (top, bottom) for block, top, bottom in _edge_blocks(page)}
         blocks = []
         for block in page.blocks:
             top, bottom = edges.get(id(block), (False, False))
             lines = block.text.split("\n")
             if block.kind == "table":
-                _drop_header_rows(block, furniture)
+                _drop_header_rows(block, on_page)
             elif block.kind == "text" and all(GAZETTE.fullmatch(_furniture_key(x)) for x in lines):
-                block.furniture = True  # the masthead codes sit mid-page on page 1
+                block.furniture = True  # the masthead sits mid-page on page 1
             elif top or bottom:
-                blocks += _peel(block, top, bottom, furniture)
+                blocks += _peel(block, top, bottom, on_page)
                 continue
             blocks.append(block)
         page.blocks = blocks

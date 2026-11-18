@@ -30,7 +30,7 @@ from typing import NamedTuple
 
 import pymupdf
 
-PARSER_VERSION = "1"  # bump on any change to the output: every document is parsed again
+PARSER_VERSION = "2"  # bump on any change to the output: every document is parsed again
 
 # Ligatures come out as their letters ("fi", not "ﬁ"); images are found separately.
 TEXT_FLAGS = (

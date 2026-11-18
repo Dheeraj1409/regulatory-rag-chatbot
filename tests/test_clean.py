@@ -110,6 +110,21 @@ def test_a_clause_number_at_the_bottom_of_a_page_is_not_a_page_number() -> None:
     assert [b.furniture for b in page.blocks] == [False]
 
 
+def test_a_gazettes_masthead_is_furniture() -> None:
+    """Page 1 of every Gazette: "PART III—Section 4" mid-page, and at the foot the issue code
+    and the page number in brackets. Structure would read that "(1)" as a clause."""
+    page = _page(
+        1,
+        _block("भाग III—खण् ड 4\nPART III—Section 4", y=343),
+        _block("5361 GI/2025\n(1)", y=762),
+    )
+    mark_furniture([page])
+    assert [(b.text, b.furniture) for b in page.blocks] == [
+        ("भाग III—खण् ड 4\nPART III—Section 4", True),
+        ("5361 GI/2025\n(1)", True),
+    ]
+
+
 def _table(rows: list[list[str]], y: float = 100) -> Block:
     return Block("table", (72, y, 500, y + 300), text=table_markdown(rows), rows=rows)
 
