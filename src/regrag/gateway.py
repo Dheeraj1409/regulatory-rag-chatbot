@@ -3,6 +3,7 @@ OpenAI-compatible API. Each call names its pipeline step (`feature`) and the use
 the gateway's budgets, traces and dashboards show cost and latency per step."""
 
 from collections.abc import Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -18,6 +19,11 @@ Feature = Literal["embed-index", "embed-query", "rewrite", "answer", "judge", "c
 # give answer a semantic rule: two questions a number apart embed almost the same.
 # off: evals, so latency and cost are measured, not served from the cache.
 Cache = Literal["auto", "refresh", "off"]
+
+# The user an online request is for: the chat API builds the pipeline once, with one user_id,
+# and sets this per turn, so the gateway's per-user budgets, rate limits and cache keep each
+# conversation apart. Unset (offline, CLI): the user_id passed in.
+USER: ContextVar[str | None] = ContextVar("regrag_user", default=None)
 
 # Inputs per request. The gateway takes up to 2048, but its provider timeout is 60 s, and local
 # nomic on CPU embeds ~3,500 characters a second: 64 table-heavy chunks timed out (Topic 7).
@@ -90,7 +96,7 @@ async def chat(
     """Temperature 0 unless given: answers should be reproducible, and the gateway caches only
     reproducible requests."""
     params.setdefault("temperature", 0.0)
-    gateway = {"user_id": user_id, "feature": feature, "cache": cache}
+    gateway = {"user_id": USER.get() or user_id, "feature": feature, "cache": cache}
     return await client.chat.completions.create(
         model=model, messages=messages, extra_body={"gateway": gateway}, **params
     )
@@ -109,7 +115,7 @@ async def chat_flagged(
     """chat, and what the gateway's guardrails found and let through (x-gateway-flagged:
     prompt_injection in the request, a leak or the wrong format in the answer)."""
     params.setdefault("temperature", 0.0)
-    gateway = {"user_id": user_id, "feature": feature, "cache": cache}
+    gateway = {"user_id": USER.get() or user_id, "feature": feature, "cache": cache}
     raw = await client.chat.completions.with_raw_response.create(
         model=model, messages=messages, extra_body={"gateway": gateway}, **params
     )
@@ -126,7 +132,9 @@ async def _embed(
     feature: Feature,
 ) -> list[list[float]]:
     response = await client.embeddings.create(
-        model=model, input=inputs, extra_body={"gateway": {"user_id": user_id, "feature": feature}}
+        model=model,
+        input=inputs,
+        extra_body={"gateway": {"user_id": USER.get() or user_id, "feature": feature}},
     )
     data = sorted(response.data, key=lambda e: e.index)
     if len(data) != len(inputs) or any(len(e.embedding) != dims for e in data):

@@ -104,3 +104,16 @@ async def test_chat_sends_gateway_options_and_temperature_zero() -> None:
     assert requests[0]["gateway"] == {"user_id": "u1", "feature": "answer", "cache": "auto"}
     assert requests[0]["temperature"] == 0.0
     assert reply.choices[0].message.content == "ok"
+
+
+async def test_the_online_user_replaces_the_pipelines() -> None:
+    """The chat API builds the pipeline once with one user_id and sets gateway.USER per turn."""
+    requests: list[dict] = []
+    client = _client(_fake_embeddings(requests))
+    token = gateway.USER.set("web-0123")
+    try:
+        await gateway.embed_query(client, "t1", model="nomic-embed-text", user_id="web")
+    finally:
+        gateway.USER.reset(token)
+    await gateway.embed_query(client, "t2", model="nomic-embed-text", user_id="web")
+    assert [r["gateway"]["user_id"] for r in requests] == ["web-0123", "web"]

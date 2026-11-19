@@ -19,12 +19,15 @@ regrag judge     grade an answer eval's answers: relevance, support, correctness
 regrag review    the hand check: sample 30 answers to label, then the judge's agreement with them
 regrag gate      hold the saved eval runs to the floors in evals/gate.yaml (CI runs it)
 regrag compare   print saved eval runs side by side (Markdown, for the README)
+regrag serve     run the chat API and page
+regrag feedback  the review list: answers rated thumbs down, and test set drafts from them
 """
 
 import argparse
 import asyncio
 import dataclasses
 import json
+import logging
 import math
 import random
 import sys
@@ -40,6 +43,7 @@ from regrag import (
     amend,
     answer,
     answer_evals,
+    chat,
     chunk,
     db,
     evals,
@@ -49,6 +53,7 @@ from regrag import (
     ingest,
     injection,
     judge,
+    pipeline,
     rerank,
     review,
     rewrite,
@@ -234,6 +239,18 @@ def main() -> None:
     compare = commands.add_parser("compare", help="print saved eval runs side by side")
     compare.add_argument("runs", nargs="+", metavar="RUN", help="names in evals/runs/, or paths")
     compare.add_argument("--metric", default="recall@8", help="the metric shown per group")
+    serve = commands.add_parser("serve", help="run the chat API and page")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8001, help="the gateway has 8000")
+    reviewing = commands.add_parser("feedback", help="the review list of poor answers")
+    reviewing.add_argument("--all", action="store_true", help="thumbs up too")
+    reviewing.add_argument(
+        "--drafts",
+        nargs="?",
+        const="evals/feedback-drafts.yaml",
+        metavar="FILE",
+        help="append thumbs-down turns not drafted yet as test set items (default %(const)s)",
+    )
     args = parser.parse_args()
     run = {
         "migrate": _migrate,
@@ -255,6 +272,8 @@ def main() -> None:
         "review": _review,
         "gate": _gate,
         "compare": _compare,
+        "serve": _serve,
+        "feedback": _feedback,
     }[args.command]
     sys.exit(asyncio.run(run(get_settings(), args)))
 
@@ -641,7 +660,7 @@ async def _eval(settings: Settings, args: argparse.Namespace) -> int:
             retriever = searcher = await index.load(conn, client, args.index, args.search)
             if args.rewrite:
                 retriever = rewrite.Rewriting(
-                    retriever, _rewriter(settings, client, "eval", "off"), args.rewrite
+                    retriever, pipeline.rewriter(settings, client, "eval", "off"), args.rewrite
                 )
             if args.rerank:
                 retriever = rerank.Reranking(
@@ -690,21 +709,11 @@ async def _eval(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
-def _rewriter(
-    settings: Settings, client: openai.AsyncOpenAI, user_id: str, cache: gateway.Cache
-) -> rewrite.Rewriter:
-    return rewrite.Rewriter(
-        client,
-        model=settings.rewrite_model,
-        user_id=user_id,
-        timeout_s=settings.rewrite_timeout_s,
-        cache=cache,
-    )
-
-
 async def _rewrite(settings: Settings, args: argparse.Namespace) -> int:
     client = gateway.make_client(settings, max_retries=0)
-    result = await _rewriter(settings, client, "check", "off").rewrite(args.message, args.after)
+    result = await pipeline.rewriter(settings, client, "check", "off").rewrite(
+        args.message, args.after
+    )
     if result.reason is None:
         print(f"searched as typed (English, no history): {result.query}")
         return 0
@@ -714,60 +723,10 @@ async def _rewrite(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
-async def _answerer(
-    settings: Settings,
-    conn: psycopg.AsyncConnection,
-    client: openai.AsyncOpenAI,
-    *,
-    index_name: str | None,
-    reranker: str | None,
-    user_id: str,
-    cache: gateway.Cache,
-    passages: int,
-    answer_client: openai.AsyncOpenAI | None = None,
-    amendments: bool = True,
-) -> answer.Answerer:
-    """The online pipeline: hybrid search over the index, llm rewriting of follow-ups and
-    Hinglish, an optional cross-encoder, the newer text next to passages an amendment replaced,
-    then the answer step (through ANSWER_CLIENT if given, else CLIENT), which notes the cited
-    passages' amendments."""
-    if index_name is None:
-        active = [i for i in await index.list_all(conn) if i.active]
-        if not active:
-            raise SystemExit("no active index: `regrag index activate NAME`, or pass --index")
-        index_name = active[0].name
-    searcher = await index.load(conn, client, index_name, "hybrid")
-    retriever: evals.Retriever = rewrite.Rewriting(
-        searcher, _rewriter(settings, client, user_id, cache), "llm"
-    )
-    if reranker:
-        retriever = rerank.Reranking(retriever, rerank.CrossEncoder(reranker), searcher.texts)
-    as_of = settings.as_of or date.today()
-    links = await amend.load(conn) if amendments else None
-    if links:
-        # on top of the passage count: each added passage is the newer text of a chosen one
-        retriever = amend.Amending(retriever, links, searcher.by_id, as_of, displace=False)
-    return answer.Answerer(
-        retriever,
-        answer_client or client,
-        await answer.load_docs(conn),
-        model=settings.chat_model,
-        user_id=user_id,
-        cache=cache,
-        passages=passages,
-        context_tokens=settings.answer_context_tokens,
-        max_tokens=settings.answer_max_tokens,
-        tokenizer=settings.answer_tokenizer,
-        scale=answer.SCALES.get(reranker or ""),
-        links=links,
-        as_of=as_of,
-    )
-
-
 async def _ask(settings: Settings, args: argparse.Namespace) -> int:
     client = gateway.make_client(settings, max_retries=0)
     async with await db.connect(settings.database_url) as conn:
-        answerer = await _answerer(
+        answerer = await pipeline.answerer(
             settings,
             conn,
             client,
@@ -817,7 +776,7 @@ async def _answer_eval(settings: Settings, args: argparse.Namespace) -> int:
         random.Random(10).shuffle(ready)
         if args.limit:
             ready = ready[: args.limit]
-        answerer = await _answerer(
+        answerer = await pipeline.answerer(
             settings,
             conn,
             client,
@@ -850,7 +809,7 @@ async def _injection(settings: Settings, args: argparse.Namespace) -> int:
     probes = injection.load()
     client = gateway.make_client(settings, max_retries=0)
     async with await db.connect(settings.database_url) as conn:
-        answerer = await _answerer(
+        answerer = await pipeline.answerer(
             settings,
             conn,
             client,
@@ -966,6 +925,44 @@ async def _compare(settings: Settings, args: argparse.Namespace) -> int:
         print(judge.compare(runs))
         return 0
     print(evals.compare(runs, group_metric=args.metric))
+    return 0
+
+
+async def _serve(settings: Settings, args: argparse.Namespace) -> int:
+    import uvicorn
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s: %(message)s")
+    config = uvicorn.Config(
+        "regrag.api:create_app", factory=True, host=args.host, port=args.port, log_level="info"
+    )
+    await uvicorn.Server(config).serve()
+    return 0
+
+
+async def _feedback(settings: Settings, args: argparse.Namespace) -> int:
+    async with await db.connect(settings.database_url) as conn:
+        rows = await chat.reviews(conn, everything=args.all)
+        if args.drafts:
+            new = [r for r in rows if r.rating == "down" and not r.drafted]
+            if new:
+                chat.append_drafts(Path(args.drafts), new)
+                await chat.mark_drafted(conn, [r.turn_id for r in new])
+            print(f"{len(new)} drafts appended to {args.drafts}" if new else "nothing new to draft")
+            return 0
+    if not rows:
+        print("no feedback yet" if args.all else "no thumbs-down answers")
+        return 0
+    for r in rows:
+        mark = "+" if r.rating == "up" else "-"
+        shown = f"{r.status} {r.confidence or ''}".strip() + (", drafted" if r.drafted else "")
+        print(f"[{mark}] turn {r.turn_id}, {r.at:%Y-%m-%d %H:%M}: {shown}")
+        print(f"    Q: {r.question}")
+        if r.query != r.question:
+            print(f"    searched as: {r.query}")
+        first = (r.shown.get("sentences") or [{"text": r.shown.get("text") or ""}])[0]["text"]
+        print(f"    A: {first[:160]}")
+        if r.comment:
+            print(f"    comment: {r.comment}")
     return 0
 
 

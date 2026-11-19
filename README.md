@@ -28,7 +28,8 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 | Answers: citations from passage numbers, three refusals, confidence from checks and the reranker, documents as data, 3/5/8 passages compared | Built (see [Answers](#answers)): 3 passages by default; refusals 80% (target 90%); llama3.2 on CPU is a stand-in, 50 s per question against 4 s |
 | Answer evals: a judge model, a hand check of 30, an injection probe set, a gate in CI | Built (see [Answer evals](#answer-evals)): the llama3.2 judge fails its check (kappa 0.06), so the hand labels are the measure: 43% correct, 63% of sentences supported (targets 85%, 95%); the 30 labels are Claude's draft, not yet reviewed by a person |
 | Amendments: what each amendment changes, linked to the clauses of the original and the compendiums; notes in answers; the newer text in the context | Built (see [Amendments](#amendments)): 197 changes read, 100% of a hand-written 88 (tuned on it; 20 of 20 held out); 5 of the test set's 6 outdated places marked; recall@8 +3 / -0; every answer citing replaced text gets a note (35 of 107 had none before), but llama3.2 still answers from the old text |
-| Chat page, production | To do |
+| Chat page and feedback: an API, a page with citations that open the PDF page, thumbs up/down with a comment, a review list that drafts test set items | Built (see [Chat page and feedback](#chat-page-and-feedback)): works end to end; 46-53 s an answer on CPU llama3.2 against the 4 s target |
+| Production: scheduled ingest, tracing, cache invalidation, p95 and cost | To do |
 
 ## How it fits together
 
@@ -565,8 +566,9 @@ are nearly standalone. Their originals, asked plainly, score 90%: that's the cei
   setting is `REWRITE_MODEL`. Rewrites use the gateway's exact cache online, off in evals.
 
 Not done: multi-query expansion and HyDE (one rewrite already costs 2 s here; each extra
-query is another LLM call and another search), and storing conversations (the API's job,
-Topic 13: the last 3 user questions per session, in Postgres).
+query is another LLM call and another search). Conversations are stored by the chat API
+([Chat page and feedback](#chat-page-and-feedback)): each turn's history is the conversation's
+earlier questions, and the rewriter reads the last 3.
 
 ## Reranking
 
@@ -743,8 +745,8 @@ out. Six probes are a smoke test, not a measure: Topic 11 replaced them with a p
 
 Not done: 12 passages (it needs `OLLAMA_CONTEXT_LENGTH=8192` on the Ollama server, which needs
 sudo, and `OLLAMA_CONTEXT_WINDOW` in the gateway and `ANSWER_CONTEXT_TOKENS` here to match), a
-hosted answer model, streaming the checked sentences to the chat page (Topic 13), amendment links
-in answers (Topic 12).
+hosted answer model, streaming to the chat page (the page gets the whole checked answer: see
+[Chat page and feedback](#chat-page-and-feedback)), amendment links in answers (Topic 12).
 
 ## Answer evals
 
@@ -1028,13 +1030,51 @@ clauses the structure step numbered wrong (nutra-2016 regulation 8; licensing "1
 1.2.1 :" is handled by a fallback that tries the section's parent); telling the model which
 passage replaced which (above); the injection probe set with the newer passages added.
 
+## Chat page and feedback
+
+`regrag serve` runs the chat API and its page on 127.0.0.1:8001 (the gateway has 8000). The
+page is plain HTML, CSS and JavaScript served by the API, with no build step. Each answer shows
+its sentences with citation marks. A mark, and each source under the answer, opens the official
+PDF at the cited page. Then come the confidence (its reasons on hover), the amendment notes
+(folded, since they are often longer than the answer), the "not legal advice" note, and thumbs
+up/down with an optional comment.
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/chat` | `{conversation_id?, message}` → the answer as the page shows it, stored as a turn; no id starts a conversation |
+| `GET /api/conversations/{id}` | the turns as they were shown, with their feedback (the page reloads a conversation from it) |
+| `POST /api/feedback` | `{conversation_id, turn_id, rating: up/down, comment?}`; a second rating replaces the first |
+| `GET /healthz` | Postgres reachable; the index answers come from |
+
+| Decision | Why |
+|---|---|
+| The pipeline is built once at startup, in one process | BM25 over every chunk, the passages, the tokenizer and the amendment links live in memory (2.9 s to load). `pipeline.py` builds it the same way for `ask`, the answer evals and the API, so the page runs what was measured |
+| The whole answer, not streamed | The model writes JSON (sentences with passage numbers), and the code checks every sentence before anything is shown (Topic 10): a streamed sentence could be one the checks drop. The page shows a timer instead |
+| A conversation's random id is its only key (no login) | The page keeps it in localStorage. Feedback must name the turn's conversation too: turn ids count up, so a guessed one can't rate someone else's answer |
+| The gateway sees a hash of the conversation id (`web-` + 16 hex) | Its per-user budgets, rate limits and cache keep conversations apart, and its logs never hold the id that opens a conversation. The pipeline is built with one user id; a per-request `ContextVar` (`gateway.USER`) replaces it for each turn |
+| History = the conversation's earlier questions as typed (last 10 loaded; the rewriter reads 3) | As Topic 8 decided: the rewriter sees questions, not answers |
+| A turn stores the whole answer record and what the page showed | Review sees exactly what the user saw; errors stay in the record, and the page gets a plain apology |
+| No reranker online by default (`CHAT_RERANK`) | BGE takes ~15 s on this CPU. Without it answers are never High and the off-topic refusal (BGE < -5) is off; set `CHAT_RERANK=bge` where there's a GPU or a hosted reranker |
+| Model text goes in with `textContent`, and a `Content-Security-Policy: default-src 'self'` | Answers quote regulation text and the model's words; they must never run as HTML. Links must be http(s) |
+| Poor answers become test items by hand: `regrag feedback --drafts` | Spec F7: each thumbs-down turn not yet drafted is written as a test set item: the question (the rewrite, since a follow-up doesn't stand alone), TODO for the answer and evidence, and comments with the user's comment and what was shown. A person writes the correct answer against the PDF and moves it into `evals/testset.yaml`, where `regrag testset` checks its quotes |
+
+Live check (2026-11-19, llama3.2 on CPU, no reranker): "Do I have to declare barley as an
+allergen?" took 46 s and came back self-contradicting ("No", then "must be declared"). It was
+rated thumbs down with a comment, and `regrag feedback --drafts` wrote it as item `fb-1`. The
+follow-up "and what about oats?" was searched as "Do roasted barley and oats need to be declared
+as allergens in sattu?" (53 s). Reloading the page restored both turns and the rating.
+
+Not done (Topic 14): a connection pool and reconnecting after a Postgres restart (the API holds
+two connections, one for search and one for storage); answers within 4 s (a hosted model); a
+login; rate limits of its own (the gateway's per-user limits apply); deleting old conversations.
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `rerank.py` a cross-encoder that rescores search's top candidates, `amend.py` amendments: their instructions read, linked to the clauses they changed, notes for answers, the newer text next to the old, `answer.py` the answer step (prompt and context budget, checks, confidence, refusals, citations, rendering), `answer_evals.py` the test set answered with 3/5/8 passages, scored against the labels, `judge.py` the judge model's relevance, support and correctness verdicts and their metrics, `review.py` the hand check (a sample to label, agreement with the judge), `injection.py` the injection probe set run, `gate.py` the eval gate CI runs, `cli.py` the `regrag` command |
-| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model; the answer step (budget, defused tags, checks, confidence, each refusal, failures, amendment notes) and answer evals (scoring, resuming, summaries) with a fake model; the judge (what code decides, shared prompt start, failed calls, clause agreement, resuming), the hand check (sample, kept labels, kappa, agreement), injection probes (goals, planting); amendments (nesting, quotes, notation, links and statuses, affected passages, the newer passage, gold scoring, two real amendments) and the gate (floors, stale runs, a loss against the base, the committed gate file); each prompt's text pinned to its version |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `rerank.py` a cross-encoder that rescores search's top candidates, `amend.py` amendments: their instructions read, linked to the clauses they changed, notes for answers, the newer text next to the old, `answer.py` the answer step (prompt and context budget, checks, confidence, refusals, citations, rendering), `pipeline.py` the online pipeline as `ask`, the evals and the API build it, `chat.py` conversations, turns, feedback, the answer as the page shows it, test set drafts, `api.py` the chat API (FastAPI), `static/` the chat page (HTML, CSS, JS), `answer_evals.py` the test set answered with 3/5/8 passages, scored against the labels, `judge.py` the judge model's relevance, support and correctness verdicts and their metrics, `review.py` the hand check (a sample to label, agreement with the judge), `injection.py` the injection probe set run, `gate.py` the eval gate CI runs, `cli.py` the `regrag` command |
+| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model; the answer step (budget, defused tags, checks, confidence, each refusal, failures, amendment notes) and answer evals (scoring, resuming, summaries) with a fake model; the judge (what code decides, shared prompt start, failed calls, clause agreement, resuming), the hand check (sample, kept labels, kappa, agreement), injection probes (goals, planting); amendments (nesting, quotes, notation, links and statuses, affected passages, the newer passage, gold scoring, two real amendments) and the gate (floors, stale runs, a loss against the base, the committed gate file); the chat API with a fake pipeline and a real Postgres (history, the per-conversation gateway user, bad requests, feedback replaced and scoped to its conversation, the review list, the page and its security headers) and test set drafts that validate as items; each prompt's text pinned to its version |
 | `evals/` | `testset.yaml` the 140 questions (120 + 20 follow-ups); `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages; answer runs' summaries too); `answers/` every answer an answer eval made, with the passages it was given (JSONL, one line per question); `judgments/` the judge's verdicts on them, with reasons (JSONL); `review/` the hand check: a sheet to read and the labels; `injections.yaml` the injection probe set; `amendments.yaml` what 19 amendments change, written by hand; `gate.yaml` what CI holds the runs to |
 | `.github/workflows/ci.yml` | Lint, tests (with a Postgres service) and `regrag gate` on every push and pull request |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
@@ -1072,6 +1112,8 @@ uv run regrag judge answers-llama32-bge --passages 3   # the judge grades the 3-
 uv run regrag review sample                  # write the hand-check sheet and labels file (30 answers)
 uv run regrag review agree                   # the hand labels beside the judge's verdicts
 uv run regrag gate                           # the saved runs against evals/gate.yaml (what CI runs)
+uv run regrag serve                          # the chat page on http://127.0.0.1:8001 (API docs at /api/docs)
+uv run regrag feedback                       # thumbs-down answers; --drafts writes them as test set items
 uv run pytest
 ```
 

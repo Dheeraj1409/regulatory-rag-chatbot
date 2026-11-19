@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FSSAI Regulations Q&amp;A</title>
+  <link rel="stylesheet" href="chat.css">
+  <script src="chat.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>FSSAI regulations</h1>
+      <p class="sub">Answers from 56 official FSSAI documents, with the page each line comes from.</p>
+    </div>
+    <button id="new" type="button" class="quiet">New conversation</button>
+  </header>
+
+  <main id="log" aria-live="polite">
+    <section id="empty">
+      <p>Ask in English or Hinglish. Try:</p>
+      <div class="examples">
+        <button type="button" class="example">My sattu is made from roasted barley and chana. Do I have to declare barley as an allergen?</button>
+        <button type="button" class="example">What nutrition information must a food label show?</button>
+        <button type="button" class="example">FSSAI licence kitne saal ke liye valid hota hai?</button>
+      </div>
+    </section>
+  </main>
+
+  <form id="ask">
+    <textarea id="message" rows="2" maxlength="1000" placeholder="Ask about FSSAI regulations…" required></textarea>
+    <button id="send" type="submit">Ask</button>
+  </form>
+  <p class="foot">Information from the regulations, not legal advice.</p>
+</body>
+</html>

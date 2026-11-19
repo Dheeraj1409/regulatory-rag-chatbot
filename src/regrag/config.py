@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     # The date amendments are judged in force on (Topic 12). Unset: today. Evals record it, so a
     # run can be repeated as of the same day.
     as_of: date | None = None
+    # The chat API's reranker (Topic 13), a name in rerank.MODELS. Unset: none, because BGE
+    # takes ~15 s on this CPU. Without it answers are never High and the off-topic refusal
+    # (BGE score < -5) is off: set it to bge where there's a GPU or a hosted reranker.
+    chat_rerank: str | None = None
 
 
 @lru_cache
