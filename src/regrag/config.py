@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     # takes ~15 s on this CPU. Without it answers are never High and the off-topic refusal
     # (BGE score < -5) is off: set it to bge where there's a GPU or a hosted reranker.
     chat_rerank: str | None = None
+    index_poll_s: float = 30.0  # the API checks the active index (and its connections) this often
+    reload_grace_s: float = 180.0  # a replaced pipeline's turns finish (~50 s each on CPU)
+    # The answer model's price per million tokens, for `regrag stats`; 0 for a local model.
+    answer_price_in: float = 0.0
+    answer_price_out: float = 0.0
 
 
 @lru_cache

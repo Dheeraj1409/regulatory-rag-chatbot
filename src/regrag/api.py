@@ -12,8 +12,16 @@ conversation has no login: its random id, kept by the page, is the key to it.
 
 The answer comes back whole, not streamed word by word: the model writes JSON (sentences with
 passage numbers) that the code checks before anything is shown (Topic 10).
+
+Production (Topic 14): every INDEX_POLL_S a watcher asks Postgres which index is active. When
+`regrag refresh` switched it, or a connection broke (Postgres restarted), it builds a fresh
+pipeline beside the old one and swaps it in; turns already running finish on the old one,
+whose connections close RELOAD_GRACE_S later. A turn that hits a dead connection gets a 503
+and the next poll repairs it. Each turn stores its steps' seconds (rewrite, embed, vector,
+rerank, retrieve, answer): `regrag stats` reads them for p50/p95.
 """
 
+import asyncio
 import logging
 import time
 import uuid
@@ -24,6 +32,7 @@ from typing import Any, Protocol
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -51,9 +60,10 @@ class Service:
     store: psycopg.AsyncConnection  # conversations, turns, feedback
     index_name: str
     reranker: str | None
-    # Clears what the search wrappers keep per search for eval reports (timings, rewrite
-    # errors): a server would grow those lists for as long as it runs.
-    forget: Callable[[], None] = lambda: None
+    # Returns the turn's seconds per search step and clears what the search wrappers keep per
+    # search for eval reports (timings, rewrite errors): a server would grow those lists for as
+    # long as it runs.
+    forget: Callable[[], dict[str, float]] = dict
     closing: list[psycopg.AsyncConnection] = field(default_factory=list)
 
 
@@ -71,18 +81,62 @@ class FeedbackIn(BaseModel):
     comment: str | None = Field(None, max_length=chat.MAX_COMMENT)
 
 
-def forgetter(retriever: Any) -> Callable[[], None]:
-    lists = [
-        *getattr(retriever, "timings", {}).values(),
-        getattr(retriever, "errors", []),
-        getattr(retriever, "added", []),
-    ]
+def forgetter(retriever: Any) -> Callable[[], dict[str, float]]:
+    timings: dict[str, list[float]] = getattr(retriever, "timings", {})
+    lists = [*timings.values(), getattr(retriever, "errors", []), getattr(retriever, "added", [])]
 
-    def forget() -> None:
+    def forget() -> dict[str, float]:
+        # Summed: a turn can search more than once. Two turns at the same moment would mix
+        # their timings; a single-process demo accepts that.
+        seconds = {step: sum(values) for step, values in timings.items() if values}
         for items in lists:
             items.clear()
+        return seconds
 
     return forget
+
+
+async def live_index(settings: Settings) -> str | None:
+    """The active index's name, over a new connection (the service's may be the broken one)."""
+    async with await psycopg.AsyncConnection.connect(settings.database_url) as conn:
+        cur = await conn.execute("SELECT name FROM search_indexes WHERE active")
+        row = await cur.fetchone()
+        return row[0] if row else None
+
+
+def stale(svc: Service, active: str | None) -> str | None:
+    """Why the loaded pipeline should be rebuilt, if it should."""
+    if any(c.broken or c.closed for c in svc.closing):
+        return "a connection to Postgres broke"
+    if active is not None and active != svc.index_name:
+        return f"the active index is now {active} (was {svc.index_name})"
+    return None
+
+
+async def close_later(conns: Sequence[psycopg.AsyncConnection], grace_s: float) -> None:
+    await asyncio.sleep(grace_s)
+    for conn in conns:
+        await conn.close()
+
+
+async def watch(app: FastAPI, settings: Settings) -> None:
+    """Rebuilds the pipeline when it's stale (see the module docstring). A failed rebuild is
+    logged and tried again next poll; the old pipeline keeps serving meanwhile."""
+    while True:
+        await asyncio.sleep(settings.index_poll_s)
+        try:
+            why = stale(app.state.service, await live_index(settings))
+            if why is None:
+                continue
+            log.warning("reloading the pipeline: %s", why)
+            started = time.perf_counter()
+            old, app.state.service = app.state.service, await build(settings)
+            log.info("pipeline reloaded in %.1f s", time.perf_counter() - started)
+            app.state.closing.add(
+                asyncio.create_task(close_later(old.closing, settings.reload_grace_s))
+            )
+        except Exception:
+            log.exception("reload failed; trying again in %.0f s", settings.index_poll_s)
 
 
 async def build(settings: Settings) -> Service:
@@ -124,16 +178,29 @@ def create_app(service: Service | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        watcher = None
         if app.state.service is None:
+            settings = get_settings()
             started = time.perf_counter()
-            app.state.service = await build(get_settings())
+            app.state.service = await build(settings)
             log.info("pipeline loaded in %.1f s", time.perf_counter() - started)
+            watcher = asyncio.create_task(watch(app, settings))
         yield
+        tasks = [t for t in (watcher, *app.state.closing) if t]
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
         for conn in app.state.service.closing:
             await conn.close()
 
     app = FastAPI(title="regrag", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
     app.state.service = service
+    app.state.closing = set()  # tasks closing a replaced pipeline's connections
+
+    @app.exception_handler(psycopg.OperationalError)
+    async def database_down(request: Request, exc: psycopg.OperationalError) -> Response:
+        log.error("Postgres: %s", exc)
+        return JSONResponse({"detail": "the database is unavailable; please try again"}, 503)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next: Callable) -> Response:
@@ -162,8 +229,9 @@ def create_app(service: Service | None = None) -> FastAPI:
             raise HTTPException(503, "search failed; please try again") from None
         finally:
             gateway.USER.reset(token)
-            svc.forget()
+            steps = svc.forget()
         seconds = time.perf_counter() - started
+        result.seconds = steps | result.seconds
         shown = chat.view(result)
         turn_id = await chat.save_turn(
             svc.store,

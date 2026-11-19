@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly regrag refresh
+
+[Timer]
+# Monday night, India time; a run missed while the machine was off runs at the next boot.
+OnCalendar=Mon *-*-* 02:30:00 Asia/Kolkata
+Persistent=true
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target

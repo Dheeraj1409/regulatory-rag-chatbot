@@ -59,6 +59,7 @@ async def test_migrate_applies_each_file_once(url: str) -> None:
         "0004_embed_prefix.sql",
         "0005_amendments.sql",
         "0006_chat.sql",
+        "0007_index_input.sql",
     ]
     assert await db.migrate(url) == []
 

@@ -1,0 +1,21 @@
+# The weekly refresh (README "Production"): fetch the PDFs again, then `regrag refresh`.
+# A user unit: copy both files to ~/.config/systemd/user/, set WorkingDirectory to this
+# project's folder, then:  systemctl --user daemon-reload && systemctl --user enable --now regrag-refresh.timer
+# A failed run (a fetch failed, or the new index was held back) shows in
+#   systemctl --user status regrag-refresh    and    journalctl --user -u regrag-refresh
+[Unit]
+Description=regrag: fetch new FSSAI PDFs, build and check a new index, swap it in
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/regrag
+# uv usually lives in ~/.local/bin, which a user unit's PATH lacks.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# download.py exits 1 when a fetch fails: the refresh still runs on what was fetched ("-").
+ExecStart=-/usr/bin/env bash -c 'cd corpus && python3 download.py --force'
+ExecStart=/usr/bin/env uv run regrag refresh
+# Parsing runs on half the cores; keep the chat API responsive meanwhile.
+Nice=10
+TimeoutStartSec=2h

@@ -21,6 +21,8 @@ regrag gate      hold the saved eval runs to the floors in evals/gate.yaml (CI r
 regrag compare   print saved eval runs side by side (Markdown, for the README)
 regrag serve     run the chat API and page
 regrag feedback  the review list: answers rated thumbs down, and test set drafts from them
+regrag refresh   parse new PDFs, build a new index, activate it if it holds up (weekly timer)
+regrag stats     the chat turns' seconds per step (p50/p95) and the answer step's cost
 """
 
 import argparse
@@ -33,7 +35,7 @@ import random
 import sys
 import time
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import openai
@@ -54,9 +56,11 @@ from regrag import (
     injection,
     judge,
     pipeline,
+    refresh,
     rerank,
     review,
     rewrite,
+    stats,
     structure,
     testset,
 )
@@ -251,6 +255,11 @@ def main() -> None:
         metavar="FILE",
         help="append thumbs-down turns not drafted yet as test set items (default %(const)s)",
     )
+    commands.add_parser(
+        "refresh", help="parse new PDFs, build a new index, make it active if it holds up"
+    )
+    stats_ = commands.add_parser("stats", help="the chat turns' p50/p95 seconds per step, cost")
+    stats_.add_argument("--days", type=float, default=7.0)
     args = parser.parse_args()
     run = {
         "migrate": _migrate,
@@ -274,6 +283,8 @@ def main() -> None:
         "compare": _compare,
         "serve": _serve,
         "feedback": _feedback,
+        "refresh": _refresh,
+        "stats": _stats,
     }[args.command]
     sys.exit(asyncio.run(run(get_settings(), args)))
 
@@ -974,3 +985,24 @@ def _cosine(a: list[float], b: list[float]) -> float:
 def _report(name: str, ok: bool, detail: str) -> bool:
     print(f"{name:<11} {'ok' if ok else 'FAIL':<5} {detail}")
     return ok
+
+
+async def _refresh(settings: Settings, args: argparse.Namespace) -> int:
+    def say(line: str) -> None:
+        print(f"{datetime.now():%H:%M:%S} {line}", flush=True)
+
+    client = gateway.make_client(settings, max_retries=3)
+    async with await db.connect(settings.database_url) as conn:
+        if await db.pending(conn):
+            say("the database schema is behind: run `regrag migrate`")
+            return 1
+        return await refresh.refresh(conn, client, settings, say=say)
+
+
+async def _stats(settings: Settings, args: argparse.Namespace) -> int:
+    async with await db.connect(settings.database_url) as conn:
+        lines = await stats.report(
+            conn, args.days, settings.answer_price_in, settings.answer_price_out
+        )
+    print("\n".join(lines))
+    return 0

@@ -8,7 +8,7 @@ import yaml
 
 from regrag import answer, chat, db, gateway, testset
 from regrag.answer import Answer, Sentence, Source
-from regrag.api import Service, create_app
+from regrag.api import Service, create_app, forgetter, stale
 
 pytestmark = pytest.mark.anyio
 
@@ -159,3 +159,47 @@ async def test_the_page_is_served_with_a_strict_policy(api) -> None:
     assert "default-src 'self'" in page.headers["content-security-policy"]
     assert (await client.get("/chat.js")).status_code == 200
     assert (await client.get("/healthz")).json() == {"status": "ok", "index": "clause-300"}
+
+
+async def test_each_turn_stores_its_steps_seconds(url: str) -> None:
+    await db.migrate(url)
+    async with await db.connect(url) as store:
+        timings = {"rewrite": [1.0, 0.5], "embed": [0.2], "rerank": []}
+        app = create_app(Service(Fake(), store, "clause-300", None, forgetter(Timed(timings))))
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            turn = (await client.post("/api/chat", json={"message": "Salt?"})).json()["turn_id"]
+        cur = await store.execute("SELECT answer -> 'seconds' FROM turns WHERE id = %s", (turn,))
+        [seconds] = await cur.fetchone()  # type: ignore[misc]
+    assert seconds == {"rewrite": 1.5, "embed": 0.2}
+    assert timings == {"rewrite": [], "embed": [], "rerank": []}  # cleared for the next turn
+
+
+class Timed:
+    def __init__(self, timings: dict[str, list[float]]) -> None:
+        self.timings = timings
+
+
+class Conn:
+    def __init__(self, broken: bool = False, closed: bool = False) -> None:
+        self.broken, self.closed = broken, closed
+
+
+def test_the_pipeline_is_rebuilt_on_a_new_index_or_a_broken_connection() -> None:
+    svc = Service(Fake(), None, "clause-300", None, closing=[Conn(), Conn()])  # type: ignore[arg-type]
+    assert stale(svc, "clause-300") is None
+    assert stale(svc, None) is None  # no active index: keep serving the loaded one
+    assert "is now clause-300-20261119-0330" in (stale(svc, "clause-300-20261119-0330") or "")
+    svc.closing[1] = Conn(broken=True)  # type: ignore[call-overload]
+    assert "broke" in (stale(svc, "clause-300") or "")
+
+
+async def test_a_dead_database_is_a_503_not_a_500(url: str) -> None:
+    await db.migrate(url)
+    store = await db.connect(url)
+    await store.close()
+    app = create_app(Service(Fake(), store, "clause-300", None))
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post("/api/chat", json={"message": "Salt?"})
+    assert response.status_code == 503 and "database" in response.text

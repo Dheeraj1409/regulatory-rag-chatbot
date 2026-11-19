@@ -29,7 +29,7 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 | Answer evals: a judge model, a hand check of 30, an injection probe set, a gate in CI | Built (see [Answer evals](#answer-evals)): the llama3.2 judge fails its check (kappa 0.06), so the hand labels are the measure: 43% correct, 63% of sentences supported (targets 85%, 95%); the 30 labels are Claude's draft, not yet reviewed by a person |
 | Amendments: what each amendment changes, linked to the clauses of the original and the compendiums; notes in answers; the newer text in the context | Built (see [Amendments](#amendments)): 197 changes read, 100% of a hand-written 88 (tuned on it; 20 of 20 held out); 5 of the test set's 6 outdated places marked; recall@8 +3 / -0; every answer citing replaced text gets a note (35 of 107 had none before), but llama3.2 still answers from the old text |
 | Chat page and feedback: an API, a page with citations that open the PDF page, thumbs up/down with a comment, a review list that drafts test set items | Built (see [Chat page and feedback](#chat-page-and-feedback)): works end to end; 46-53 s an answer on CPU llama3.2 against the 4 s target |
-| Production: scheduled ingest, tracing, cache invalidation, p95 and cost | To do |
+| Production: scheduled ingest, tracing, cache invalidation, p95 and cost | Done: weekly refresh (parse, new index, eval vs live, swap), the API reloads on a swap or a broken connection, per-step timings, `regrag stats` |
 
 ## How it fits together
 
@@ -1064,18 +1064,74 @@ rated thumbs down with a comment, and `regrag feedback --drafts` wrote it as ite
 follow-up "and what about oats?" was searched as "Do roasted barley and oats need to be declared
 as allergens in sattu?" (53 s). Reloading the page restored both turns and the rating.
 
-Not done (Topic 14): a connection pool and reconnecting after a Postgres restart (the API holds
-two connections, one for search and one for storage); answers within 4 s (a hosted model); a
-login; rate limits of its own (the gateway's per-user limits apply); deleting old conversations.
+Not done here: answers within 4 s (a hosted model); a login; rate limits of its own (the
+gateway's per-user limits apply); deleting old conversations. Reconnecting after a Postgres
+restart is in Production, below.
+
+## Production
+
+Three things a demo can skip and a service can't: new documents reaching the index without a
+person rebuilding it, the running API picking up that index (and surviving a Postgres restart),
+and knowing how long a turn takes and what it costs.
+
+**The weekly refresh.** A systemd timer (`deploy/`) runs `download.py --force`, then
+`regrag refresh`:
+
+1. parse new or changed PDFs (unchanged ones are skipped by sha256, Topic 3);
+2. hash what an index would be built from: every chunk's text (with its title and heading),
+   pages and clause, plus the chunker and the model. Equal to the live index's hash: stop;
+3. rebuild the amendment links and build a new index beside the live one, named after it with
+   a time stamp (`clause-300-nomic-20261119-1425`);
+4. run the retrieval test set through both, hybrid search with amendments and no LLM
+   rewriting (no model noise; a minute, not an hour);
+5. activate the new index only if it lost at most one question net in the top 8 and shows no
+   more replaced text in place of the current text. Else it stays inactive, the live one keeps
+   serving, and the run exits 1 so the timer shows it as failed.
+
+**The API follows the swap.** Every `INDEX_POLL_S` (30 s) the API asks Postgres which index
+is active, over a fresh connection. When it changed, or one of its own connections broke, it
+builds a new pipeline beside the old one (3 s) and swaps it in. Turns already running finish on
+the old one, whose connections close `RELOAD_GRACE_S` (180 s) later. A turn that meets a dead
+connection gets a 503, not a 500, and the next poll repairs it.
+
+**Timings and cost.** Each turn now stores its steps' seconds (rewrite, embed, vector, rerank,
+retrieve, answer) beside the answer step's tokens. `regrag stats [--days 7]` prints p50/p95/max
+per step and the answer step's cost per 1,000 answers at `ANSWER_PRICE_IN/OUT`.
+
+| Decision | Why |
+|---|---|
+| Build a new index on a content hash, not on "something was parsed" | 9 documents are parsed again every run until OCR is installed (their failed pages are retried), and nothing in them changes. A hash of the chunks also catches what a parse flag misses: a run that parsed, then died before the index was built |
+| A new index beside the live one, never an in-place update | The live index never holds half a corpus; rollback is `regrag index activate` the old name. Two stamped indexes are kept, older ones dropped |
+| The gate is "no worse than live, measured now", not the floors in `evals/gate.yaml` | Same test set, same code, same moment: the only difference is the documents. One question net is allowed (1 of 117, ties and moved chunk boundaries). A changed document that breaks a label's quote holds the index back too (`testset.check`): the label needs a person |
+| No LLM rewriting or reranking in the refresh's eval | They change answers, not which chunks exist; llama3.2's rewrites vary run to run, and BGE takes 15 s a question on this CPU |
+| The API polls Postgres instead of being told (no NOTIFY, no restart) | One query per 30 s; survives the API being down during the swap; the same poll notices broken connections, so it is also the reconnect |
+| One connection per role, rebuilt, not a pool | One process serving one turn at a time (~50 s on CPU); a pool earns its place with concurrent turns, which this machine can't run anyway |
+| The gateway's cache needs no invalidation | Its key is the whole request: the answer prompt holds the passages, so a new index that finds other passages misses the cache, and the same passages give the same answer. The rewrite reads only the questions; query embeddings depend only on the model |
+| Timings in the turn record, not a tracing service | `turns.answer.seconds` is queryable SQL beside the status and feedback. The gateway already traces every model call per feature and (hashed) user; Langfuse would join the two by that user id |
+| Discovering new FSSAI notifications is not automated | The site has no feed. A person adds a row to `corpus/sources.csv`; `--force` re-fetches the rest so a PDF replaced in place shows as a changed sha256 |
+
+Live run (2026-11-19, CPU Ollama): the first refresh parsed nothing new (47 skipped; the 9
+documents waiting on OCR parsed again, unchanged), but the live index predates the hash, so it
+built `clause-300-nomic-20261119-1425` (2,775 chunks, 21 min of embedding), scored it against
+live (recall@8 70.9% → 70.9%, 0 lost, 0 gained, no replaced text in place of current) and
+activated it. A `regrag serve` already running logged "the active index is now
+clause-300-nomic-20261119-1425", reloaded in 2.9 s, and `/healthz` named the new index. A second
+refresh found the hash unchanged and stopped after 20 s. `regrag stats` over the two chat turns
+from Topic 13: turn p95 52.7 s, answer step 46.1 s of it; 1,674 tokens in and 170 out per answer.
+
+Not done: answers within 4 s (the p95 above is the model on CPU; a hosted model is the fix);
+an alert beyond the timer's failed state; document dates changing without their text (the
+API's documents reload only with an index swap).
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `rerank.py` a cross-encoder that rescores search's top candidates, `amend.py` amendments: their instructions read, linked to the clauses they changed, notes for answers, the newer text next to the old, `answer.py` the answer step (prompt and context budget, checks, confidence, refusals, citations, rendering), `pipeline.py` the online pipeline as `ask`, the evals and the API build it, `chat.py` conversations, turns, feedback, the answer as the page shows it, test set drafts, `api.py` the chat API (FastAPI), `static/` the chat page (HTML, CSS, JS), `answer_evals.py` the test set answered with 3/5/8 passages, scored against the labels, `judge.py` the judge model's relevance, support and correctness verdicts and their metrics, `review.py` the hand check (a sample to label, agreement with the judge), `injection.py` the injection probe set run, `gate.py` the eval gate CI runs, `cli.py` the `regrag` command |
-| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model; the answer step (budget, defused tags, checks, confidence, each refusal, failures, amendment notes) and answer evals (scoring, resuming, summaries) with a fake model; the judge (what code decides, shared prompt start, failed calls, clause agreement, resuming), the hand check (sample, kept labels, kappa, agreement), injection probes (goals, planting); amendments (nesting, quotes, notation, links and statuses, affected passages, the newer passage, gold scoring, two real amendments) and the gate (floors, stale runs, a loss against the base, the committed gate file); the chat API with a fake pipeline and a real Postgres (history, the per-conversation gateway user, bad requests, feedback replaced and scoped to its conversation, the review list, the page and its security headers) and test set drafts that validate as items; each prompt's text pinned to its version |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `rerank.py` a cross-encoder that rescores search's top candidates, `amend.py` amendments: their instructions read, linked to the clauses they changed, notes for answers, the newer text next to the old, `answer.py` the answer step (prompt and context budget, checks, confidence, refusals, citations, rendering), `pipeline.py` the online pipeline as `ask`, the evals and the API build it, `chat.py` conversations, turns, feedback, the answer as the page shows it, test set drafts, `api.py` the chat API (FastAPI) and its reload on a new index, `refresh.py` the weekly refresh (parse, new index, eval vs live, swap), `stats.py` turns' p50/p95 per step and cost, `static/` the chat page (HTML, CSS, JS), `answer_evals.py` the test set answered with 3/5/8 passages, scored against the labels, `judge.py` the judge model's relevance, support and correctness verdicts and their metrics, `review.py` the hand check (a sample to label, agreement with the judge), `injection.py` the injection probe set run, `gate.py` the eval gate CI runs, `cli.py` the `regrag` command |
+| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model; the answer step (budget, defused tags, checks, confidence, each refusal, failures, amendment notes) and answer evals (scoring, resuming, summaries) with a fake model; the judge (what code decides, shared prompt start, failed calls, clause agreement, resuming), the hand check (sample, kept labels, kappa, agreement), injection probes (goals, planting); amendments (nesting, quotes, notation, links and statuses, affected passages, the newer passage, gold scoring, two real amendments) and the gate (floors, stale runs, a loss against the base, the committed gate file); the chat API with a fake pipeline and a real Postgres (history, the per-conversation gateway user, bad requests, feedback replaced and scoped to its conversation, the review list, the page and its security headers) and test set drafts that validate as items; the refresh's rules (net loss, replaced text, names, what's dropped, the fingerprint), per-step timings stored, the reload triggers and a dead database as 503; percentiles; each prompt's text pinned to its version |
 | `evals/` | `testset.yaml` the 140 questions (120 + 20 follow-ups); `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages; answer runs' summaries too); `answers/` every answer an answer eval made, with the passages it was given (JSONL, one line per question); `judgments/` the judge's verdicts on them, with reasons (JSONL); `review/` the hand check: a sheet to read and the labels; `injections.yaml` the injection probe set; `amendments.yaml` what 19 amendments change, written by hand; `gate.yaml` what CI holds the runs to |
+| `deploy/` | The systemd user timer and service for the weekly refresh |
 | `.github/workflows/ci.yml` | Lint, tests (with a Postgres service) and `regrag gate` on every push and pull request |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
 
@@ -1114,6 +1170,8 @@ uv run regrag review agree                   # the hand labels beside the judge'
 uv run regrag gate                           # the saved runs against evals/gate.yaml (what CI runs)
 uv run regrag serve                          # the chat page on http://127.0.0.1:8001 (API docs at /api/docs)
 uv run regrag feedback                       # thumbs-down answers; --drafts writes them as test set items
+uv run regrag refresh                        # new PDFs -> new index -> eval vs live -> swap (deploy/ runs it weekly)
+uv run regrag stats --days 7                 # chat turns: p50/p95 seconds per step, answer cost
 uv run pytest
 ```
 

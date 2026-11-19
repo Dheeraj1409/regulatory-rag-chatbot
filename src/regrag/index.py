@@ -15,6 +15,8 @@ front (Topic 6's context); what's stored as content and cited is the chunk alone
 """
 
 import asyncio
+import hashlib
+import json
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -42,6 +44,8 @@ class Info:
     status: str
     active: bool
     chunks: int
+    input_sha256: str | None
+    created_at: Any  # datetime
 
 
 def search_text(title: str, heading: str | None, content: str) -> str:
@@ -50,6 +54,24 @@ def search_text(title: str, heading: str | None, content: str) -> str:
 
 def default_name(chunker: Chunker, model: str, prefix: bool) -> str:
     return f"{chunker.name}-{model.split('-')[0]}" + ("" if prefix else "-noprefix")
+
+
+async def inputs(conn: psycopg.AsyncConnection, chunker: Chunker) -> tuple[list[Any], list[str]]:
+    """Every document's chunks, and the text searched for each (title + heading + content)."""
+    chunks = chunk.chunk_all(chunker, await chunk.load_elements(conn))
+    cur = await conn.execute("SELECT doc_id, title FROM documents")
+    titles = dict(await cur.fetchall())
+    return chunks, [search_text(titles[c.doc_id], c.heading, c.content) for c in chunks]
+
+
+def fingerprint(
+    chunker: Chunker, model: str, prefix: bool, chunks: Sequence[Any], texts: Sequence[str]
+) -> str:
+    """The same documents, chunker and model give the same hash: the index would be the same."""
+    h = hashlib.sha256(json.dumps([chunker.config(), model, prefix]).encode())
+    for c, text in zip(chunks, texts, strict=True):
+        h.update(json.dumps([c.doc_id, c.seq, c.page_start, c.page_end, c.clause, text]).encode())
+    return h.hexdigest()
 
 
 async def build(
@@ -67,21 +89,20 @@ async def build(
     old = await get(conn, name)
     if old and old.active:
         raise ValueError(f"{name} is the active index: activate another one first")
-    chunks = chunk.chunk_all(chunker, await chunk.load_elements(conn))
-    cur = await conn.execute("SELECT doc_id, title FROM documents")
-    titles = dict(await cur.fetchall())
-    texts = [search_text(titles[c.doc_id], c.heading, c.content) for c in chunks]
+    chunks, texts = await inputs(conn, chunker)
+    digest = fingerprint(chunker, model, prefix, chunks, texts)
     async with conn.transaction():
         await conn.execute("DELETE FROM search_indexes WHERE name = %s", (name,))
         cur = await conn.execute(
-            "INSERT INTO search_indexes (name, chunker, embed_model, dims, embed_prefix)"
-            " VALUES (%s, %s, %s, %s, %s) RETURNING index_id",
+            "INSERT INTO search_indexes (name, chunker, embed_model, dims, embed_prefix,"
+            " input_sha256) VALUES (%s, %s, %s, %s, %s, %s) RETURNING index_id",
             (
                 name,
                 psycopg.types.json.Jsonb(chunker.config()),
                 model,
                 gateway.EMBEDDERS[model].dims,
                 prefix,
+                digest,
             ),
         )
         [index_id] = await cur.fetchone()  # pyright: ignore[reportGeneralTypeIssues]
@@ -124,7 +145,7 @@ async def build(
 async def list_all(conn: psycopg.AsyncConnection) -> list[Info]:
     cur = await conn.execute(
         "SELECT i.index_id, name, chunker, embed_model, embed_prefix, status, active,"
-        " (SELECT count(*) FROM chunks c WHERE c.index_id = i.index_id)"
+        " (SELECT count(*) FROM chunks c WHERE c.index_id = i.index_id), input_sha256, created_at"
         " FROM search_indexes i ORDER BY name"
     )
     return [Info(*row) for row in await cur.fetchall()]
@@ -132,6 +153,15 @@ async def list_all(conn: psycopg.AsyncConnection) -> list[Info]:
 
 async def get(conn: psycopg.AsyncConnection, name: str) -> Info | None:
     return next((i for i in await list_all(conn) if i.name == name), None)
+
+
+async def drop(conn: psycopg.AsyncConnection, name: str) -> None:
+    """Deletes an index and its chunks (never the active one)."""
+    cur = await conn.execute(
+        "DELETE FROM search_indexes WHERE name = %s AND NOT active RETURNING 1", (name,)
+    )
+    if await cur.fetchone() is None:
+        raise ValueError(f"no inactive index named {name}")
 
 
 async def activate(conn: psycopg.AsyncConnection, name: str) -> None:
