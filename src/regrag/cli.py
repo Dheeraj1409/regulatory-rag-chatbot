@@ -13,6 +13,7 @@ regrag testset   check the test set against the parsed documents, print its make
 regrag rewrite   show what a message is rewritten to before search (follow-ups, Hinglish)
 regrag eval      run the test set through a retriever, print and save the scores
 regrag ask       answer a question with citations, or say the documents don't answer it
+regrag demo      six fixed questions, one per behaviour; writes the run to docs/demo.md
 regrag answer-eval  answer the test set with 3, 5, 8... passages; print and save the scores
 regrag injection plant instructions in passages and see whether the answers follow them
 regrag judge     grade an answer eval's answers: relevance, support, correctness (a judge model)
@@ -48,6 +49,7 @@ from regrag import (
     chat,
     chunk,
     db,
+    demo,
     evals,
     gate,
     gateway,
@@ -188,6 +190,16 @@ def main() -> None:
         "--no-amendments", action="store_true", help="no amendment notes or newer passages"
     )
     ask.add_argument("--json", action="store_true", help="the whole answer record, as JSON")
+    demoing = commands.add_parser("demo", help="six fixed questions, one per behaviour")
+    demoing.add_argument(
+        "--rerank",
+        choices=[*sorted(rerank.MODELS), "none"],
+        default="bge",
+        help="default: bge, as the answer evals ran (~15 s more a question on CPU)",
+    )
+    demoing.add_argument(
+        "--out", type=Path, default=Path("docs/demo.md"), help="default: docs/demo.md"
+    )
     answers = commands.add_parser("answer-eval", help="answer the test set, print the scores")
     answers.add_argument("--index", metavar="NAME", help="default: the active index")
     answers.add_argument(
@@ -275,6 +287,7 @@ def main() -> None:
         "eval": _eval,
         "rewrite": _rewrite,
         "ask": _ask,
+        "demo": _demo,
         "answer-eval": _answer_eval,
         "injection": _injection,
         "judge": _judge,
@@ -762,6 +775,30 @@ async def _ask(settings: Settings, args: argparse.Namespace) -> int:
         + ")"
     )
     return 0 if result.status != "failed" else 1
+
+
+async def _demo(settings: Settings, args: argparse.Namespace) -> int:
+    reranker = None if args.rerank == "none" else args.rerank
+    client = gateway.make_client(settings, max_retries=0)
+    async with await db.connect(settings.database_url) as conn:
+        index_name = await pipeline.active_index(conn)
+        answerer = await pipeline.answerer(
+            settings,
+            conn,
+            client,
+            index_name=index_name,
+            reranker=reranker,
+            user_id="demo",
+            cache="off",
+            passages=settings.answer_passages,
+        )
+        described = (
+            f"index `{index_name}`, answer model `{settings.chat_model}`,"
+            f" reranker `{args.rerank}`, {settings.answer_passages} passages"
+        )
+        results = await demo.run(answerer.ask, args.out, described)
+    print(f"\nwrote {args.out}")
+    return 1 if any(r.status == "failed" for r in results) else 0
 
 
 async def _answer_eval(settings: Settings, args: argparse.Namespace) -> int:
