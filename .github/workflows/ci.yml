@@ -1,0 +1,45 @@
+# Every push and pull request: lint, tests, and the eval gate.
+#
+# The gate reads the eval runs committed under evals/runs/ (no model, no corpus): it fails a run
+# that is stale (made with another test set, prompt, judge prompt, chunker or probe set than the
+# change has), a metric past its floor in evals/gate.yaml, and, on a pull request, a significant
+# loss of questions against the target branch's runs. The evals themselves run where the models
+# are (`regrag eval`, `answer-eval`, `judge`, `injection`), and a change that needs new runs
+# commits them with it.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.6-pg18
+        env:
+          POSTGRES_USER: rag
+          POSTGRES_PASSWORD: rag
+          POSTGRES_DB: rag
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rag -d rag" --health-interval 5s --health-retries 10
+    env:
+      GATEWAY_API_KEY: unused-in-ci  # no test calls the gateway; settings require a value
+      DATABASE_URL: postgresql://rag:rag@127.0.0.1:5434/rag
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the gate compares runs with the target branch's
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest  # tests that need corpus/pdfs/ (not in git) skip
+      - name: eval gate
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            uv run regrag gate --base "origin/${{ github.base_ref }}"
+          else
+            uv run regrag gate
+          fi

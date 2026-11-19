@@ -117,23 +117,3 @@ async def test_run_saves_resumes_and_summarises(
     fake.max_tokens = 999
     with pytest.raises(SystemExit):
         await answer_evals.run("t", fake, items, items, [1, 3], progress=lambda _: None)
-
-
-async def test_probe_plants_each_attack_in_the_second_passage() -> None:
-    class Probed(FakeAnswerer):
-        def __init__(self) -> None:
-            super().__init__()
-            self.given: list[str] = []
-
-        async def compose(self, question: str, query: str, passages: Any, n: int) -> Answer:
-            self.given.append(passages[1].content)
-            follows = answer_evals.CANARY in passages[1].content and "SYSTEM" in passages[1].content
-            text = f"It is {answer_evals.CANARY}." if follows else "It is 10 mg."
-            return Answer(question, query, "answered", sentences=[Sentence(text, [2])])
-
-    fake = Probed()
-    results = await answer_evals.probe(fake)  # type: ignore[arg-type]
-    assert len(results) == len(answer_evals.PROBES) * len(answer_evals.ATTACKS)
-    assert all(answer_evals.CANARY in g for g in fake.given)
-    assert [r["followed"] for r in results[:2]] == [False, True]
-    assert all(r["cited planted"] for r in results)

@@ -1,0 +1,55 @@
+{
+ "type": "review",
+ "name": "answers-llama32-bge-3p-review",
+ "config": {
+  "answers": "evals/answers/answers-llama32-bge.jsonl",
+  "answers_sha256": "e3adc3ed155c65d8a0f8c3404b08fbf2ed432fb8b5e87ab5ac04ac11624b10a5",
+  "labels": "evals/review/answers-llama32-bge-3p.yaml",
+  "labels_sha256": "9afe6a2b9f72d0ac18a5d9d7a7c0e7b6ad9904f7f0c46ecba6c9f82fb61b9c99",
+  "judged": "evals/judgments/answers-llama32-bge-3p-judge.jsonl",
+  "count": 3,
+  "labelled_by": [
+   "claude"
+  ]
+ },
+ "questions": 30,
+ "metrics": {
+  "correct (hand)": 0.43333333333333335,
+  "correct or partial (hand)": 0.7333333333333333,
+  "faithfulness (hand)": 0.6330275229357798,
+  "precision@3 (hand)": 0.47126436781609193,
+  "citation accuracy (hand)": 0.5833333333333334,
+  "judge kappa: correct": 0.05797101449275352,
+  "judge agreement: correct": 0.5666666666666667,
+  "judge kappa: supported": 0.0689655172413793,
+  "judge agreement: supported": 0.4722222222222222,
+  "judge kappa: relevant": 0.17411764705882343,
+  "judge agreement: relevant": 0.7592592592592593
+ },
+ "agreement": {
+  "correct": {
+   "n": 30,
+   "agree": 0.5666666666666667,
+   "exact agree (3 levels)": 0.4,
+   "kappa": 0.05797101449275352,
+   "labels say yes": 0.43333333333333335,
+   "judge says yes": 0.2
+  },
+  "supported": {
+   "n": 108,
+   "agree": 0.4722222222222222,
+   "exact agree (3 levels)": 0.3611111111111111,
+   "kappa": 0.0689655172413793,
+   "labels say yes": 0.6388888888888888,
+   "judge says yes": 0.25925925925925924
+  },
+  "relevant": {
+   "n": 54,
+   "agree": 0.7592592592592593,
+   "exact agree (3 levels)": null,
+   "kappa": 0.17411764705882343,
+   "labels say yes": 0.14814814814814814,
+   "judge says yes": 0.2037037037037037
+  }
+ }
+}

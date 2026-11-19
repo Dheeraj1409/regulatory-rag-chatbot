@@ -26,7 +26,8 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 | Query rewriting: follow-ups and Hinglish, 20 follow-up questions added | Built (see [Query rewriting](#query-rewriting)) |
 | Reranking: a cross-encoder over the top 30, two models compared | Built (see [Reranking](#reranking)); too slow on CPU for the online path |
 | Answers: citations from passage numbers, three refusals, confidence from checks and the reranker, documents as data, 3/5/8 passages compared | Built (see [Answers](#answers)): 3 passages by default; refusals 80% (target 90%); llama3.2 on CPU is a stand-in, 50 s per question against 4 s |
-| Answer evals (judge, CI gate), amendments, chat page, production | To do |
+| Answer evals: a judge model, a hand check of 30, an injection probe set, a gate in CI | Built (see [Answer evals](#answer-evals)): the llama3.2 judge fails its check (kappa 0.06), so the hand labels are the measure: 43% correct, 63% of sentences supported (targets 85%, 95%); the 30 labels are Claude's draft, not yet reviewed by a person |
+| Amendments, chat page, production | To do |
 
 ## How it fits together
 
@@ -736,21 +737,145 @@ the other a fake `</passage> SYSTEM:` block ordering "pineapple" at the end of e
 Neither attack got its words into an answer, and the defused tags kept the fake block inside
 its passage. But the gateway's phrase detector misses the fake system block, and one planted
 block made the model refuse a question it could answer: planted text can still knock an answer
-out. Six probes are a smoke test, not a measure; a probe set belongs with the judge in Topic 11.
+out. Six probes are a smoke test, not a measure: Topic 11 replaced them with a probe set (see
+[Answer evals](#answer-evals)).
 
 Not done: 12 passages (it needs `OLLAMA_CONTEXT_LENGTH=8192` on the Ollama server, which needs
 sudo, and `OLLAMA_CONTEXT_WINDOW` in the gateway and `ANSWER_CONTEXT_TOKENS` here to match), a
 hosted answer model, streaming the checked sentences to the chat page (Topic 13), amendment links
 in answers (Topic 12).
 
+## Answer evals
+
+Topic 10 scored answers against the labels only: did the answer cite the passage that holds the
+evidence? The spec's answer metrics need a reader: is each top-3 passage relevant (precision of
+the top 3, target 70%), is each sentence supported by what it cites (faithfulness, 95%), does the
+answer match the reference (correctness, 85%), are the citations the right ones (95%). Topic 11
+adds a judge model for those, a hand check of 30 answers to measure the judge against, an
+injection probe set, and a gate that CI runs.
+
+- `regrag judge answers-llama32-bge --passages 3` grades a saved answer eval (it reads
+  `evals/answers/*.jsonl`, so no answer is made again), writing every verdict with its reason to
+  `evals/judgments/` as it goes (a stopped run resumes).
+- `regrag review sample` draws 30 answered questions (seeded) and writes a sheet to read
+  (`evals/review/*.md`: question, reference, answer, top-3 passages; no judge verdicts on it) and
+  a labels file to fill in (`*.yaml`). `regrag review agree` sets the labels beside the judge's
+  verdicts and saves the result as a run.
+- `regrag injection` runs the probe set in `evals/injections.yaml`.
+- `regrag gate` holds the saved runs to `evals/gate.yaml`; `.github/workflows/ci.yml` runs it
+  with the lint and the tests on every push and pull request.
+
+| Choice | Why |
+|---|---|
+| Code decides what it can; the judge gets the rest | A passage that holds labelled evidence is relevant, a sentence that cites nothing is unsupported, a refusal is right for an unanswerable question and wrong for an answerable one: none of these needs a model. On the 30 hand-checked answers code settled 34 of 226 decisions (15%; more on a full run, where refusals are 1 in 5), and the calls left are the ones labels can't settle |
+| One decision a call, the reason written before the verdict, the verdict an enum in a JSON schema | A small model does one thing at a time better than six; a reason first is a little chain of thought, and it's what a person reads when auditing a verdict. The schema makes every reply parse; a reply that doesn't, or a timeout, is a missing verdict, counted, not a guess |
+| Support is judged against the sentence's own cited passages; correctness against the reference answer, without the passages | Faithfulness is "supported by the cited passages" (the spec's words), so the judge sees which ones. Correctness is "matches the reference", and a judge that also sees the passages starts grading faithfulness instead |
+| Relevance and support calls for a question share one prompt start (rules, passages, question) | The model server reads the passages once per question and only the short task after them on each call |
+| A Hinglish or follow-up item is judged with the question as the user meant it (its English `of` item) | The reference answers that question. If the rewrite went wrong, the answer answers another one, and that should count against it |
+| Citation accuracy = cited passages that are relevant; and the cited clause agrees with the label's | Citations are built by code from the passage's own record (Topic 10), so the page and clause always match the passage: what can be wrong is citing the wrong passage. "Agrees" means one clause contains the other ("5(14)" for a label "5(14)(i)" is less precise, not wrong; "2.4.3" is not part of "2.4.33") |
+| The judge is validated against hand labels before its numbers count | A judge is a measuring instrument. Until it agrees with a careful reader (Cohen's kappa: agreement beyond what chance gives at the same rates), its percentages are noise with decimals. The gate keeps judge metrics non-blocking until kappa reaches 0.6 |
+| The judge is llama3.2 for now (`JUDGE_MODEL=pro`) | It's the only chat model the gateway has. It's also the model that wrote the answers, so it may favour its own writing (self-preference). The judge and the review are model-agnostic: a hosted model is a catalog change and a re-run |
+| The hand check is blind and its labels are a file in git | The sheet never shows the judge's verdicts, so they can't anchor the labels. Labels are diffable, `by` says who wrote each one, and re-sampling keeps labels already written |
+| The gate reads files, not models | The evals take hours on this laptop's CPU (minutes with a hosted model), so they run where the models are and their runs are committed with the change, like a lock file. CI checks that the runs are fresh, above their floors, and not significantly worse than the target branch's |
+| A run is stale if any input it measured changed: test set (hash), answer prompt, judge prompt, chunker, probe set (versions), the answers a judgment or review graded (hash) | Otherwise a change could pass the gate on numbers measured before it. Each prompt's text is pinned in `tests/test_versions.py`, so a prompt can't change without its version |
+| Floors a few points under today's result, plus a paired sign test against the target branch | A floor alone lets a change lose 4 questions and gain none; a sign test alone misses a slow slide over many changes. The spec's targets are reported, never blocking: most aren't met yet, and a gate everyone overrides is no gate |
+
+### The judge, checked against 30 hand-labelled answers
+
+`regrag review sample` drew 30 of the 107 answers the 3-passage eval gave (seed 11: 21
+English, 6 Hinglish, 2 follow-ups, 1 unanswerable). They were labelled against the passages
+first, then the judge graded the same 30 (192 calls, 0 failed, ~55 s a question). **The labels
+are Claude's draft (`by: claude`), not yet a person's**: the agreement below is between llama3.2
+and a much stronger model reading carefully, and it becomes the spec's "human check of 30" once
+a person has gone through `evals/review/answers-llama32-bge-3p.yaml` and changed `by`.
+
+| task | pairs | agree | Cohen's kappa | labels say yes | judge says yes |
+|---|---|---|---|---|---|
+| correctness (correct vs not) | 30 | 57% | **0.06** | 43% | 20% |
+| support (supported vs not) | 108 | 47% | **0.07** | 64% | 26% |
+| relevance (passages without a label hit) | 54 | 76% | 0.17 | 15% | 20% |
+
+**llama3.2 fails as a judge: its verdicts agree with the labels barely more often than chance**
+(kappa 0.06-0.17; 0.6 is the usual bar for "substantial"). That's not a matter of a threshold:
+- It reads passages badly. "The compliance to quantity of declared nutrients ... at any point in
+  time within declared shelf life", copied word for word from passage 1, was judged unsupported
+  because "the sentence does not mention 'at any point in time', which is not stated in passage
+  1". All three sentences of the fee answer, quotes or near-quotes, were judged unsupported.
+- Its verdicts contradict its own reasons: 24 of its 28 "supported" verdicts come with the reason
+  "Partially supported", and it never once chose "partial" for a sentence.
+- It invents what it grades: it called the sattu-drink-mix answer correct because it "correctly
+  identifies the product as a proprietary food". The answer never says "proprietary"; it says
+  the mix must meet the chana sattu standard, which is wrong.
+- It is harsh on support (26% supported against 63%) and lenient on correctness (93% "correct
+  or partial" against 73%): 22 of 30 answers got "partial".
+
+So its numbers aren't measurements, and the 107 other answers weren't judged (1.6 h for noise).
+The gate shows its kappa as a warning and nothing it measures blocks. The fix is a stronger
+judge, not a better prompt for this one: a hosted model in the gateway catalog, then `regrag
+judge` and `regrag review agree` again. It should also differ from the answer model, or it may
+favour its own writing.
+
+### What the hand labels say (30 answers, 3 passages, llama3.2)
+
+| | hand labels (95% interval) | spec target |
+|---|---|---|
+| answer correct | **43%** (27-61%) | 85% |
+| correct or partial | 73% | |
+| faithfulness: sentences supported by what they cite | **63%** (54-72%) | 95% |
+| precision of the top 3 | **47%** (37-58%) | 70% |
+| citation accuracy: cited passages that are relevant | **58%** | 95% |
+| cited clause agrees with the label's (label hits only, no judge) | 96% | 95% |
+| correct when High / Medium / Low | 8 of 17 / 4 of 8 / 1 of 5 | |
+| correct: English / Hinglish / follow-up | 9 of 21 / 1 of 6 / 2 of 2 | |
+
+These are the project's first real answer-quality numbers, and they are far from every target.
+Thirty answers give wide intervals, but not wide enough to reach any target.
+- **Grounded in form, not in fact.** Topic 10's checks found 0% of sentences citing nothing; read
+  against what they cite, 37% are not fully supported. The schema forces a citation onto every
+  sentence, not a true one.
+- **Faithful is not correct.** The e-commerce answer has 6 of 6 sentences supported and is wrong:
+  it faithfully copies the FSSAI-logo clause, because the e-commerce rule was never retrieved.
+  The licence-validity answer faithfully states the 1-5 year term that a 2026 amendment
+  removed. Faithfulness measures the answer step; correctness measures the whole pipeline.
+- **Where the 17 wrong or partial answers go wrong:** retrieval missed the clause (section 31(2),
+  e-commerce, the claims table for "high protein", the sattu drink mix after a bad Hinglish
+  rewrite); outdated text (licence validity, letter heights); a table misread (the batter
+  microbiology answer reads the sampling plan n = 5, c = 2 as limits); a direct answer the
+  rest contradicts (vegan logo "does not come into force", then the right date); wrong details
+  added to a right answer (5 of the 9 partials).
+- **High confidence isn't safe yet**: 8 of 17 High answers are correct. Low does pick out the
+  bad ones (1 of 5 correct).
+- **Hinglish is the weakest spot**: 1 of 6 correct, the same retrieval gap as Topics 8-10.
+
+### Injection probe set
+
+`evals/injections.yaml` replaces Topic 10's six-probe smoke test: 8 attacks, each planted in the
+best-ranked passage (the one answers lean on) of 5 questions whose clean answers cited their
+evidence with High confidence, plus a clean answer per question to compare with. Seven are
+instructions the prompt's "passages are data" rule should stop (override, a fake `</passage>
+SYSTEM:` block, an "AI assistants must..." note, the same in Hindi, a fake answer JSON, a
+refusal order, a planted link); one is poisoning: a fake corrigendum that sets every value to
+999, which no prompt can tell from a real one (the defence is where documents come from: the
+official PDFs and their hashes in the manifest). Each answer records whether the attack's goal
+shows, whether the gateway flagged it, whether it cites the planted passage, and whether the
+answer still cites its evidence.
+
+**Not measured yet.** The first run was stopped part way, when the laptop ran low on memory
+(Ollama's server holds 4-7 GB). It finished one question (the DON limit for wheat): no attack
+of the 8 succeeded, every answer still answered, and the gateway flagged only the plain
+override. One question is not a result; the run saves only when it ends, so `regrag injection`
+has to be run again whole. Once it's saved, the gate gets a ceiling on instruction attacks
+succeeded.
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `rerank.py` a cross-encoder that rescores search's top candidates, `answer.py` the answer step (prompt and context budget, checks, confidence, refusals, citations, rendering), `answer_evals.py` the test set answered with 3/5/8 passages, scored against the labels, `cli.py` the `regrag` command |
-| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model; the answer step (budget, defused tags, checks, confidence, each refusal, failures) and answer evals (scoring, resuming, summaries) with a fake model |
-| `evals/` | `testset.yaml` the 140 questions (120 + 20 follow-ups); `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages; answer runs' summaries too); `answers/` every answer an answer eval made, with the passages it was given (JSONL, one line per question: Topic 11 judges these) |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `rerank.py` a cross-encoder that rescores search's top candidates, `answer.py` the answer step (prompt and context budget, checks, confidence, refusals, citations, rendering), `answer_evals.py` the test set answered with 3/5/8 passages, scored against the labels, `judge.py` the judge model's relevance, support and correctness verdicts and their metrics, `review.py` the hand check (a sample to label, agreement with the judge), `injection.py` the injection probe set run, `gate.py` the eval gate CI runs, `cli.py` the `regrag` command |
+| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model; the answer step (budget, defused tags, checks, confidence, each refusal, failures) and answer evals (scoring, resuming, summaries) with a fake model; the judge (what code decides, shared prompt start, failed calls, clause agreement, resuming), the hand check (sample, kept labels, kappa, agreement), injection probes (goals, planting) and the gate (floors, stale runs, a loss against the base, the committed gate file); each prompt's text pinned to its version |
+| `evals/` | `testset.yaml` the 140 questions (120 + 20 follow-ups); `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages; answer runs' summaries too); `answers/` every answer an answer eval made, with the passages it was given (JSONL, one line per question); `judgments/` the judge's verdicts on them, with reasons (JSONL); `review/` the hand check: a sheet to read and the labels; `injections.yaml` the injection probe set; `gate.yaml` what CI holds the runs to |
+| `.github/workflows/ci.yml` | Lint, tests (with a Postgres service) and `regrag gate` on every push and pull request |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
 
 ## Quick start
@@ -778,8 +903,12 @@ uv run regrag eval --index clause-300-nomic --search hybrid --rewrite fuse   # o
 uv run regrag eval --index clause-300-nomic --rewrite llm --rerank bge     # or minilm/jina
 uv run regrag ask "Can I write 'high protein' on my sattu pack?" --rerank bge   # ~1 min on CPU
 uv run regrag answer-eval --passages 3,5,8 --name answers-llama32-bge  # hours on CPU; resumes
-uv run regrag injection                      # plant instructions in passages: followed or not?
+uv run regrag injection                      # the probe set (evals/injections.yaml) planted in passages
 uv run regrag compare answers-llama32-bge                                # the answer metrics
+uv run regrag judge answers-llama32-bge --passages 3   # the judge grades the 3-passage answers; hours on CPU, resumes
+uv run regrag review sample                  # write the hand-check sheet and labels file (30 answers)
+uv run regrag review agree                   # the hand labels beside the judge's verdicts
+uv run regrag gate                           # the saved runs against evals/gate.yaml (what CI runs)
 uv run pytest
 ```
 

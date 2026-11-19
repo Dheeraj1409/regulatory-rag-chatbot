@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # Given to the answer step. 3 won the 3/5/8 eval with llama3.2 (5 tied on evidence cited and
     # costs 50% more tokens; 8 lost: +8 / -20 questions). Re-run it when the model changes.
     answer_passages: int = 3
+    # Grades the answers in answer evals (Topic 11). "pro" is llama3.2 until the gateway has a
+    # hosted model: the same model that wrote the answers, so it may favour them. Measured
+    # against hand labels before its numbers are trusted (`regrag review`).
+    judge_model: str = "pro"
 
 
 @lru_cache

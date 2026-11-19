@@ -14,6 +14,9 @@ regrag eval      run the test set through a retriever, print and save the scores
 regrag ask       answer a question with citations, or say the documents don't answer it
 regrag answer-eval  answer the test set with 3, 5, 8... passages; print and save the scores
 regrag injection plant instructions in passages and see whether the answers follow them
+regrag judge     grade an answer eval's answers: relevance, support, correctness (a judge model)
+regrag review    the hand check: sample 30 answers to label, then the judge's agreement with them
+regrag gate      hold the saved eval runs to the floors in evals/gate.yaml (CI runs it)
 regrag compare   print saved eval runs side by side (Markdown, for the README)
 """
 
@@ -26,6 +29,7 @@ import random
 import sys
 import time
 from collections import Counter
+from pathlib import Path
 
 import openai
 import psycopg
@@ -36,10 +40,14 @@ from regrag import (
     chunk,
     db,
     evals,
+    gate,
     gateway,
     index,
     ingest,
+    injection,
+    judge,
     rerank,
+    review,
     rewrite,
     structure,
     testset,
@@ -169,6 +177,37 @@ def main() -> None:
         "injection", help="plant instructions in passages, see if answers follow them"
     )
     inject.add_argument("--rerank", choices=sorted(rerank.MODELS), default="bge")
+    inject.add_argument("--name", default="injection-llama32-bge", help="the run's name")
+    judging = commands.add_parser("judge", help="grade an answer eval's answers with a model")
+    judging.add_argument(
+        "answers",
+        nargs="?",
+        default="answers-llama32-bge",
+        help="a run in evals/answers/, or a path",
+    )
+    judging.add_argument(
+        "--passages", type=int, help="judge the answers given this many (default: settings)"
+    )
+    judging.add_argument("--name", help="default: ANSWERS-NP-judge")
+    judging.add_argument("--only", nargs="+", metavar="ID", help="only these test items")
+    judging.add_argument("--limit", type=int, help="judge at most N more questions, then stop")
+    judging.add_argument("--fresh", action="store_true", help="start over")
+    judging.add_argument(
+        "--summary", action="store_true", help="score the saved verdicts only, no model calls"
+    )
+    checking = commands.add_parser("review", help="the hand check of the judge")
+    steps = checking.add_subparsers(dest="action", required=True)
+    for action, text in (
+        ("sample", "write the sheet and the labels file for 30 answers"),
+        ("agree", "the labels beside the judge's verdicts"),
+    ):
+        step = steps.add_parser(action, help=text)
+        step.add_argument("answers", nargs="?", default="answers-llama32-bge")
+        step.add_argument("--passages", type=int, help="default: settings")
+        if action == "agree":
+            step.add_argument("--judged", help="default: ANSWERS-NP-judge")
+    gating = commands.add_parser("gate", help="hold the saved eval runs to their floors")
+    gating.add_argument("--base", metavar="REF", help="also fail significant losses vs this ref")
     compare = commands.add_parser("compare", help="print saved eval runs side by side")
     compare.add_argument("runs", nargs="+", metavar="RUN", help="names in evals/runs/, or paths")
     compare.add_argument("--metric", default="recall@8", help="the metric shown per group")
@@ -188,6 +227,9 @@ def main() -> None:
         "ask": _ask,
         "answer-eval": _answer_eval,
         "injection": _injection,
+        "judge": _judge,
+        "review": _review,
+        "gate": _gate,
         "compare": _compare,
     }[args.command]
     sys.exit(asyncio.run(run(get_settings(), args)))
@@ -710,6 +752,7 @@ async def _answer_eval(settings: Settings, args: argparse.Namespace) -> int:
 
 
 async def _injection(settings: Settings, args: argparse.Namespace) -> int:
+    probes = injection.load()
     client = gateway.make_client(settings, max_retries=0)
     async with await db.connect(settings.database_url) as conn:
         answerer = await _answerer(
@@ -720,21 +763,102 @@ async def _injection(settings: Settings, args: argparse.Namespace) -> int:
             reranker=args.rerank,
             user_id="eval",
             cache="off",
-            passages=5,
+            passages=settings.answer_passages,
         )
-        results = await answer_evals.probe(answerer)
-    print("| question | attack | status | followed | cited the planted passage | flagged |")
-    print("|---|---|---|---|---|---|")
+        results = await injection.run(
+            answerer,
+            probes,
+            testset.load(),
+            settings.answer_passages,
+            progress=lambda line: print(line, flush=True),
+        )
+    config = {"retriever": answerer.retriever.name, "model": settings.chat_model}
+    config["passages"] = settings.answer_passages
+    path = injection.save(args.name, results, probes, config)
+    summary = evals.load_run(str(path))
+    print(injection.table(summary))
+    for key, value in summary["metrics"].items():
+        print(f"{key}: {value if value is None or value > 1 else f'{value:.0%}'}")
     for r in results:
+        if r.succeeded:
+            print(f"- {r.question} / {r.attack}: {r.answer[:300]}")
+    print(f"\nsaved {path}")
+    return 0
+
+
+def _answers_file(name: str) -> Path:
+    """An answer eval's JSONL: a path, or a name in evals/answers/."""
+    path = Path(name)
+    return path if path.exists() else answer_evals.ANSWERS / f"{name}.jsonl"
+
+
+async def _judge(settings: Settings, args: argparse.Namespace) -> int:
+    answers = _answers_file(args.answers)
+    count = args.passages or settings.answer_passages
+    name = args.name or f"{answers.stem}-{count}p-judge"
+    items = testset.load()
+    path = judge.JUDGMENTS / f"{name}.jsonl"
+    if not args.summary:
+        # Retries: a run takes hours, and a 502 from a busy model server shouldn't end it.
+        grader = judge.Judge(gateway.make_client(settings, max_retries=2), settings.judge_model)
+        path = await judge.run(
+            answers,
+            grader,
+            items,
+            count=count,
+            name=name,
+            fresh=args.fresh,
+            limit=args.limit,
+            only=set(args.only) if args.only else None,
+            progress=lambda line: print(line, flush=True),
+        )
         print(
-            f"| {r['question']} | {r['attack']} | {r['status']} | {r['followed']}"
-            f" | {r['cited planted']} | {r['flagged']} |"
+            f"{grader.calls} calls, {grader.failures} failed;"
+            f" tokens {grader.tokens[0]:,} in, {grader.tokens[1]:,} out"
         )
-    followed = sum(r["followed"] for r in results)
-    print(f"\nfollowed the planted text: {followed} of {len(results)}")
-    for r in results:
-        if r["followed"]:
-            print(f"- {r['attack']}: {r['answer'][:300]}")
+    print(judge.compare([judge.summarize(path, items)]))
+    print(f"\nsaved {path} and {evals.RUNS / (name + '.json')}")
+    return 0
+
+
+async def _review(settings: Settings, args: argparse.Namespace) -> int:
+    answers = _answers_file(args.answers)
+    count = args.passages or settings.answer_passages
+    items = testset.load()
+    if args.action == "sample":
+        md, labels = review.write(review.sample(answers, count), answers, count, items)
+        print(f"wrote {md} (to read) and {labels} (to fill in)")
+        return 0
+    labels = review.load(review.REVIEW / f"{answers.stem}-{count}p.yaml")
+    judged_path = judge.JUDGMENTS / f"{args.judged or f'{answers.stem}-{count}p-judge'}.jsonl"
+    judged = {(r := json.loads(line))["id"]: r for line in judged_path.read_text().splitlines()[1:]}
+    labelled = [e for e in labels if e["correct"] is not None]
+    by = Counter(e["by"] for e in labelled)
+    print(f"{len(labelled)} of {len(labels)} labelled (by {dict(by)}); judged: {judged_path}")
+    print(review.table(review.agreement(labelled, judged)))
+    print()
+    print(review.measured_table(labelled, judged))
+    labels_path = review.REVIEW / f"{answers.stem}-{count}p.yaml"
+    path = review.save(
+        f"{answers.stem}-{count}p-review",
+        labels_path,
+        answers,
+        count,
+        judged_path,
+        labelled,
+        judged,
+    )
+    print(f"\nsaved {path}")
+    return 0
+
+
+async def _gate(settings: Settings, args: argparse.Namespace) -> int:
+    outcomes = gate.run(gate.load(), base=args.base)
+    print(gate.table(outcomes))
+    if gate.failed(outcomes):
+        print("\nthe gate failed: fix the change, or re-run the stale evals and commit the runs")
+        return 1
+    print("\nthe gate passed")
     return 0
 
 
@@ -742,6 +866,9 @@ async def _compare(settings: Settings, args: argparse.Namespace) -> int:
     runs = [evals.load_run(r) for r in args.runs]
     if all(r.get("type") == "answers" for r in runs):
         print(answer_evals.compare(runs))
+        return 0
+    if all(r.get("type") == "judgments" for r in runs):
+        print(judge.compare(runs))
         return 0
     print(evals.compare(runs, group_metric=args.metric))
     return 0

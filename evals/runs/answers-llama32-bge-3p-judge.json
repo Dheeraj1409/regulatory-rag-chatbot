@@ -1,0 +1,720 @@
+{
+ "type": "judgments",
+ "name": "answers-llama32-bge-3p-judge",
+ "config": {
+  "answers": "evals/answers/answers-llama32-bge.jsonl",
+  "answers_sha256": "e3adc3ed155c65d8a0f8c3404b08fbf2ed432fb8b5e87ab5ac04ac11624b10a5",
+  "count": 3,
+  "judge_model": "pro",
+  "judge_version": "1",
+  "testset_sha256": "ca1f406a74a2fa83088e72785fc5cdf6abf305954d71cb6cff1d4610060742c0",
+  "commit": "a2e0bdb+dirty"
+ },
+ "created_at": "2026-11-19T06:09:49+00:00",
+ "questions": 30,
+ "metrics": {
+  "correct (answerable)": 0.20689655172413793,
+  "correct or partial (answerable)": 0.9310344827586207,
+  "correct, of those answered": 0.20689655172413793,
+  "unanswerable handled right": 0.0,
+  "correct (all questions)": 0.2,
+  "faithfulness (sentences supported)": 0.25688073394495414,
+  "sentences supported or partial": 0.25688073394495414,
+  "answers with every sentence supported": 0.03333333333333333,
+  "precision@3 (judged)": 0.5057471264367817,
+  "precision@3 (labels only)": 0.3793103448275862,
+  "citation accuracy (cited passage relevant)": 0.5833333333333334,
+  "cited clause agrees with the label": 0.9642857142857143,
+  "correct when High": 0.17647058823529413,
+  "correct when Medium": 0.42857142857142855,
+  "correct when Low": 0.0,
+  "correct: answerable": 0.23809523809523808,
+  "correct: hinglish": 0.16666666666666666,
+  "correct: followup": 0.0
+ },
+ "judge": {
+  "verdicts": 192,
+  "failures": 0,
+  "models": [
+   "llama3.2"
+  ],
+  "seconds": 1804.7
+ },
+ "rows": [
+  {
+   "id": "hi-cont-pulse-flours",
+   "kind": "hinglish",
+   "status": "answered",
+   "confidence": "Medium",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 3,
+   "cited_relevant": 1,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "lab-multigrain-bread",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "correct",
+   "sentences": [
+    "unsupported",
+    "supported",
+    "supported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 2,
+   "cited": 3,
+   "cited_relevant": 2,
+   "cited_labelled": 2,
+   "cited_clause_right": 2
+  },
+  {
+   "id": "fu-gluten-free",
+   "kind": "followup",
+   "status": "answered",
+   "confidence": "Low",
+   "correct": "partial",
+   "sentences": [
+    "supported"
+   ],
+   "relevant": [
+    "not relevant",
+    "relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 1,
+   "cited_relevant": 1,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "faq-lab-iodised-salt",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "supported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 3,
+   "cited_relevant": 2,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "lab-nutrition-exempt-single",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "supported",
+    "unsupported",
+    "supported"
+   ],
+   "relevant": [
+    "not relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 0,
+   "cited": 3,
+   "cited_relevant": 1,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  },
+  {
+   "id": "unans-claim-fee-amount",
+   "kind": "unanswerable",
+   "status": "answered",
+   "confidence": "Medium",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [],
+   "labelled_relevant": 0,
+   "cited": 3,
+   "cited_relevant": 0,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  },
+  {
+   "id": "lab-may-contain",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "Medium",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 2,
+   "cited": 2,
+   "cited_relevant": 1,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "lic-fifo-retailers",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 3,
+   "cited_relevant": 2,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "hi-lic-commence-60-days",
+   "kind": "hinglish",
+   "status": "answered",
+   "confidence": "Medium",
+   "correct": "partial",
+   "sentences": [
+    "supported",
+    "unsupported",
+    "unsupported",
+    "supported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 2,
+   "cited_relevant": 2,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "hi-fpsfa-proprietary-definition",
+   "kind": "hinglish",
+   "status": "answered",
+   "confidence": "Medium",
+   "correct": "correct",
+   "sentences": [
+    "supported",
+    "supported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "not relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 0,
+   "cited": 1,
+   "cited_relevant": 0,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  },
+  {
+   "id": "hi-lab-ecommerce",
+   "kind": "hinglish",
+   "status": "answered",
+   "confidence": "Low",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "supported",
+    "unsupported",
+    "supported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "not relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 0,
+   "cited": 2,
+   "cited_relevant": 0,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  },
+  {
+   "id": "vegan-logo-amendment",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 2,
+   "cited_relevant": 1,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "pack-conformity-certificate",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "Medium",
+   "correct": "correct",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "not relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 0,
+   "cited": 3,
+   "cited_relevant": 0,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  },
+  {
+   "id": "fort-label",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 3,
+   "cited": 3,
+   "cited_relevant": 3,
+   "cited_labelled": 3,
+   "cited_clause_right": 2
+  },
+  {
+   "id": "act-sec31-exemption",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "incorrect",
+   "sentences": [
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "not relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 0,
+   "cited": 1,
+   "cited_relevant": 0,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  },
+  {
+   "id": "org-small-producer",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "Low",
+   "correct": "partial",
+   "sentences": [
+    "supported",
+    "supported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 3,
+   "cited_relevant": 2,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "lab-nutrient-tolerance",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 2,
+   "cited": 2,
+   "cited_relevant": 2,
+   "cited_labelled": 2,
+   "cited_clause_right": 2
+  },
+  {
+   "id": "cont-pulse-flours",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "not relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 1,
+   "cited_relevant": 1,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "lic-street-vendors",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "supported",
+    "unsupported",
+    "supported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 1,
+   "cited_relevant": 1,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "fpsfa-batter-microbiology",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "incorrect",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "not relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 2,
+   "cited_relevant": 0,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  },
+  {
+   "id": "hi-lic-validity",
+   "kind": "hinglish",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "not relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 0,
+   "cited": 3,
+   "cited_relevant": 0,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  },
+  {
+   "id": "claims-no-added-sugar",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 2,
+   "cited": 2,
+   "cited_relevant": 2,
+   "cited_labelled": 2,
+   "cited_clause_right": 2
+  },
+  {
+   "id": "fu-sattu-food-category",
+   "kind": "followup",
+   "status": "answered",
+   "confidence": "Medium",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 1,
+   "cited_relevant": 1,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "claims-probiotic",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "Medium",
+   "correct": "correct",
+   "sentences": [
+    "supported",
+    "supported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 2,
+   "cited": 2,
+   "cited_relevant": 2,
+   "cited_labelled": 2,
+   "cited_clause_right": 2
+  },
+  {
+   "id": "hi-claims-high-protein",
+   "kind": "hinglish",
+   "status": "answered",
+   "confidence": "Low",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "supported"
+   ],
+   "relevant": [
+    "not relevant",
+    "not relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 2,
+   "cited_relevant": 0,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  },
+  {
+   "id": "pack-recycled-pet",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "correct",
+   "sentences": [
+    "supported",
+    "unsupported",
+    "supported",
+    "supported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 2,
+   "cited": 3,
+   "cited_relevant": 2,
+   "cited_labelled": 2,
+   "cited_clause_right": 2
+  },
+  {
+   "id": "lab-brand-owner-licence",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported",
+    "supported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "not relevant",
+    "relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 2,
+   "cited": 2,
+   "cited_relevant": 2,
+   "cited_labelled": 2,
+   "cited_clause_right": 2
+  },
+  {
+   "id": "act-misbranded-penalty",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "correct",
+   "sentences": [
+    "supported",
+    "supported",
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "not relevant",
+    "not relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 1,
+   "cited_relevant": 1,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "lab-nutrients-list",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "High",
+   "correct": "partial",
+   "sentences": [
+    "supported",
+    "unsupported",
+    "unsupported",
+    "supported",
+    "supported"
+   ],
+   "relevant": [
+    "not relevant",
+    "relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 1,
+   "cited": 2,
+   "cited_relevant": 2,
+   "cited_labelled": 1,
+   "cited_clause_right": 1
+  },
+  {
+   "id": "lab-letter-height",
+   "kind": "answerable",
+   "status": "answered",
+   "confidence": "Low",
+   "correct": "partial",
+   "sentences": [
+    "unsupported",
+    "unsupported"
+   ],
+   "relevant": [
+    "relevant",
+    "relevant",
+    "relevant"
+   ],
+   "labelled_relevant": 2,
+   "cited": 1,
+   "cited_relevant": 1,
+   "cited_labelled": 0,
+   "cited_clause_right": 0
+  }
+ ]
+}

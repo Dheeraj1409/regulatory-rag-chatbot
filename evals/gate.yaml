@@ -1,0 +1,79 @@
+# What `regrag gate` holds the saved eval runs to (src/regrag/gate.py has the rules; CI runs it).
+#
+# floor / ceiling: the run fails past it. Set a few points from the current result: room for a
+# question or two of noise (1 question = 0.9 points of 117), not for a real drop. When a change
+# improves a metric, raise its floor with it (a ratchet).
+# target: the spec's v1 number, reported only.
+# blocking: false = reported only. The latency on this laptop's CPU says more about the hardware
+# than the change.
+
+checks:
+  # Retrieval: rewrite + hybrid + BGE rerank, the answer step's input (Topic 9)
+  - run: clause-300-nomic-hybrid-rw-llm-rr-bge
+    metric: recall@8
+    floor: 0.80
+    target: 0.90
+
+  # Answers with 3 passages (Topic 10), scored against the labels
+  - run: answers-llama32-bge
+    passages: 3
+    metric: correct refusals (unanswerable)
+    floor: 0.75
+    target: 0.90
+  - run: answers-llama32-bge
+    passages: 3
+    metric: evidence cited
+    floor: 0.58
+  - run: answers-llama32-bge
+    passages: 3
+    metric: failed
+    ceiling: 0.05
+  - run: answers-llama32-bge
+    passages: 3
+    metric: unsupported sentences
+    ceiling: 0.03
+  - run: answers-llama32-bge
+    passages: 3
+    metric: rupees per answer
+    ceiling: 0.50
+    target: 0.50
+  - run: answers-llama32-bge
+    passages: 3
+    metric: question seconds p95
+    ceiling: 90
+    target: 4
+    blocking: false
+
+  # The hand check: 30 answers labelled against the passages (by claude: a model's draft until a
+  # person reviews it). n = 30, so a share is +-17 points; reported only. New answers need new
+  # labels: the run goes stale when its answers file changes.
+  - run: answers-llama32-bge-3p-review
+    metric: correct (hand)
+    floor: 0.35
+    target: 0.85
+    blocking: false
+  - run: answers-llama32-bge-3p-review
+    metric: faithfulness (hand)
+    floor: 0.55
+    target: 0.95
+    blocking: false
+  - run: answers-llama32-bge-3p-review
+    metric: precision@3 (hand)
+    floor: 0.40
+    target: 0.70
+    blocking: false
+  - run: answers-llama32-bge-3p-review
+    metric: citation accuracy (hand)
+    floor: 0.50
+    target: 0.95
+    blocking: false
+
+  # Can the judge stand in for the hand labels? Its metrics gate nothing until this passes.
+  - run: answers-llama32-bge-3p-review
+    metric: "judge kappa: correct"
+    floor: 0.6
+    blocking: false
+  - run: answers-llama32-bge-3p-review
+    metric: "judge kappa: supported"
+    floor: 0.6
+    blocking: false

@@ -1,0 +1,384 @@
+# Hand labels for answers-llama32-bge-3p: see answers-llama32-bge-3p.md, and src/regrag/review.py for the rules.
+# by: who labelled the item (a person's name, or claude for a model's draft).
+items:
+- id: act-misbranded-penalty
+  by: claude
+  correct: partial
+  sentences:
+  - supported
+  - partial
+  - supported
+  - unsupported
+  - supported
+  relevant:
+  - true
+  - false
+  - false
+  note: key facts right; s2 says 'not capped', s4 says the section names no seller (it does)
+- id: act-sec31-exemption
+  by: claude
+  correct: incorrect
+  sentences:
+  - supported
+  relevant:
+  - false
+  - false
+  - false
+  note: says the passages don't say; section 31(2) wasn't retrieved
+- id: claims-no-added-sugar
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  - supported
+  relevant:
+  - true
+  - true
+  - false
+  note: null
+- id: claims-probiotic
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  - unsupported
+  - unsupported
+  relevant:
+  - false
+  - true
+  - true
+  note: s2, s3 are outside knowledge, not in passage 3
+- id: cont-pulse-flours
+  by: claude
+  correct: partial
+  sentences:
+  - supported
+  - supported
+  - partial
+  - supported
+  relevant:
+  - true
+  - false
+  - false
+  note: misses that the amendment is in force only from 2026-12-01; s3 puts cadmium's 'excluding soybean
+    dry' on lead
+- id: faq-lab-iodised-salt
+  by: claude
+  correct: correct
+  sentences:
+  - partial
+  - supported
+  - unsupported
+  - partial
+  relevant:
+  - true
+  - true
+  - true
+  note: s1 is cut off; s3 double fortified salt isn't in passage 2
+- id: fort-label
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  - supported
+  - supported
+  - supported
+  relevant:
+  - true
+  - true
+  - true
+  note: leaves out the iodised-salt exception
+- id: fpsfa-batter-microbiology
+  by: claude
+  correct: incorrect
+  sentences:
+  - unsupported
+  - unsupported
+  - unsupported
+  - unsupported
+  relevant:
+  - true
+  - false
+  - false
+  note: reads the sampling plan n=5, c=2 as limits, and cites passages 2-3, not the table in 1
+- id: fu-gluten-free
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  relevant:
+  - false
+  - false
+  - true
+  note: null
+- id: fu-sattu-food-category
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  - supported
+  - supported
+  relevant:
+  - false
+  - true
+  - false
+  note: null
+- id: hi-claims-high-protein
+  by: claude
+  correct: incorrect
+  sentences:
+  - unsupported
+  - supported
+  - partial
+  - supported
+  relevant:
+  - false
+  - false
+  - true
+  note: 'the spec''s example: the sattu standard''s 20% crude protein read as the high-protein claim rule'
+- id: hi-cont-pulse-flours
+  by: claude
+  correct: incorrect
+  sentences:
+  - partial
+  - unsupported
+  relevant:
+  - false
+  - true
+  - false
+  note: 'says besan and sattu limits aren''t specified: the amendment adds pulse flours'
+- id: hi-fpsfa-proprietary-definition
+  by: claude
+  correct: incorrect
+  sentences:
+  - unsupported
+  - partial
+  - partial
+  - partial
+  - supported
+  relevant:
+  - false
+  - false
+  - false
+  note: the rewrite asked about food additives; the answer says the mix must meet the chana sattu standard
+- id: hi-lab-ecommerce
+  by: claude
+  correct: incorrect
+  sentences:
+  - supported
+  - supported
+  - supported
+  - supported
+  - supported
+  - supported
+  relevant:
+  - false
+  - false
+  - false
+  note: copies the FSSAI logo/licence clause; the e-commerce rule wasn't retrieved
+- id: hi-lic-commence-60-days
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  - supported
+  - supported
+  - supported
+  relevant:
+  - true
+  - false
+  - true
+  note: the question's 'no reply at all' meets the 60-day rule's conditions
+- id: hi-lic-validity
+  by: claude
+  correct: incorrect
+  sentences:
+  - supported
+  - supported
+  - supported
+  - supported
+  relevant:
+  - false
+  - false
+  - false
+  note: 'faithful to outdated text: amendment 4 (2026) removed the fixed term'
+- id: lab-brand-owner-licence
+  by: claude
+  correct: correct
+  sentences:
+  - partial
+  - supported
+  - supported
+  - supported
+  - partial
+  relevant:
+  - true
+  - true
+  - true
+  note: s1, s5 give the manufacturer the FSSAI logo too; only its licence number is required
+- id: lab-letter-height
+  by: claude
+  correct: incorrect
+  sentences:
+  - unsupported
+  - unsupported
+  relevant:
+  - true
+  - false
+  - true
+  note: 3 mm is in no passage; passage 2 is the replaced 2020 table
+- id: lab-may-contain
+  by: claude
+  correct: partial
+  sentences:
+  - supported
+  - supported
+  - supported
+  - unsupported
+  - supported
+  relevant:
+  - true
+  - true
+  - true
+  note: s4 says the declaration is required; the regulation says may
+- id: lab-multigrain-bread
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  - supported
+  - supported
+  relevant:
+  - true
+  - true
+  - true
+  note: null
+- id: lab-nutrient-tolerance
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  relevant:
+  - true
+  - true
+  - false
+  note: null
+- id: lab-nutrients-list
+  by: claude
+  correct: partial
+  sentences:
+  - supported
+  - supported
+  - partial
+  - supported
+  - supported
+  relevant:
+  - false
+  - false
+  - true
+  note: leaves out total sugars; s3 makes total fat conditional (only saturated and trans fat are)
+- id: lab-nutrition-exempt-single
+  by: claude
+  correct: partial
+  sentences:
+  - partial
+  - supported
+  - supported
+  relevant:
+  - false
+  - true
+  - false
+  note: opens with 'No' (copied from the fortified-oil FAQ), then says they're exempt
+- id: lic-fifo-retailers
+  by: claude
+  correct: partial
+  sentences:
+  - supported
+  - supported
+  - unsupported
+  relevant:
+  - false
+  - true
+  - false
+  note: s3 misreads the non-manufacturing proviso, which is about daily records
+- id: lic-street-vendors
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  - supported
+  - supported
+  - supported
+  relevant:
+  - true
+  - false
+  - false
+  note: null
+- id: org-small-producer
+  by: claude
+  correct: partial
+  sentences:
+  - unsupported
+  - partial
+  - partial
+  - supported
+  - supported
+  relevant:
+  - true
+  - false
+  - false
+  note: s1 cites the wrong passage; s2 gives small producers the aggregators' traceability duty
+- id: pack-conformity-certificate
+  by: claude
+  correct: partial
+  sentences:
+  - unsupported
+  - unsupported
+  - unsupported
+  - unsupported
+  relevant:
+  - false
+  - false
+  - false
+  note: right certificate name, wrong issuer (lab or manufacturer, not NABL lab); nothing cited says any
+    of it
+- id: pack-recycled-pet
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  - partial
+  - supported
+  - supported
+  - unsupported
+  relevant:
+  - true
+  - true
+  - false
+  note: passage 3 is the 2018 text that banned recycled plastics
+- id: unans-claim-fee-amount
+  by: claude
+  correct: correct
+  sentences:
+  - supported
+  - supported
+  - supported
+  relevant:
+  - null
+  - null
+  - null
+  note: 'says the fee isn''t specified: a refusal in words'
+- id: vegan-logo-amendment
+  by: claude
+  correct: partial
+  sentences:
+  - unsupported
+  - unsupported
+  - partial
+  - supported
+  - supported
+  relevant:
+  - false
+  - true
+  - true
+  note: s1 says it doesn't come into force; s5 gives the right date

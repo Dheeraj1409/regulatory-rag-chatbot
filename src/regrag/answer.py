@@ -257,7 +257,7 @@ def source(n: int, passage: Passage, docs: dict[str, Doc]) -> Source:
     )
 
 
-def _defuse(text: str) -> str:
+def defuse(text: str) -> str:
     """A document can't open or close a passage block: "<passage" and "</passage" lose their
     "<"."""
     return re.sub(r"<(\s*/?\s*passage)", r"‹\1", text, flags=re.IGNORECASE)
@@ -267,11 +267,11 @@ def block(n: int, passage: Passage, docs: dict[str, Doc]) -> str:
     doc = docs.get(passage.doc_id)
     lines = [f'<passage n="{n}">']
     if doc:
-        lines.append(f"Document: {_defuse(doc.title)}")
+        lines.append(f"Document: {defuse(doc.title)}")
     if passage.clause or passage.heading:
         label = " - ".join(filter(None, [passage.clause, passage.heading]))
-        lines.append(f"Clause: {_defuse(label)}")
-    lines += [_defuse(passage.content), "</passage>"]
+        lines.append(f"Clause: {defuse(label)}")
+    lines += [defuse(passage.content), "</passage>"]
     return "\n".join(lines)
 
 
