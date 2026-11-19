@@ -2,12 +2,13 @@
 rendering, with a fake model."""
 
 import json
+from datetime import date
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from regrag import answer
+from regrag import amend, answer
 from regrag.answer import Answerer, Doc, Scale, Sentence, Source
 from regrag.evals import Passage
 
@@ -161,6 +162,33 @@ async def test_answers_with_citations_from_the_passages(monkeypatch: pytest.Monk
     text = answer.render(result)
     assert "The limit is 10 mg/kg. [1]" in text and "Claims Regulations, 2018 (notified" in text
     assert ": Heading 1" in text and answer.NOTE in text and answer.EXPERT not in text
+
+
+async def test_cited_passages_show_their_amendments(monkeypatch: pytest.MonkeyPatch) -> None:
+    reply = {"answerable": True, "sentences": [{"text": "The limit is 10 mg/kg.", "sources": [1]}]}
+    answerer, _ = _answerer(monkeypatch, reply, [passage(1, score=2.0), passage(2)])
+    where, new = "for sub-regulation (1)", "(1) The new limit is 5 mg/kg."
+    change = amend.Change("claims-amd-3", "2(a)", 10, "substitute", ["1(1)"], where, new)
+    docs = {"claims-amd-3": amend.Doc("amendment", "claims", "Claims: amendment 3", "https://x/c.pdf",
+                                      date(2022, 12, 13), date(2027, 1, 1))}  # fmt: skip
+    answerer.links = amend.Links(
+        [amend.Link(change, "claims", "1(1)", True, 1, 1, "amended", None)], docs
+    )
+    answerer.as_of = date(2026, 11, 19)
+    result = await answerer.ask("What is the limit?")
+    [note] = result.amendments or []
+    assert (note.n, note.amendment, note.in_force) == (1, "claims-amd-3", False)
+    text = answer.render(result)
+    assert (
+        "Amendments\n[1] changed by Claims: amendment 3 (notified 2022-12-13, in force 2027-01-01)"
+        in text
+    )
+    assert "Not in force until 2027-01-01: until then the earlier text applies" in text
+    assert "new text: “(1) The new limit is 5 mg/kg.”" in text and "https://x/c.pdf#page=10" in text
+    answerer.links = amend.Links([], docs)
+    assert answer.NO_AMENDMENTS in answer.render(await answerer.ask("What is the limit?"))
+    answerer.links = None
+    assert "Amendments" not in answer.render(await answerer.ask("What is the limit?"))
 
 
 async def test_refuses_before_the_model_when_nothing_matches(

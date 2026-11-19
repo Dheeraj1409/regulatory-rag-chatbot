@@ -1,5 +1,6 @@
 """Settings, from the environment and .env (see .env.example)."""
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
@@ -39,6 +40,9 @@ class Settings(BaseSettings):
     # hosted model: the same model that wrote the answers, so it may favour them. Measured
     # against hand labels before its numbers are trusted (`regrag review`).
     judge_model: str = "pro"
+    # The date amendments are judged in force on (Topic 12). Unset: today. Evals record it, so a
+    # run can be repeated as of the same day.
+    as_of: date | None = None
 
 
 @lru_cache

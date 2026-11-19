@@ -1,0 +1,163 @@
+# What each amendment changes, written by hand from the amendments' text (the instructions as
+# `regrag outline AMENDMENT --text` and the pages print them), before the parser was run on
+# them. `regrag amendments --check` scores the parser against it.
+#
+# Covered: every instruction in 19 of the 23 amendments. Left out: the four longest
+# (nutra-amd-1, fpsfa-amd-51, fpsfa-amd-83, fpsfa-amd-84: ~110 instructions between them), so
+# the score is on the shorter, cleaner notifications; the report lists what the parser read
+# from the other four.
+#
+# at: the instruction's own label in the amendment, as printed ("3(1)(b)(ii)" for an "(ii)"
+#     under "(b)" under "(1)" under "3."). Not scored: only for finding it.
+# action: substitute, insert, omit or renumber. "after X, the following shall be inserted" is
+#     an insert at X; "for X ... substituted" a substitute at X.
+# target: the clause of the regulation as first published, in the structure step's notation
+#     ("5(3)(c)(i)", "2.1.7", "Schedule II, 1(3)"), or a list when one instruction names
+#     several ("for clauses (2) to (4)"). A change inside a table cell or a row is cited by the
+#     clause that holds the table: the structure step has no clauses inside tables.
+# in_original: false when the target isn't in the original (it was inserted by an earlier
+#     amendment): it can't be linked there.
+#
+# Written by Claude, 2026-11-19; not yet checked by a person.
+
+amendments:
+  - amendment: labelling-amd-1
+    changes:
+      - {at: "2", action: insert, target: "7(1)"}  # under sub-regulation (1), a proviso
+      - {at: "3(1)(a)", action: insert, target: "Schedule II, 1(1)"}  # after S. No. 4
+      - {at: "3(1)(b)(i)", action: substitute, target: "Schedule II, 1(3)"}  # S. No. 3
+      - {at: "3(1)(b)(ii)", action: omit, target: "Schedule II, 1(3)"}  # S. No. 4
+      - {at: "3(1)(c)", action: substitute, target: "Schedule II, 1(4)"}  # S. No. 1, 2 and 3
+      - {at: "3(2)(a)", action: insert, target: "Schedule II, 2.1(2)"}
+      - {at: "3(2)(b)", action: substitute, target: "Schedule II, 2.1(4)"}
+
+  - amendment: labelling-amd-2
+    changes:
+      - {at: "2(1)(i)(a)(A)", action: substitute, target: "5(3)(b)(ii)(C)"}  # second proviso
+      - {at: "2(1)(i)(a)(B)", action: insert, target: "5(3)(b)(ii)(C)"}
+      - {at: "2(1)(i)(b)", action: substitute, target: "5(3)(c)(xi)"}
+      - {at: "2(1)(ii)", action: substitute, target: "5(7)(e)"}  # the words
+      - {at: "2(1)(iii)", action: insert, target: "5(10)(b)(i)"}
+      - {at: "2(1)(iv)(a)", action: insert, target: "5(14)(i)"}
+      - {at: "2(1)(iv)(b)", action: substitute, target: "5(14)"}  # second proviso
+      - {at: "2(2)(i)", action: substitute, target: "6(3)"}  # Table I
+      - {at: "2(2)(ii)", action: insert, target: "6(3)"}  # after first proviso
+      - {at: "2(3)", action: insert, target: "8(1)"}
+      - {at: "2(4)(i)(a)", action: omit, target: "Schedule II, 1(1)"}  # serial 3's proviso
+      - {at: "2(4)(i)(b)(A)", action: omit, target: "Schedule II, 1(6)"}
+      - {at: "2(4)(i)(b)(B)", action: insert, target: "Schedule II, 1(6)"}
+
+  - amendment: labelling-amd-3
+    changes:
+      - {at: "2(i)", action: substitute, target: "Schedule II, 1(3)"}  # Sl. No. 1
+      - {at: "2(ii)", action: insert, target: "Schedule II, 2.5"}  # 2.6 bread
+
+  - amendment: labelling-amd-4
+    changes:
+      - {at: "2", action: substitute, target: "Schedule II, 2.2"}  # coffee-chicory
+
+  - amendment: labelling-amd-5
+    changes:
+      - {at: "2(a)(i)", action: insert, target: "5(3)(b)(iv)"}
+      - {at: "2(a)(ii)(A)", action: substitute, target: "5(3)(c)(i)"}
+      - {at: "2(a)(ii)(B)", action: omit, target: "5(3)(c)(ii)"}
+      - {at: "2(a)(ii)(C)", action: substitute, target: "5(3)(c)(xiii)"}
+      # (1)(a) renumbered as (1A), and (1B) inserted after it: one instruction
+      - {at: "2(b)", action: insert, target: "8(1)(a)"}
+      - {at: "2(c)(i)", action: substitute, target: "10(1)"}
+      - {at: "2(c)(ii)", action: substitute, target: "10(2)"}
+      - {at: "2(c)(iii)", action: substitute, target: "10(4)"}
+      - {at: "2(c)(iv)", action: insert, target: "10(4)"}
+      - {at: "2(d)", action: substitute, target: "Schedule I, (1)"}
+      - {at: "2(e)(i)(A)", action: insert, target: "Schedule II, 1(3)"}  # serial 1, a note
+      - {at: "2(e)(i)(B)", action: substitute, target: "Schedule II, 1(3)"}  # serial 3, (iv)
+      - {at: "2(e)(ii)(A)", action: substitute, target: "Schedule II, 1(4)"}
+      - {at: "2(e)(ii)(B)", action: insert, target: "Schedule II, 1(4)"}
+      - {at: "2(e)(iii)", action: substitute, target: "Schedule II"}  # words, wherever they occur
+
+  - amendment: labelling-amd-6
+    changes:
+      - {at: "2", action: insert, target: "Schedule I, (2)"}  # milk logo
+
+  - amendment: claims-amd-1
+    changes:
+      - {at: "2(1)", action: insert, target: "7(2)"}
+      - {at: "2(2)", action: substitute, target: "Schedule I"}  # SI. No. 11, column (3)
+      - {at: "2(3)", action: insert, target: "Schedule II"}  # Schedule IIA after it
+
+  - amendment: claims-amd-2
+    changes:
+      - {at: "2", action: substitute, target: "Schedule IIA", in_original: false}
+
+  - amendment: claims-amd-3
+    changes:
+      - {at: "2(a)", action: substitute, target: "4(5)"}
+      - {at: "2(b)", action: substitute, target: "4(7)"}
+      - {at: "3(a)", action: substitute, target: "5(3)"}
+      - {at: "3(b)", action: substitute, target: ["5(4)(a)", "5(4)(b)"]}
+      - {at: "3(c)", action: substitute, target: "5(6)"}
+      - {at: "4(a)", action: substitute, target: "6(2)"}
+      - {at: "4(b)", action: substitute, target: "6(3)"}
+      - {at: "5(a)", action: substitute, target: "14(3)"}
+      - {at: "5(b)", action: substitute, target: "14(5)"}  # the words
+      - {at: "6", action: substitute, target: ["Schedule I", "Schedule II", "Schedule III"]}
+      - {at: "7", action: substitute, target: "Schedule IV"}  # serial 4, the words
+      - {at: "8(a)", action: omit, target: "Schedule V"}  # serial 2 "Fresh"
+      - {at: "8(b)", action: omit, target: "Schedule V"}  # serial 3 "Pure", clause (c)
+
+  - amendment: licensing-amd-4
+    changes:
+      - {at: "2", action: substitute, target: "1.2.1(4)"}  # petty food business operator
+      - {at: "3(a)(i)", action: insert, target: "2.1.1(4)"}
+      - {at: "3(a)(ii)", action: substitute, target: "2.1.1(6)"}  # "after clause (6), ... substituted"
+      - {at: "3(b)", action: insert, target: "2.1.2(5)"}
+      - {at: "3(c)", action: substitute, target: "2.1.7"}  # validity
+      - {at: "3(d)", action: insert, target: "2.1.16"}  # 2.1.17 inspection and audit
+
+  - amendment: licensing-amd-5
+    changes:
+      - {at: "2(a)", action: substitute, target: "Annexure 3, 8"}  # Schedule 2, Annexure 3, serial 8
+      - {at: "2(b)", action: substitute, target: "Schedule 4, 5.2.5"}  # Part-II
+
+  - amendment: packaging-amd-1
+    changes:
+      - {at: "2(1)", action: insert, target: "4(4)(a)"}  # after second proviso
+
+  - amendment: packaging-amd-2
+    changes:
+      - {at: "2(1)", action: insert, target: "4(4)"}  # Table 1, after Sl. No. 7
+
+  - amendment: packaging-amd-3
+    changes:
+      - {at: "2", action: substitute, target: "4(4)(e)"}  # recycled PET
+
+  - amendment: packaging-amd-4
+    changes:
+      - {at: "2", action: insert, target: "Schedule IV"}  # after serial 10: pan masala
+
+  - amendment: vegan-amd-1
+    changes:
+      - {at: "2", action: substitute, target: "4(2)"}  # the logo
+
+  - amendment: contaminants-amd-16
+    changes:
+      - {at: "2(a)(1)", action: substitute, target: "2.2.1(1)"}  # serial 4 Ochratoxin A
+      - {at: "2(a)(2)", action: substitute, target: "2.2.1(1)"}  # serial 6 Deoxynivalenol
+      - {at: "2(b)", action: substitute, target: ["2.3.2(2)", "2.3.2(3)", "2.3.2(4)"]}
+
+  - amendment: contaminants-amd-17
+    changes:
+      - {at: "2(a)(i)", action: substitute, target: "2.1.1(2)"}  # serial 1 Lead
+      - {at: "2(a)(ii)", action: substitute, target: "2.1.1(2)"}  # serial 3 Arsenic
+      - {at: "2(a)(iii)", action: substitute, target: "2.1.1(2)"}  # serial 5 Cadmium
+      - {at: "2(b)", action: insert, target: "2.1.1(2)"}  # after the Table, a note
+      - {at: "3(a)(i)", action: substitute, target: "2.2.1(1)"}  # serial 1 Total Aflatoxins
+      - {at: "3(a)(ii)", action: substitute, target: "2.2.1(1)"}  # serial 2 Aflatoxin B1
+      - {at: "3(b)", action: substitute, target: "2.2.1(2)"}  # serial 4
+      - {at: "4(i)", action: omit, target: "2.3.2(1)"}
+      - {at: "4(ii)(a)", action: insert, target: "2.3.2(4)"}  # serial 45 Trimethoprim
+      - {at: "4(ii)(b)", action: insert, target: "2.3.2(4)"}  # after serial 49
+
+  - amendment: fpsfa-amd-20
+    changes:
+      - {at: "2", action: substitute, target: "2.12.1"}  # proprietary food

@@ -61,6 +61,8 @@ class Passage:
     clause: str | None = None
     chunk_id: int | None = None  # a stored chunk's id: hybrid search fuses on it
     heading: str | None = None  # a stored chunk's section heading, for citations
+    # Put in by amend.Amending: the chunk id of the passage whose text this amendment replaced.
+    newer_of: int | None = None
 
 
 class Retriever(Protocol):
@@ -282,6 +284,11 @@ def metrics(results: list[Result]) -> dict[str, float]:
     if with_outdated:
         out["outdated in top 8"] = sum(
             r.outdated is not None and r.outdated <= 8 for r in with_outdated
+        ) / len(with_outdated)
+        # the harmful case: the old text is there and the current text isn't (Topic 12)
+        out["outdated in top 8, current not"] = sum(
+            r.outdated is not None and r.outdated <= 8 and not (r.rank and r.rank <= 8)
+            for r in with_outdated
         ) / len(with_outdated)
     return out
 

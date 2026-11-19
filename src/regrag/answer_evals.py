@@ -73,6 +73,7 @@ async def run(
         "max_tokens": answerer.max_tokens,
         "tokenizer": answerer.tokenizer,
         "scale": asdict(answerer.scale) if answerer.scale else None,
+        "amendment_notes": getattr(answerer, "links", None) is not None,
         "testset_sha256": hashlib.sha256(testset.TESTSET.read_bytes()).hexdigest(),
     }
     path, done = _start(name, config, fresh)

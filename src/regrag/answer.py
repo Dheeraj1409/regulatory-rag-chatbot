@@ -27,6 +27,13 @@ keeps the flag.
 The prompt and the answer must fit the model's context window: passages are added in rank order
 while they fit. Ollama silently drops the start of a prompt that's too long, and the start is
 the system prompt.
+
+Amendments (Topic 12): every cited passage whose clause an amendment changed gets a note: which
+amendment, what it did, when it was notified and comes into force, and the start of the new text
+(amend.Links). A passage of a regulation as first published, or of a compendium older than the
+amendment, is out of date; one not yet in force says the earlier text applies until then. With
+none: "No amendments found for these clauses in the documents I have" (the corpus has 23 of the
+regulations' amendments, so that's a statement about the corpus, not the law).
 """
 
 import json
@@ -44,13 +51,15 @@ from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionMessageParam
 from pydantic import BaseModel, ValidationError
 
-from regrag import gateway
+from regrag import amend, gateway
 from regrag.evals import Conversational, Passage, Retriever
 
 PROMPT_VERSION = "1"  # saved with every answer and eval run; bump it when SYSTEM changes
 REFUSAL = "The documents I have (FSSAI regulations) do not answer this."
 NOTE = "Information from the regulations, not legal advice."
 EXPERT = "Low confidence: check with an expert before acting on it."
+NO_AMENDMENTS = "No amendments found for these clauses in the documents I have."
+NOTES_PER_SOURCE = 3  # amendment notes shown under one cited passage
 CLOSEST = 3  # passages shown with a refusal
 MAX_SENTENCES = 6
 # Without the answer model's tokenizer, the prompt is budgeted at this many characters a token:
@@ -205,6 +214,8 @@ class Answer:
     completion_tokens: int | None = None
     seconds: dict[str, float] = field(default_factory=dict)  # retrieve, answer
     prompt_version: str = PROMPT_VERSION
+    # The cited passages' amendments (amend.Note); None when amendments weren't looked up.
+    amendments: list[amend.Note] | None = None
 
     def cited(self) -> list[Source]:
         numbers = {n for s in self.sentences for n in s.sources}
@@ -409,11 +420,14 @@ class Answerer:
         max_tokens: int = 400,
         tokenizer: str | None = None,
         scale: Scale | None = None,
+        links: amend.Links | None = None,
+        as_of: date | None = None,
     ):
         self.retriever, self.client, self.docs = retriever, client, docs
         self.model, self.user_id, self.cache = model, user_id, cache
         self.passages, self.context_tokens, self.max_tokens = passages, context_tokens, max_tokens
         self.tokenizer, self.count, self.scale = tokenizer, counter(tokenizer), scale
+        self.links, self.as_of = links, as_of  # as_of None: today
 
     async def ask(self, question: str, history: Sequence[str] = ()) -> Answer:
         passages, query, seconds = await self.retrieve(question, history, self.passages)
@@ -433,7 +447,9 @@ class Answerer:
         return passages, queries[-1], time.perf_counter() - start
 
     async def compose(self, question: str, query: str, passages: list[Passage], n: int) -> Answer:
-        """The answer to QUERY from the top N of PASSAGES (fewer if they don't fit)."""
+        """The answer to QUERY from the top N of PASSAGES (fewer if they don't fit), with the
+        newer text Amending put after any of them."""
+        passages = take(passages, n)
         closest = [source(i, p, self.docs) for i, p in enumerate(passages[:CLOSEST], 1)]
         answer = Answer(question, query, "refused", passages_asked=n, sources=closest)
         if not passages or (self.scale and passages[0].score < self.scale.refuse_below):
@@ -441,7 +457,7 @@ class Answerer:
             return answer
         messages, given, answer.prompt_counted = prompt(
             query,
-            passages[:n],
+            passages,
             self.docs,
             context_tokens=self.context_tokens,
             max_tokens=self.max_tokens,
@@ -495,7 +511,28 @@ class Answerer:
             return answer
         answer.status, answer.sentences = "answered", sentences
         answer.confidence, answer.reasons = confidence(sentences, answer.sources, self.scale)
+        if self.links is not None:
+            as_of = self.as_of or date.today()
+            answer.amendments = [
+                note
+                for s in answer.cited()
+                for note in self.links.notes(s.n, passages[s.n - 1], as_of)[:NOTES_PER_SOURCE]
+            ]
         return answer
+
+
+def take(passages: Sequence[Passage], n: int) -> list[Passage]:
+    """The first N passages, and the amendment passages Amending put after them: those are the
+    newer text of a passage already chosen, so they don't count against N. A prefix of
+    PASSAGES."""
+    out, own = [], 0
+    for p in passages:
+        if p.newer_of is None:
+            if own == n:
+                break
+            own += 1
+        out.append(p)
+    return out
 
 
 def render(answer: Answer) -> str:
@@ -524,5 +561,15 @@ def render(answer: Answer) -> str:
         lines.append(f"[{s.n}] {s.cite()}" + (f": {heading}" if heading else ""))
         if s.link:
             lines.append(f"    {s.link}")
+    if answer.status == "answered" and answer.amendments is not None:
+        lines += ["", "Amendments"]
+        for note in answer.amendments:
+            lines.append(note.line())
+            if note.text:
+                lines.append(f"    new text: “{note.text}”")
+            if note.link:
+                lines.append(f"    {note.link}")
+        if not answer.amendments:
+            lines.append(NO_AMENDMENTS)
     lines += ["", NOTE + (f" {EXPERT}" if answer.confidence == "Low" else "")]
     return "\n".join(lines)

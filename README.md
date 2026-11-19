@@ -27,7 +27,8 @@ Spec: `../Projects/Project 2 — Regulatory RAG with Evals.pdf`
 | Reranking: a cross-encoder over the top 30, two models compared | Built (see [Reranking](#reranking)); too slow on CPU for the online path |
 | Answers: citations from passage numbers, three refusals, confidence from checks and the reranker, documents as data, 3/5/8 passages compared | Built (see [Answers](#answers)): 3 passages by default; refusals 80% (target 90%); llama3.2 on CPU is a stand-in, 50 s per question against 4 s |
 | Answer evals: a judge model, a hand check of 30, an injection probe set, a gate in CI | Built (see [Answer evals](#answer-evals)): the llama3.2 judge fails its check (kappa 0.06), so the hand labels are the measure: 43% correct, 63% of sentences supported (targets 85%, 95%); the 30 labels are Claude's draft, not yet reviewed by a person |
-| Amendments, chat page, production | To do |
+| Amendments: what each amendment changes, linked to the clauses of the original and the compendiums; notes in answers; the newer text in the context | Built (see [Amendments](#amendments)): 197 changes read, 100% of a hand-written 88 (tuned on it; 20 of 20 held out); 5 of the test set's 6 outdated places marked; recall@8 +3 / -0; every answer citing replaced text gets a note (35 of 107 had none before), but llama3.2 still answers from the old text |
+| Chat page, production | To do |
 
 ## How it fits together
 
@@ -867,14 +868,174 @@ override. One question is not a result; the run saves only when it ends, so `reg
 has to be run again whole. Once it's saved, the gate gets a ceiling on instruction attacks
 succeeded.
 
+## Amendments
+
+`regrag amendments` reads what each of the 23 amendment notifications changes, links every
+change to the clause it touched in the regulation as first published and in its compendiums,
+stores both in Postgres (`changes`, `change_links`), and prints a report (3 s for the corpus).
+`--show DOC` lists an amendment's changes, or a document's links. The answer step uses them in
+two ways: every cited passage whose text an amendment changed gets a note (the spec's
+"Amendment: [notice and date] changed [what], effective [date]"), and a passage whose text was
+replaced has the newer text put next to it, so the model reads it too.
+
+```
+$ uv run regrag amendments --show licensing-amd-4
+3(c)           p4    substitute 2.1.7
+                    in regulation 2.1, for sub-regulation 2.1.7
+                    -> licensing-2011 2.1.7 (amended); licensing-compendium 2.1.7 (not_included)
+3(d)           p4    insert     2.1.16
+                    in regulation 2.1, after sub-regulation 2.1.16
+                    -> licensing-2011 2.1.16 (amended)
+```
+
+### Reading the instructions
+
+An amendment is a list of instructions in fixed drafting language: "3. In the said regulations,
+in regulation 2.1,- (c) for sub-regulation 2.1.7, the following shall be substituted, namely:-
+“2.1.7 Validity ...”". Each one becomes a change: the clauses it changes (in the notation the
+structure step cites: "2.1.7", "5(3)(c)(i)", "Schedule II, 1(3)"), what it does (substitute,
+insert, omit), where it says so, and the new text it quotes.
+
+| Choice | Why |
+|---|---|
+| Rules, not an LLM | The language is formulaic, the 197 instructions are checkable by hand, and a 3B model on CPU would be slower and wrong in new ways. Each rule below came from a measured miss |
+| Read as a stream of labels, not from the structure step's clause tree | The structure step sometimes misses where a quote ends: it filed labelling-amd-5's instructions (d) and (e)(i)(A)... under "2(c)(iv)". Here a label starts an instruction only outside quotes and before an instruction's words ("(b) for", "(ii) in"); a stack of open labels gives each its parents, and the parents' words ("in regulation 2.1,-") say where it applies |
+| A label follows punctuation, never a word | "in column (3) against the Parameter" opened a level "(3)" and broke fpsfa-amd-84's nesting |
+| A label inside quotes still starts an instruction if it's the next of an open level and goes on in lower case | The PDF lost a closing quote in claims-amd-1 ("... Schedule – IIA. (2) in Schedule-I"), which hid its last two instructions. Quoted regulation text goes on in capitals ("(2) In case of") |
+| Locations read in order, one level down each: "regulation 5", "sub-regulation (3)", "clause (c)" -> 5(3)(c); a section number replaces ("regulation 2.1", "sub-regulation 2.1.7" -> 2.1.7); a schedule starts again | The notation chunks and test labels already use. "sub-regulation (4) of regulation 4" is turned round first; "clauses (2) to (4)" and "clauses 6,7 and 8" name each clause |
+| Nothing after "in the Table" is a clause | The structure step has no clauses inside tables: a row's change ("against serial number 4 relating to Ochratoxin A") is cited by the clause holding the table, and keeps the row's number and name to match passages by |
+| "renumbered as (1A) and after (1A) ... inserted": the clause before "renumbered" | That's the clause as the original numbers it |
+
+### Linking, and whether a compendium has the change
+
+| Choice | Why |
+|---|---|
+| A change is linked in every document of its regulation: the original (`amended`) and each compendium (`included`, `not_included` or `unknown`) | An original's clause is out of date once amended; a compendium may or may not print the change yet: labelling compendium v8 (Sep 2025) has amendments 1-4, not 5 and 6; the licensing compendium (2021) has neither 2026 amendment |
+| A compendium's dates decide when it has them (consolidated to, vs the amendment's notification) | Text can look printed when it isn't: labelling-amd-5's substituted logo paragraph keeps most of the old words, and 66% of its 4-word runs are in the compendium consolidated before it |
+| Without a date, the text decides, against the original as a baseline: the compendium has the change if it prints half the new text's 4-word runs and a quarter more than the original did | The FPSFA chapters and the licensing compendium have no date. licensing-amd-4's new "petty food business" definition keeps half the old one's words (0.57 against the 2021 compendium), and without the baseline it read as included |
+| An undated compendium is consolidated at least to the newest amendment whose new text it prints | The FPSFA chapters print fpsfa-amd-83's (2024) rice standards, so fpsfa-amd-51's 2018 omissions, which have no text to look for, are in them too |
+| A missing clause falls back to its ancestor, unless that's bigger than 40 elements or 5 pages; a row's serial number is tried as a clause ("Annexure 3, 8") | Licensing numbers its conditions as clauses; a change to one row of a 900-element appendix linked to all of it would mark every appendix passage as amended |
+
+A passage is affected by a link on its document when their clauses nest and their pages
+overlap. If the passage's clause is broader than the change (a chunk cited "5" holds 5(1) to
+5(14)), or the change is to part of a broader clause (its heading, a proviso, some words), the
+passage must also print the changed clause's first words. A row change applies only where the
+passage names the row.
+
+### In the answers
+
+From the answer eval (`cont-ochratoxin-wheat`): the model still answers from the 2011 table,
+and the note is what says the limit changed.
+
+```
+Answer (confidence: High)
+20 µg/kg [1][2]
+For wheat and barley, the limit is 20 µg/kg, as specified in column (3) of the Table in clause 2.2.1 ... [1][2]
+...
+Amendments
+[1] changed by Contaminants, Toxins and Residues Regulations, 2011: amendment 16 (notified 2024-10-17, in force 2025-04-01): substituted 2.2.1(1) (in regulation 2.2 relating to crop contaminants and naturally occurring toxic substances, in sub-regulation 2.2.1, in clause 1, in the Table., against serial...)
+    new text: “| Article of the food | Limit µg/kg | ... | “Wheat, wheat bran, rye, barley, coffee | 5”; |”
+    https://www.fssai.gov.in/docs/food-law/regulations/amendments/contaminants-toxins/2_Notification%20dt%2017_10_2024.pdf#page=17
+[1] changed by Contaminants, Toxins and Residues Regulations, 2011: amendment 17 (notified 2026-05-14, in force 2026-12-01): substituted 2.2.1(2) (...). Not in force until 2026-12-01: until then the earlier text applies
+```
+
+| Choice | Why |
+|---|---|
+| A note under each cited passage an amendment changed, with its dates; "No amendments found for these clauses in the documents I have" otherwise | The spec's format. "In the documents I have": the corpus has 23 of the regulations' amendments (4 of FPSFA's 80-plus), so it's a statement about the corpus, not the law |
+| "In force" judged on a date (`AS_OF`, default today), recorded in every eval run | Four amendments are notified but not yet in force: a note says "Not in force until 2027-07-01: until then the earlier text applies", and their text isn't put in the context. A run repeated as of the same day gets the same answer |
+| The newer text goes in the context right after a passage it replaced: the same clause from a compendium that has the change, else the amendment's own passage | The consolidated text reads as a regulation and is what test labels cite; the amendment's "for ... the following shall be substituted, namely" is the fallback when no compendium has it yet (licensing-amd-4) |
+| Only for real new text (15 words or more) or a whole clause omitted; a swapped word gets a note only | labelling-amd-2's "for „Schedule II‟, „Schedule I‟" is in a chunk that's in the top 3 for 8 questions |
+| In the answer step, on top of the 3 passages; in retrieval evals, within the k | It's the newer version of a passage already chosen, so it shouldn't push the third passage out (that cost recall@3 3 points when it did). Retrieval evals keep recall@k a count of k passages |
+
+### Results
+
+| | |
+|---|---|
+| Instructions read | 197 in 23 amendments: substitute 104, insert 64, omit 29; every one with a clause |
+| Against the hand-written gold file (`evals/amendments.yaml`: every instruction of 19 amendments, 88 changes) | First run: recall 95%, precision 98%. Now 100% / 100%, after the fixes the misses called for (a lost closing quote, renumbering, a row tried as a clause), so this is tuned on the gold file |
+| Held out: 20 changes drawn at random (seed 12) from the 4 long amendments the gold file leaves out (114 changes) | 20 of 20 right (clause and action), checked by hand after the last rule changed |
+| Linked in the original | 151 of 197 (142 exact clauses). The rest: FPSFA clauses the 2011 original doesn't have (added by amendments not in the corpus), Appendix A/C rows (no clause to link), nutra-2016's regulation 8 (the structure step found no sub-clauses), Schedule IIA (inserted by claims-amd-1, so not in the original) |
+| Compendium links | 134: included 102, not included 23, unknown 9. Where a compendium has a date, its text alone gives the same answer in 79 of 79 links (27 have too little text to judge) |
+| The test set's outdated places marked out of date | 5 of 6; the sixth (besan, fpsfa-2011 p72) was replaced by FPSFA amendment 75, which isn't in the corpus |
+| Notified, not yet in force (2026-11-19) | contaminants-amd-17, labelling-amd-5, labelling-amd-6, vegan-amd-1 |
+
+**Retrieval** (clause-300 hybrid, no rewriting, so both runs search the same queries; the
+rewrite's llama3.2 output varies between runs and moved a Hinglish question from rank 1 to 16):
+
+| | hybrid | + newer text after replaced passages |
+|---|---|---|
+| recall@3 | 59% | 62% (+4 / -0) |
+| recall@8 | 68% | 71% (+3 / -0, p = 0.25) |
+| recall@2400 words | 73% | 75% (+3 / -0) |
+| recall@8, questions tagged amendment (24) | 58% | 67% |
+| recall@8, licensing (13) | 54% | 69% |
+| outdated text in the top 8 and the current text not (of 6) | 2 | 0 |
+| words in top 8 | 1,474 | 1,479 |
+| ms per search, p50 | 116 | 115 |
+
+At recall@8 the gains are the licence's validity (rank 16 to 3), the petty food business
+definition (59 to 8) and a Hinglish follow-up on migration limits (9 to 2); recall@3 also gains
+FIFO for retailers (7 to 2) and a Hinglish claims question (7 to 3). In each, the newer text
+was ranked below the old. Nothing was lost, but 3 questions is too few for a sign test
+(p = 0.25). The first version lost 7 questions at recall@3 for 3 gained: it added the
+amendment's own instruction text, and for one-word changes too.
+
+Outdated text stays in the top 8 (5 of 6 questions): it is kept, with the current text after
+it, because the old clause still says what changed. In Topic 10's answer run (BGE, top 3), 39
+of the 137 questions have a passage whose text an amendment has since replaced, mostly from the
+regulations as first published, which the reranker often ranks above the compendium's same
+clause.
+
+**Answers** (3 passages, BGE, llama3.2; as of 2026-11-19):
+
+39 of the 137 questions have a top-3 passage that gets its newer text added. Only those were
+answered again; the other 98 get the passages they got in Topic 10 (unless llama3.2 rewrites
+a follow-up or Hinglish question differently, which it does: `hi-lic-validity` searched for
+other passages this time and was refused).
+
+| The 39 questions | Topic 10 | With amendments |
+|---|---|---|
+| Answers that cite text an amendment has since replaced | 25 of 32 answered | 19 of 27 |
+| ... with a note saying so, and the newer text | 0 | 19 of 19 |
+| Evidence cited (35 answerable) | 69% | 66% (+3 / -4; 3 of the 4 lost timed out) |
+| Failed: the answer call ran past the gateway's 60 s | 0 | 4 |
+| False refusals / correct refusals (of 4) | 3 / 4 | 4 / 4 |
+| Evidence cited when the confidence is High | 86% | 94% |
+| Passages given; prompt tokens | 3.0; 1,383 | 3.8; 1,463 |
+| Answer seconds, p50 / p95 | 39 / 52 | 44 / 60 |
+
+Over all 137 in Topic 10's run, 35 of the 107 answers cite a passage whose text an amendment in
+force has replaced, and nothing in them says so. An answer that cites such a passage now
+always gets a note.
+
+**The model doesn't use the newer text.** Read by hand, the 11 questions about an amended rule
+state the current rule in 4 answers before and 5 after (+2, -1, one timed out). The licence's
+validity ("1 to 5 years"), the petty business definition ("up to 100 kg a day") and the
+ochratoxin limit (20 µg/kg, now 5) are still answered from the old text with the new text one
+passage below it; recycled PET got worse: a right first sentence, then the 2018 ban quoted
+from the old passage. llama3.2 answers from what's ranked first. So the spec's requirement
+("when an answer uses an old clause, the newer text is shown as well, with the date it took
+effect") is met by the note, which code writes, not by the model. Next, measured on these 39:
+mark a replaced passage in the prompt ("replaced by passage 3, in force 2026-03-11") with a rule
+to answer from the newer one, or leave the old passage out when its newer text is added; and a
+stronger model. On CPU, the extra passage costs 5 s at p50 and pushed 4 answers past the
+gateway's 60 s timeout.
+
+Not done: amendments of amendments (a later notification changing what an earlier one put in:
+the links point at the original's clause only); the compendiums' "4[" markers, which number
+their closing note's list of notifications and would name amendments missing from the corpus;
+clauses the structure step numbered wrong (nutra-2016 regulation 8; licensing "1.2: Definitions-
+1.2.1 :" is handled by a fallback that tries the section's parent); telling the model which
+passage replaced which (above); the injection probe set with the newer passages added.
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `corpus/` | The source documents: hand-picked list, download script, manifest, PDFs (not in git) |
-| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `rerank.py` a cross-encoder that rescores search's top candidates, `answer.py` the answer step (prompt and context budget, checks, confidence, refusals, citations, rendering), `answer_evals.py` the test set answered with 3/5/8 passages, scored against the labels, `judge.py` the judge model's relevance, support and correctness verdicts and their metrics, `review.py` the hand check (a sample to label, agreement with the judge), `injection.py` the injection probe set run, `gate.py` the eval gate CI runs, `cli.py` the `regrag` command |
-| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model; the answer step (budget, defused tags, checks, confidence, each refusal, failures) and answer evals (scoring, resuming, summaries) with a fake model; the judge (what code decides, shared prompt start, failed calls, clause agreement, resuming), the hand check (sample, kept labels, kappa, agreement), injection probes (goals, planting) and the gate (floors, stale runs, a loss against the base, the committed gate file); each prompt's text pinned to its version |
-| `evals/` | `testset.yaml` the 140 questions (120 + 20 follow-ups); `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages; answer runs' summaries too); `answers/` every answer an answer eval made, with the passages it was given (JSONL, one line per question); `judgments/` the judge's verdicts on them, with reasons (JSONL); `review/` the hand check: a sheet to read and the labels; `injections.yaml` the injection probe set; `gate.yaml` what CI holds the runs to |
+| `src/regrag/` | The package: `config.py` settings, `gateway.py` the gateway client, `db.py` connections and migrations, `migrations/` the schema, `parse.py` a PDF page to blocks (text layer, tables, OCR), `clean.py` furniture, languages, tables over page breaks, page text, `structure.py` clauses, headings and dates, `chunk.py` elements to chunks (fixed windows and the clause tree), `ingest.py` the corpus into the `pages` and `elements` tables with skip-unchanged and a report, `testset.py` the test set's format and its check against the documents, `evals.py` retrieval scores, saved runs, comparison tables with a sign test, BM25 over pages or chunks, `index.py` search indexes (chunks + embeddings in Postgres) and keyword, vector and hybrid (RRF) search over one, `rewrite.py` query rewriting for follow-ups and Hinglish (the gate, the prompt, the fallback, the four modes), `rerank.py` a cross-encoder that rescores search's top candidates, `amend.py` amendments: their instructions read, linked to the clauses they changed, notes for answers, the newer text next to the old, `answer.py` the answer step (prompt and context budget, checks, confidence, refusals, citations, rendering), `answer_evals.py` the test set answered with 3/5/8 passages, scored against the labels, `judge.py` the judge model's relevance, support and correctness verdicts and their metrics, `review.py` the hand check (a sample to label, agreement with the judge), `injection.py` the injection probe set run, `gate.py` the eval gate CI runs, `cli.py` the `regrag` command |
+| `tests/` | The gateway client against a fake gateway; the schema and ingestion against a real Postgres, in a throwaway database; parsing and cleaning, including the bake-off's worst pages (skipped without `corpus/pdfs/`); structure, on text printed the way the corpus prints it, and two real documents; the test set's format and its check (real Postgres); scoring and metrics on made-up passages; chunking on made-up elements and the claims compendium; fusion, and vector/hybrid search and index activation against a real Postgres with a fake gateway; the rewrite gate, output cleaning, fallback and modes with a fake model; the answer step (budget, defused tags, checks, confidence, each refusal, failures, amendment notes) and answer evals (scoring, resuming, summaries) with a fake model; the judge (what code decides, shared prompt start, failed calls, clause agreement, resuming), the hand check (sample, kept labels, kappa, agreement), injection probes (goals, planting); amendments (nesting, quotes, notation, links and statuses, affected passages, the newer passage, gold scoring, two real amendments) and the gate (floors, stale runs, a loss against the base, the committed gate file); each prompt's text pinned to its version |
+| `evals/` | `testset.yaml` the 140 questions (120 + 20 follow-ups); `runs/` saved eval runs (JSON: settings, test-set hash, git commit, every question's ranks and top passages; answer runs' summaries too); `answers/` every answer an answer eval made, with the passages it was given (JSONL, one line per question); `judgments/` the judge's verdicts on them, with reasons (JSONL); `review/` the hand check: a sheet to read and the labels; `injections.yaml` the injection probe set; `amendments.yaml` what 19 amendments change, written by hand; `gate.yaml` what CI holds the runs to |
 | `.github/workflows/ci.yml` | Lint, tests (with a Postgres service) and `regrag gate` on every push and pull request |
 | `docker-compose.yml` | Postgres 18 with pgvector on 127.0.0.1:5434 (the gateway's Postgres is on 5433) |
 
@@ -890,6 +1051,7 @@ sudo apt install tesseract-ocr tesseract-ocr-hin   # OCR for the scanned pages
 uv run regrag parse                          # ~4 minutes; pages, then elements; prints a report
 uv run regrag structure                      # rebuild elements only (5 s); prints a report
 uv run regrag outline labelling-2020 --page 30
+uv run regrag amendments                     # read and link the amendments (3 s); --show DOC
 uv run regrag testset                        # check the test set against the documents
 uv run regrag eval --misses 5                # baseline scores, saved to evals/runs/pages-bm25.json
 uv run regrag chunks                         # the chunkers compared; `chunks DOC` prints a document's
@@ -901,6 +1063,7 @@ uv run regrag index activate clause-300-nomic       # the index the API answers 
 uv run regrag rewrite "And for DON?" --after "What is the ochratoxin A limit for wheat?"
 uv run regrag eval --index clause-300-nomic --search hybrid --rewrite fuse   # or none/concat/llm
 uv run regrag eval --index clause-300-nomic --rewrite llm --rerank bge     # or minilm/jina
+uv run regrag eval --index clause-300-nomic --amendments   # the newer text after replaced passages
 uv run regrag ask "Can I write 'high protein' on my sattu pack?" --rerank bge   # ~1 min on CPU
 uv run regrag answer-eval --passages 3,5,8 --name answers-llama32-bge  # hours on CPU; resumes
 uv run regrag injection                      # the probe set (evals/injections.yaml) planted in passages

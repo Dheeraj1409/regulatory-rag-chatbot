@@ -6,6 +6,7 @@ regrag parse     parse the corpus PDFs into pages (skips unchanged files), print
 regrag page      print one parsed page
 regrag structure build clauses, headings and dates again from the parsed pages, print a report
 regrag outline   print a document's dates and its elements with their clauses and headings
+regrag amendments read what each amendment changes, link it to the clauses, print a report
 regrag chunks    compare the chunkers (sizes, evidence kept whole), or print a document's chunks
 regrag index     build a search index (chunk + embed into Postgres), list them, pick the active one
 regrag testset   check the test set against the parsed documents, print its make-up
@@ -29,12 +30,14 @@ import random
 import sys
 import time
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 import openai
 import psycopg
 
 from regrag import (
+    amend,
     answer,
     answer_evals,
     chunk,
@@ -85,6 +88,15 @@ def main() -> None:
         action="store_true",
         help="only the lines that start like a label but don't continue the numbering",
     )
+    amending = commands.add_parser(
+        "amendments", help="read what each amendment changes and link it to the clauses"
+    )
+    amending.add_argument(
+        "--show", metavar="DOC_ID", help="an amendment's changes, or a document's links"
+    )
+    amending.add_argument(
+        "--misses", action="store_true", help="list the changes with no link in the original"
+    )
     chunks = commands.add_parser("chunks", help="compare the chunkers, or print a document's")
     chunks.add_argument("doc_id", nargs="?", help="print this document's chunks")
     chunks.add_argument("--chunker", choices=sorted(chunk.CHUNKERS), default="clause-300")
@@ -133,6 +145,11 @@ def main() -> None:
     evaluate.add_argument(
         "--candidates", type=int, default=rerank.CANDIDATES, help="passages the reranker rescores"
     )
+    evaluate.add_argument(
+        "--amendments",
+        action="store_true",
+        help="put an amendment's passage after each passage it replaced (needs --index)",
+    )
     evaluate.add_argument("--name", help="the run's name (default: the retriever's)")
     evaluate.add_argument(
         "--misses",
@@ -158,6 +175,9 @@ def main() -> None:
         help="rerank first (BGE takes ~15 s on CPU); BGE also turns on the off-topic gate and High",
     )
     ask.add_argument("--passages", type=int, help="given to the answer step (default: settings)")
+    ask.add_argument(
+        "--no-amendments", action="store_true", help="no amendment notes or newer passages"
+    )
     ask.add_argument("--json", action="store_true", help="the whole answer record, as JSON")
     answers = commands.add_parser("answer-eval", help="answer the test set, print the scores")
     answers.add_argument("--index", metavar="NAME", help="default: the active index")
@@ -168,6 +188,9 @@ def main() -> None:
         "--passages", default="3,5,8", help="passage counts to answer with, e.g. 3,5,8"
     )
     answers.add_argument("--name", help="the run's name (default: from the settings)")
+    answers.add_argument(
+        "--no-amendments", action="store_true", help="no amendment notes or newer passages"
+    )
     answers.add_argument("--only", nargs="+", metavar="ID", help="only these test items")
     answers.add_argument("--limit", type=int, help="only the first N items (a smoke test)")
     answers.add_argument(
@@ -219,6 +242,7 @@ def main() -> None:
         "page": _page,
         "structure": _structure,
         "outline": _outline,
+        "amendments": _amendments,
         "chunks": _chunks,
         "index": _index,
         "testset": _testset,
@@ -395,6 +419,61 @@ async def _structure(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
+async def _amendments(settings: Settings, args: argparse.Namespace) -> int:
+    start = time.perf_counter()
+    async with await db.connect(settings.database_url) as conn:
+        changes, links = await amend.build(conn)
+        docs = await amend.load_docs(conn)
+    print(f"built in {time.perf_counter() - start:.1f} s")
+    for line in amend.report(changes, links, docs):
+        print(line)
+    gold = amend.check(changes, amend.load_gold())
+    print(
+        f"against {amend.GOLD} ({gold['amendments']} amendments, {gold['written']} changes"
+        f" written by hand): recall {gold['recall']:.0%}, precision {gold['precision']:.0%}"
+    )
+    for miss in gold["missed"]:
+        print(f"  missed: {miss}")
+    for extra in gold["extra"]:
+        print(f"  not in the gold file: {extra}")
+    linked, missed = amend.outdated_linked(links, testset.load())
+    total = len(linked) + len(missed)
+    print(f"the test set's outdated places marked out of date: {len(linked)} of {total}")
+    for miss in missed:
+        print(f"  not linked: {miss}")
+    if args.misses:
+        in_original = {id(lk.change) for lk in links if lk.status == "amended"}
+        print("\nchanges with no link in the regulation as first published:")
+        for c in changes:
+            if id(c) not in in_original:
+                print(f"  {c.amendment} {c.clause} {c.action} {c.targets or '-'}: {c.where[:100]}")
+    if args.show:
+        doc = docs.get(args.show)
+        if doc is None:
+            print(f"no document {args.show}")
+            return 1
+        print()
+        if doc.doc_type == "amendment":
+            for c in (c for c in changes if c.amendment == args.show):
+                where = [f"{lk.doc_id} {lk.clause} ({lk.status})" for lk in links if lk.change is c]
+                print(f"{c.clause:14} p{c.page:<4} {c.action:10} {', '.join(c.targets) or '-'}")
+                print(f"{'':20}{c.where[:110]}")
+                print(f"{'':20}-> {'; '.join(where) or 'not found'}")
+        else:
+            for lk in sorted(
+                (lk for lk in links if lk.doc_id == args.show), key=lambda lk: lk.page_start
+            ):
+                c = lk.change
+                pages = f"p{lk.page_start}" + (
+                    f"-{lk.page_end}" if lk.page_end > lk.page_start else ""
+                )
+                print(
+                    f"{pages:9} {lk.clause:24} {lk.status:12} {c.amendment} {c.clause}: {c.action}"
+                    + ("" if lk.exact else " (an ancestor)")
+                )
+    return 0
+
+
 async def _outline(settings: Settings, args: argparse.Namespace) -> int:
     async with await db.connect(settings.database_url) as conn:
         cur = await conn.execute(
@@ -554,8 +633,8 @@ async def _eval(settings: Settings, args: argparse.Namespace) -> int:
             print(f"the test set has {len(errors)} errors: run `regrag testset`")
             return 1
         pending = testset.pending_items(items, problems)
-        if (args.rewrite or args.rerank) and not args.index:
-            print("--rewrite and --rerank need --index")
+        if (args.rewrite or args.rerank or args.amendments) and not args.index:
+            print("--rewrite, --rerank and --amendments need --index")
             return 1
         if args.index:
             client = gateway.make_client(settings, max_retries=3)
@@ -567,6 +646,11 @@ async def _eval(settings: Settings, args: argparse.Namespace) -> int:
             if args.rerank:
                 retriever = rerank.Reranking(
                     retriever, rerank.CrossEncoder(args.rerank), searcher.texts, args.candidates
+                )
+            if args.amendments:
+                links = await amend.load(conn)
+                retriever = amend.Amending(
+                    retriever, links, searcher.by_id, settings.as_of or date.today()
                 )
         elif args.chunker == "pages":
             retriever = await evals.page_bm25(conn)
@@ -641,10 +725,12 @@ async def _answerer(
     cache: gateway.Cache,
     passages: int,
     answer_client: openai.AsyncOpenAI | None = None,
+    amendments: bool = True,
 ) -> answer.Answerer:
     """The online pipeline: hybrid search over the index, llm rewriting of follow-ups and
-    Hinglish, an optional cross-encoder, then the answer step (through ANSWER_CLIENT if given,
-    else CLIENT)."""
+    Hinglish, an optional cross-encoder, the newer text next to passages an amendment replaced,
+    then the answer step (through ANSWER_CLIENT if given, else CLIENT), which notes the cited
+    passages' amendments."""
     if index_name is None:
         active = [i for i in await index.list_all(conn) if i.active]
         if not active:
@@ -656,6 +742,11 @@ async def _answerer(
     )
     if reranker:
         retriever = rerank.Reranking(retriever, rerank.CrossEncoder(reranker), searcher.texts)
+    as_of = settings.as_of or date.today()
+    links = await amend.load(conn) if amendments else None
+    if links:
+        # on top of the passage count: each added passage is the newer text of a chosen one
+        retriever = amend.Amending(retriever, links, searcher.by_id, as_of, displace=False)
     return answer.Answerer(
         retriever,
         answer_client or client,
@@ -668,6 +759,8 @@ async def _answerer(
         max_tokens=settings.answer_max_tokens,
         tokenizer=settings.answer_tokenizer,
         scale=answer.SCALES.get(reranker or ""),
+        links=links,
+        as_of=as_of,
     )
 
 
@@ -683,6 +776,7 @@ async def _ask(settings: Settings, args: argparse.Namespace) -> int:
             user_id="cli",
             cache="auto",
             passages=args.passages or settings.answer_passages,
+            amendments=not args.no_amendments,
         )
         result = await answerer.ask(args.question, args.after)
     if args.json:
@@ -733,6 +827,7 @@ async def _answer_eval(settings: Settings, args: argparse.Namespace) -> int:
             cache="off",
             passages=max(counts),
             answer_client=answer_client,
+            amendments=not args.no_amendments,
         )
         name = args.name or f"answers-{settings.chat_model}-rr-{args.rerank}"
         path = await answer_evals.run(
