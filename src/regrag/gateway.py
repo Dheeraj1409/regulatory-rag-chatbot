@@ -96,6 +96,27 @@ async def chat(
     )
 
 
+async def chat_flagged(
+    client: AsyncOpenAI,
+    messages: list[ChatCompletionMessageParam],
+    *,
+    model: str,
+    feature: Feature,
+    user_id: str,
+    cache: Cache = "auto",
+    **params: Any,
+) -> tuple[ChatCompletion, list[str]]:
+    """chat, and what the gateway's guardrails found and let through (x-gateway-flagged:
+    prompt_injection in the request, a leak or the wrong format in the answer)."""
+    params.setdefault("temperature", 0.0)
+    gateway = {"user_id": user_id, "feature": feature, "cache": cache}
+    raw = await client.chat.completions.with_raw_response.create(
+        model=model, messages=messages, extra_body={"gateway": gateway}, **params
+    )
+    flagged = raw.headers.get("x-gateway-flagged", "")
+    return raw.parse(), [f.strip() for f in flagged.split(",") if f.strip()]
+
+
 async def _embed(
     client: AsyncOpenAI,
     inputs: list[str],

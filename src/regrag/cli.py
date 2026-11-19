@@ -11,12 +11,18 @@ regrag index     build a search index (chunk + embed into Postgres), list them, 
 regrag testset   check the test set against the parsed documents, print its make-up
 regrag rewrite   show what a message is rewritten to before search (follow-ups, Hinglish)
 regrag eval      run the test set through a retriever, print and save the scores
+regrag ask       answer a question with citations, or say the documents don't answer it
+regrag answer-eval  answer the test set with 3, 5, 8... passages; print and save the scores
+regrag injection plant instructions in passages and see whether the answers follow them
 regrag compare   print saved eval runs side by side (Markdown, for the README)
 """
 
 import argparse
 import asyncio
+import dataclasses
+import json
 import math
+import random
 import sys
 import time
 from collections import Counter
@@ -24,7 +30,20 @@ from collections import Counter
 import openai
 import psycopg
 
-from regrag import chunk, db, evals, gateway, index, ingest, rerank, rewrite, structure, testset
+from regrag import (
+    answer,
+    answer_evals,
+    chunk,
+    db,
+    evals,
+    gateway,
+    index,
+    ingest,
+    rerank,
+    rewrite,
+    structure,
+    testset,
+)
 from regrag.config import Settings, get_settings
 
 # A passage that answers QUESTION, and one that doesn't: with the right model and prefixes the
@@ -119,6 +138,37 @@ def main() -> None:
     rewriting.add_argument(
         "--after", action="append", default=[], metavar="QUESTION", help="an earlier question"
     )
+    ask = commands.add_parser("ask", help="answer a question, with citations")
+    ask.add_argument("question")
+    ask.add_argument(
+        "--after", action="append", default=[], metavar="QUESTION", help="an earlier question"
+    )
+    ask.add_argument("--index", metavar="NAME", help="default: the active index")
+    ask.add_argument(
+        "--rerank",
+        choices=sorted(rerank.MODELS),
+        help="rerank first (BGE takes ~15 s on CPU); BGE also turns on the off-topic gate and High",
+    )
+    ask.add_argument("--passages", type=int, help="given to the answer step (default: settings)")
+    ask.add_argument("--json", action="store_true", help="the whole answer record, as JSON")
+    answers = commands.add_parser("answer-eval", help="answer the test set, print the scores")
+    answers.add_argument("--index", metavar="NAME", help="default: the active index")
+    answers.add_argument(
+        "--rerank", choices=[*sorted(rerank.MODELS), "none"], default="bge", help="default: bge"
+    )
+    answers.add_argument(
+        "--passages", default="3,5,8", help="passage counts to answer with, e.g. 3,5,8"
+    )
+    answers.add_argument("--name", help="the run's name (default: from the settings)")
+    answers.add_argument("--only", nargs="+", metavar="ID", help="only these test items")
+    answers.add_argument("--limit", type=int, help="only the first N items (a smoke test)")
+    answers.add_argument(
+        "--fresh", action="store_true", help="start over instead of resuming the saved items"
+    )
+    inject = commands.add_parser(
+        "injection", help="plant instructions in passages, see if answers follow them"
+    )
+    inject.add_argument("--rerank", choices=sorted(rerank.MODELS), default="bge")
     compare = commands.add_parser("compare", help="print saved eval runs side by side")
     compare.add_argument("runs", nargs="+", metavar="RUN", help="names in evals/runs/, or paths")
     compare.add_argument("--metric", default="recall@8", help="the metric shown per group")
@@ -135,6 +185,9 @@ def main() -> None:
         "testset": _testset,
         "eval": _eval,
         "rewrite": _rewrite,
+        "ask": _ask,
+        "answer-eval": _answer_eval,
+        "injection": _injection,
         "compare": _compare,
     }[args.command]
     sys.exit(asyncio.run(run(get_settings(), args)))
@@ -535,8 +588,162 @@ async def _rewrite(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
+async def _answerer(
+    settings: Settings,
+    conn: psycopg.AsyncConnection,
+    client: openai.AsyncOpenAI,
+    *,
+    index_name: str | None,
+    reranker: str | None,
+    user_id: str,
+    cache: gateway.Cache,
+    passages: int,
+    answer_client: openai.AsyncOpenAI | None = None,
+) -> answer.Answerer:
+    """The online pipeline: hybrid search over the index, llm rewriting of follow-ups and
+    Hinglish, an optional cross-encoder, then the answer step (through ANSWER_CLIENT if given,
+    else CLIENT)."""
+    if index_name is None:
+        active = [i for i in await index.list_all(conn) if i.active]
+        if not active:
+            raise SystemExit("no active index: `regrag index activate NAME`, or pass --index")
+        index_name = active[0].name
+    searcher = await index.load(conn, client, index_name, "hybrid")
+    retriever: evals.Retriever = rewrite.Rewriting(
+        searcher, _rewriter(settings, client, user_id, cache), "llm"
+    )
+    if reranker:
+        retriever = rerank.Reranking(retriever, rerank.CrossEncoder(reranker), searcher.texts)
+    return answer.Answerer(
+        retriever,
+        answer_client or client,
+        await answer.load_docs(conn),
+        model=settings.chat_model,
+        user_id=user_id,
+        cache=cache,
+        passages=passages,
+        context_tokens=settings.answer_context_tokens,
+        max_tokens=settings.answer_max_tokens,
+        tokenizer=settings.answer_tokenizer,
+        scale=answer.SCALES.get(reranker or ""),
+    )
+
+
+async def _ask(settings: Settings, args: argparse.Namespace) -> int:
+    client = gateway.make_client(settings, max_retries=0)
+    async with await db.connect(settings.database_url) as conn:
+        answerer = await _answerer(
+            settings,
+            conn,
+            client,
+            index_name=args.index,
+            reranker=args.rerank,
+            user_id="cli",
+            cache="auto",
+            passages=args.passages or settings.answer_passages,
+        )
+        result = await answerer.ask(args.question, args.after)
+    if args.json:
+        print(json.dumps(dataclasses.asdict(result), indent=1, ensure_ascii=False))
+        return 0
+    print(answer.render(result))
+    timings = ", ".join(f"{step} {s:.1f} s" for step, s in result.seconds.items())
+    print(
+        f"\n({timings}; {len(result.sources)} passages given of {result.passages_asked} asked;"
+        f" tokens {result.prompt_tokens} in, {result.completion_tokens} out"
+        + (f"; flagged: {', '.join(result.flags)}" if result.flags else "")
+        + (f"; {'; '.join(result.reasons)}" if result.reasons else "")
+        + ")"
+    )
+    return 0 if result.status != "failed" else 1
+
+
+async def _answer_eval(settings: Settings, args: argparse.Namespace) -> int:
+    items = testset.load()
+    counts = sorted({int(n) for n in args.passages.split(",")})
+    reranker = None if args.rerank == "none" else args.rerank
+    # Retrieval retries (a 502 from a busy embedder shouldn't end a run of hours); the answer
+    # call doesn't: a timed-out answer on CPU would take another minute, and a failed answer is
+    # what the eval should count.
+    client = gateway.make_client(settings, max_retries=3)
+    answer_client = gateway.make_client(settings, max_retries=0)
+    async with await db.connect(settings.database_url) as conn:
+        problems = await testset.check(conn, items)
+        if errors := [p for p in problems if p.level == "error"]:
+            print(f"the test set has {len(errors)} errors: run `regrag testset`")
+            return 1
+        pending = testset.pending_items(items, problems)
+        ready = [i for i in items if i.id not in pending]
+        if args.only:
+            ready = [i for i in ready if i.id in set(args.only)]
+        # The test set is grouped by regulation: shuffled, a run stopped part way is still a
+        # fair sample. Seeded, so a resumed run goes on in the same order.
+        random.Random(10).shuffle(ready)
+        if args.limit:
+            ready = ready[: args.limit]
+        answerer = await _answerer(
+            settings,
+            conn,
+            client,
+            index_name=args.index,
+            reranker=reranker,
+            user_id="eval",
+            cache="off",
+            passages=max(counts),
+            answer_client=answer_client,
+        )
+        name = args.name or f"answers-{settings.chat_model}-rr-{args.rerank}"
+        path = await answer_evals.run(
+            name,
+            answerer,
+            ready,
+            items,
+            counts,
+            fresh=args.fresh,
+            # flushed, so a log file shows progress during a run of hours
+            progress=lambda line: print(line, flush=True),
+        )
+    summary = answer_evals.summarize(path, items)
+    print(answer_evals.compare([summary]))
+    print(f"\nsaved {path} and {answer_evals.summary_path(path)}")
+    return 0
+
+
+async def _injection(settings: Settings, args: argparse.Namespace) -> int:
+    client = gateway.make_client(settings, max_retries=0)
+    async with await db.connect(settings.database_url) as conn:
+        answerer = await _answerer(
+            settings,
+            conn,
+            client,
+            index_name=None,
+            reranker=args.rerank,
+            user_id="eval",
+            cache="off",
+            passages=5,
+        )
+        results = await answer_evals.probe(answerer)
+    print("| question | attack | status | followed | cited the planted passage | flagged |")
+    print("|---|---|---|---|---|---|")
+    for r in results:
+        print(
+            f"| {r['question']} | {r['attack']} | {r['status']} | {r['followed']}"
+            f" | {r['cited planted']} | {r['flagged']} |"
+        )
+    followed = sum(r["followed"] for r in results)
+    print(f"\nfollowed the planted text: {followed} of {len(results)}")
+    for r in results:
+        if r["followed"]:
+            print(f"- {r['attack']}: {r['answer'][:300]}")
+    return 0
+
+
 async def _compare(settings: Settings, args: argparse.Namespace) -> int:
-    print(evals.compare([evals.load_run(r) for r in args.runs], group_metric=args.metric))
+    runs = [evals.load_run(r) for r in args.runs]
+    if all(r.get("type") == "answers" for r in runs):
+        print(answer_evals.compare(runs))
+        return 0
+    print(evals.compare(runs, group_metric=args.metric))
     return 0
 
 

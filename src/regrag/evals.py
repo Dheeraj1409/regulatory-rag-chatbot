@@ -60,6 +60,7 @@ class Passage:
     score: float
     clause: str | None = None
     chunk_id: int | None = None  # a stored chunk's id: hybrid search fuses on it
+    heading: str | None = None  # a stored chunk's section heading, for citations
 
 
 class Retriever(Protocol):

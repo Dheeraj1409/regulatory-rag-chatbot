@@ -224,8 +224,8 @@ async def load(
     )
     rows = await cur.fetchall()
     passages = [
-        Passage(d, ps, pe, content, 0.0, clause, cid)
-        for cid, d, ps, pe, clause, _, content, _ in rows
+        Passage(d, ps, pe, content, 0.0, clause, cid, heading)
+        for cid, d, ps, pe, clause, heading, content, _ in rows
     ]
     texts = [search_text(title, heading, content) for *_, heading, content, title in rows]
     return Searcher(conn, client, info, passages, texts, search)

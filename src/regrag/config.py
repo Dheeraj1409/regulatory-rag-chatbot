@@ -23,6 +23,18 @@ class Settings(BaseSettings):
     # local CPU llama3.2 a rewrite takes 2-6 s, so the timeout is generous until a hosted one.
     rewrite_model: str = "standard"
     rewrite_timeout_s: float = 15.0
+    # Answers (Topic 10), written by chat_model. The prompt and the answer must fit the model's
+    # context window: Ollama's is 4096 tokens unless its server sets OLLAMA_CONTEXT_LENGTH (keep
+    # this equal to it, and to the gateway's OLLAMA_CONTEXT_WINDOW). Passages that don't fit are
+    # left out, lowest ranked first.
+    answer_context_tokens: int = 4096
+    answer_max_tokens: int = 400  # 6 sentences of JSON take ~250
+    # A Hugging Face repo with the answer model's tokenizer.json, to count the prompt's tokens
+    # exactly (an ungated copy of llama3.2's). Unset: estimated at 2.5 characters a token.
+    answer_tokenizer: str | None = "unsloth/Llama-3.2-3B-Instruct"
+    # Given to the answer step. 3 won the 3/5/8 eval with llama3.2 (5 tied on evidence cited and
+    # costs 50% more tokens; 8 lost: +8 / -20 questions). Re-run it when the model changes.
+    answer_passages: int = 3
 
 
 @lru_cache

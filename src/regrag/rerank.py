@@ -6,13 +6,15 @@ X" from a chunk that only names X. It is too slow for the whole index, so it res
 the top CANDIDATES of the first search and leaves the rest in their order.
 
 The gateway has no rerank endpoint, so the model runs here on CPU through ONNX
-(fastembed; no torch). Models are downloaded on first use (~/.cache).
+(fastembed; no torch). Models are downloaded on first use into CACHE (fastembed's
+default is the temp directory, which a reboot empties: 1 GB fetched again).
 """
 
 import asyncio
 import time
 from collections.abc import Sequence
 from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 from regrag.evals import Conversational, Passage, Retriever
@@ -24,6 +26,7 @@ MODELS = {
     "jina": "jinaai/jina-reranker-v2-base-multilingual",  # 278M, multilingual
 }
 CANDIDATES = 30  # first-search passages rescored: ~recall@30 is the ceiling
+CACHE = Path.home() / ".cache" / "fastembed"
 
 
 class CrossEncoder:
@@ -37,7 +40,9 @@ class CrossEncoder:
         if self._model is None:
             from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-            self._model = TextCrossEncoder(self.model_id, threads=self.threads)
+            self._model = TextCrossEncoder(
+                self.model_id, threads=self.threads, cache_dir=str(CACHE)
+            )
         return self._model
 
     async def score(self, query: str, texts: Sequence[str]) -> list[float]:
